@@ -32,7 +32,11 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+<<<<<<< Updated upstream
           path: "site"
+=======
+          path: '.'
+>>>>>>> Stashed changes
 
       - name: Deploy to GitHub Pages
         id: deployment
