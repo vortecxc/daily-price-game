@@ -1,0 +1,14 @@
+{
+  "title": "TAG'D",
+  "tagline": "Guess the price tag!",
+  "locale": "en-US",
+  "pointsPerRound": 100,
+  "tolerance": 4,
+  "categories": {
+    "property": { "label": "Property",     "short": "HOME", "start": 0 },
+    "food":     { "label": "Food item",    "short": "FOOD", "start": 0 },
+    "selfcare": { "label": "Self care",    "short": "CARE", "start": 0 },
+    "cars":     { "label": "Car",          "short": "CARS", "start": 0 },
+    "auction":  { "label": "Auction item", "short": "AUCT", "start": 0 }
+  }
+}

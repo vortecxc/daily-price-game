@@ -1,0 +1,352 @@
+[
+  {
+    "date": "2026-12-15",
+    "items": [
+      {
+        "id": "prop-7",
+        "price": 910000.0,
+        "currency": "USD",
+        "title": "2 Bed, 2 Bath Mid-Century Modern Home - Palm Springs, CA",
+        "url": null,
+        "image": "data/img/2026-12-15-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-350118",
+        "price": 5.99,
+        "currency": "USD",
+        "title": "FETA CHEESE CHUNK TRADITIONAL",
+        "url": "https://prices.openfoodfacts.org/prices/350118",
+        "image": "data/img/2026-12-15-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-9",
+        "price": 48.0,
+        "currency": "USD",
+        "title": "Sol de Janeiro Brazilian Bum Bum Cream (240 ml)",
+        "url": null,
+        "image": "data/img/2026-12-15-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-7",
+        "price": 28500.0,
+        "currency": "USD",
+        "title": "2022 Mazda MX-5 Miata Club",
+        "url": null,
+        "image": "data/img/2026-12-15-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-9",
+        "price": 3199.0,
+        "currency": "USD",
+        "title": "Apple MacBook Pro 16-inch M3 Max",
+        "url": null,
+        "image": "data/img/2026-12-15-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "items": [
+      {
+        "id": "prop-3",
+        "price": 2450000.0,
+        "currency": "USD",
+        "title": "5 Bed, 4 Bath Victorian Home - San Francisco, CA",
+        "url": null,
+        "image": "data/img/2026-12-16-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-349465",
+        "price": 3.99,
+        "currency": "USD",
+        "title": "ORIGINAL",
+        "url": "https://prices.openfoodfacts.org/prices/349465",
+        "image": "data/img/2026-12-16-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-8",
+        "price": 6.0,
+        "currency": "USD",
+        "title": "The Ordinary Niacinamide 10% + Zinc 1% Serum",
+        "url": null,
+        "image": "data/img/2026-12-16-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-4",
+        "price": 34900.0,
+        "currency": "USD",
+        "title": "2023 Tesla Model 3 Long Range",
+        "url": null,
+        "image": "data/img/2026-12-16-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-6",
+        "price": 699.0,
+        "currency": "USD",
+        "title": "Sony PlayStation 5 Pro Console",
+        "url": null,
+        "image": "data/img/2026-12-16-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "items": [
+      {
+        "id": "prop-4",
+        "price": 389000.0,
+        "currency": "USD",
+        "title": "4 Bed, 2.5 Bath Colonial House - Columbus, OH",
+        "url": null,
+        "image": "data/img/2026-12-17-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-349537",
+        "price": 9.49,
+        "currency": "USD",
+        "title": "Velveeta Original Pasteurized Recipe Cheese Product",
+        "url": "https://prices.openfoodfacts.org/prices/349537",
+        "image": "data/img/2026-12-17-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-4",
+        "price": 17.99,
+        "currency": "USD",
+        "title": "CeraVe Hydrating Facial Cleanser (16 oz)",
+        "url": null,
+        "image": "data/img/2026-12-17-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-8",
+        "price": 67900.0,
+        "currency": "USD",
+        "title": "2021 BMW M3 Competition",
+        "url": null,
+        "image": "data/img/2026-12-17-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-2",
+        "price": 849.0,
+        "currency": "USD",
+        "title": "LEGO Star Wars Millennium Falcon UCS (75192)",
+        "url": null,
+        "image": "data/img/2026-12-17-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "items": [
+      {
+        "id": "prop-10",
+        "price": 1690000.0,
+        "currency": "USD",
+        "title": "5 Bed, 4.5 Bath Contemporary Luxury Home - Scottsdale, AZ",
+        "url": null,
+        "image": "data/img/2026-12-18-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-369563",
+        "price": 23.99,
+        "currency": "USD",
+        "title": "Rose wine",
+        "url": "https://prices.openfoodfacts.org/prices/369563",
+        "image": "data/img/2026-12-18-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-6",
+        "price": 30.0,
+        "currency": "USD",
+        "title": "Olaplex No. 3 Hair Perfector (3.3 oz)",
+        "url": null,
+        "image": "data/img/2026-12-18-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-2",
+        "price": 38500.0,
+        "currency": "USD",
+        "title": "2022 Ford F-150 XLT SuperCrew 4WD",
+        "url": null,
+        "image": "data/img/2026-12-18-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-5",
+        "price": 3150.0,
+        "currency": "USD",
+        "title": "Leica M6 35mm Film Rangefinder Camera",
+        "url": null,
+        "image": "data/img/2026-12-18-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "items": [
+      {
+        "id": "prop-6",
+        "price": 825000.0,
+        "currency": "USD",
+        "title": "4 Bed, 3.5 Bath Modern Farmhouse - Nashville, TN",
+        "url": null,
+        "image": "data/img/2026-12-19-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-374602",
+        "price": 2.5,
+        "currency": "USD",
+        "title": "Mochi Bubble Milk Tea",
+        "url": "https://prices.openfoodfacts.org/prices/374602",
+        "image": "data/img/2026-12-19-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-7",
+        "price": 249.99,
+        "currency": "USD",
+        "title": "Philips Sonicare DiamondClean 9000 Toothbrush",
+        "url": null,
+        "image": "data/img/2026-12-19-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-3",
+        "price": 26400.0,
+        "currency": "USD",
+        "title": "2020 Toyota RAV4 XLE AWD",
+        "url": null,
+        "image": "data/img/2026-12-19-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-1",
+        "price": 5400.0,
+        "currency": "USD",
+        "title": "Omega Speedmaster Professional Moonwatch",
+        "url": null,
+        "image": "data/img/2026-12-19-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "items": [
+      {
+        "id": "prop-9",
+        "price": 760000.0,
+        "currency": "USD",
+        "title": "3 Bed, 2.5 Bath Spanish Mediterranean Villa - Tampa, FL",
+        "url": null,
+        "image": "data/img/2026-12-20-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-350322",
+        "price": 3.99,
+        "currency": "USD",
+        "title": "Vegetable Juice",
+        "url": "https://prices.openfoodfacts.org/prices/350322",
+        "image": "data/img/2026-12-20-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-5",
+        "price": 43.0,
+        "currency": "USD",
+        "title": "Aesop Resurrection Aromatique Hand Wash (500 ml)",
+        "url": null,
+        "image": "data/img/2026-12-20-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-10",
+        "price": 64000.0,
+        "currency": "USD",
+        "title": "2023 Rivian R1T Adventure Quad-Motor",
+        "url": null,
+        "image": "data/img/2026-12-20-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-7",
+        "price": 1450.0,
+        "currency": "USD",
+        "title": "Air Jordan 1 Retro High OG Chicago (2015)",
+        "url": null,
+        "image": "data/img/2026-12-20-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "items": [
+      {
+        "id": "prop-5",
+        "price": 540000.0,
+        "currency": "USD",
+        "title": "3 Bed, 2 Bath Brick Bungalow - Denver, CO",
+        "url": null,
+        "image": "data/img/2026-12-21-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-354739",
+        "price": 7.99,
+        "currency": "USD",
+        "title": "2% Milk",
+        "url": "https://prices.openfoodfacts.org/prices/354739",
+        "image": "data/img/2026-12-21-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-3",
+        "price": 322.0,
+        "currency": "USD",
+        "title": "Le Labo Santal 33 Eau de Parfum (100 ml)",
+        "url": null,
+        "image": "data/img/2026-12-21-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-9",
+        "price": 16500.0,
+        "currency": "USD",
+        "title": "2017 Subaru Outback 2.5i Limited",
+        "url": null,
+        "image": "data/img/2026-12-21-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-4",
+        "price": 1699.0,
+        "currency": "USD",
+        "title": "Fender American Professional II Stratocaster",
+        "url": null,
+        "image": "data/img/2026-12-21-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  }
+]

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAG'D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div id="wipe"></div>
+<div class="app">
+  <header class="top">
+    <button id="title" class="logo" type="button" title="Back to main menu"></button>
+    <div class="top-right">
+      <span id="date" class="date"></span>
+      <button id="muteBtn" class="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">SFX ON</button>
+    </div>
+  </header>
+
+  <!-- MENU -->
+  <section id="menu" class="screen menu">
+    <h1 id="menuTitle" class="hero"></h1>
+    <p id="tagline" class="lead"></p>
+    <div class="menu-btns">
+      <button id="btn-daily" class="btn">Play daily</button>
+      <button id="btn-unl" class="btn alt"></button>
+    </div>
+    <p class="muted">Demo version: daily is one puzzle, unlimited has only the remaining puzzles.</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen game" hidden>
+    <div class="segs-row">
+      <div id="segs" class="segs"></div>
+      <b id="count"></b>
+      <div id="scoreTracker" class="score-tracker" aria-label="Total score">
+        <small>SCORE</small>
+        <b id="liveScore">0</b><span id="liveMax">/500</span>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="left" id="leftCol">
+        <div class="box photo">
+          <img id="photoBlur" alt="" aria-hidden="true">
+          <img id="photo" alt="Item to price" decoding="async">
+        </div>
+        <div class="meta"><span id="cat" class="cat"></span><span id="swipe" class="muted"></span></div>
+        <h2 id="itemTitle"></h2>
+        <div id="tags" class="tags"></div>
+      </div>
+
+      <div class="right">
+        <div id="guessView" class="box guess">
+          <div class="gtop"><small class="muted">YOUR GUESS</small><small id="modeTag" class="muted"></small></div>
+          <div class="wheelWrap">
+            <div id="dial" class="dial" tabindex="0" role="slider" aria-label="Circular price slider. Drag handle, scroll, or use arrow keys.">
+              <svg viewBox="-126 -126 252 252">
+                <circle class="track-outer" r="105"/>
+                <circle class="track-groove" r="96"/>
+                <circle class="track-inner" r="87"/>
+                <g id="trackDots"></g>
+                <g id="handle" transform="translate(0, -96)">
+                  <circle class="handle-glow" r="21"/>
+                  <circle class="handle-body" r="15"/>
+                  <circle class="handle-core" r="5"/>
+                </g>
+              </svg>
+              <div id="readout" class="readout"><span id="cur"></span><b id="num"></b></div>
+              <span id="helpText" class="helpText">drag or scroll</span>
+            </div>
+            <div id="typeWrap" class="typeWrap" hidden><span id="typeSym"></span><input id="typed" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Type your guess"></div>
+          </div>
+          <button id="toggleType" class="link">Type an answer</button>
+          <div class="btns"><button id="lock" class="btn">Lock in</button><button id="hint" class="btn alt">Hint, -10 pts</button></div>
+          <p id="hintTxt" class="muted c" hidden></p>
+        </div>
+
+        <div id="revealView" class="box reveal" hidden>
+          <div class="rev-top">
+            <h2 id="verdict" class="verdict"></h2>
+            <span id="off" class="pill"></span>
+          </div>
+          <div id="ptsBox" class="pts-hero">
+            <b id="pts" class="pts-gain"></b>
+            <span id="ptsMax" class="pts-of"></span>
+          </div>
+          <div class="two">
+            <div class="box you"><small>YOU SAID</small><b id="youSaid"></b></div>
+            <div class="box actual"><small>ACTUAL</small><b id="actual"></b></div>
+          </div>
+          <div class="track"><i id="seg"></i><i id="mYou" class="m you"></i><i id="mAct" class="m act"></i></div>
+          <button id="next" class="btn"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="screen results" hidden>
+    <div class="rl">
+      <small id="scoreLabel" class="muted"></small>
+      <div class="bigscore"><b id="total"></b><span id="max"></span></div>
+      <div id="tiles" class="tiles"></div>
+      <div class="two">
+        <div class="box stat"><b id="streak"></b><small class="muted">STREAK</small></div>
+        <div class="box stat"><b id="best"></b><small class="muted">BEST CATEGORY</small></div>
+      </div>
+    </div>
+    <div class="rr">
+      <div class="box hist">
+        <div class="row"><small class="muted">HOW PLAYERS SCORED</small><small id="top" class="muted"></small></div>
+        <div id="bars" class="bars"></div>
+        <small class="muted">Demo data until the backend exists</small>
+      </div>
+      <div class="btns col">
+        <button id="share" class="btn">Share result</button>
+        <button id="again" class="btn alt"></button>
+        <button id="home" class="btn alt">Main menu</button>
+      </div>
+      <p class="muted c">NEXT PUZZLE IN <span id="clock">--:--:--</span></p>
+    </div>
+  </section>
+</div>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
