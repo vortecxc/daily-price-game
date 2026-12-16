@@ -15,10 +15,11 @@ const UNL_CAT_ORDER = ["property", "food", "selfcare", "cars", "auction"];
 const SAVE_KEY = "tagd-saves-v3";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let cfg, puzzles = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD", imgs = [], imgI = 0;
+let cfg, puzzles = [], allItems = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD", imgs = [], imgI = 0;
 let cum = 0, typing = false, busy = false, shownScore = 0;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
+let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
 const money = (n, c) => new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c, maximumFractionDigits: decs(n) }).format(n);
@@ -44,6 +45,159 @@ function go(fn) {
     fn(); w.style.transform = "translateX(101%)";
     setTimeout(() => { w.style.transition = "none"; w.style.transform = "translateX(-101%)"; busy = false; }, 320);
   }, 320);
+}
+
+/* ---------- Title Normalization ---------- */
+const BLOCKED_SOURCE_TAGS = new Set([
+  "grocery", "amazon", "walmart", "target", "kohl's", "kohls", "sephora", "ulta",
+  "ulta beauty", "best buy", "ebay", "stockx", "goat", "poshmark", "mercari",
+  "chrono24", "tcgplayer", "zillow", "redfin", "realtor", "realtor.com",
+  "carmax", "cars.com", "autotrader", "bring a trailer", "nordstrom", "macy's",
+  "macys", "cvs", "walgreens", "costco", "sam's club", "instacart", "wayfair",
+  "home depot", "lowe's", "lowes", "google", "google shopping", "open food facts"
+]);
+
+function isBlockedSourceTag(tag) {
+  const low = String(tag || "").trim().toLowerCase();
+  if (!low || BLOCKED_SOURCE_TAGS.has(low)) return true;
+  if (/\.(com|org|net|io|co)\b/.test(low)) return true;
+  return false;
+}
+
+function normalizeItem(raw, sourceDate = "") {
+  const cat = raw.category || "auction";
+  const origTitle = String(raw.title || "").trim();
+  let title = origTitle;
+  const extractedTags = [];
+
+  const pushTag = (t) => {
+    const clean = String(t || "").replace(/\s+/g, " ").trim();
+    if (!clean || isBlockedSourceTag(clean)) return;
+    if (!extractedTags.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+      extractedTags.push(clean);
+    }
+  };
+
+  if (cat === "property") {
+    const bedM = title.match(/\b(\d+(?:\.\d+)?)\s*(?:beds?|bd|bedrooms?)\b/i);
+    const bathM = title.match(/\b(\d+(?:\.\d+)?)\s*(?:baths?|ba|bathrooms?)\b/i);
+    const sqftM = title.match(/\b([1-9][0-9,]{2,5})\s*(?:sq\.?\s*ft|sqft)\b/i);
+
+    if (bedM) pushTag(`${bedM[1]} Bed`);
+    if (bathM) pushTag(`${bathM[1]} Bath`);
+    if (sqftM) pushTag(`${sqftM[1]} sq ft`);
+
+    const parts = title.split(/\s+-\s+/);
+    const loc = parts.length > 1 ? parts.slice(1).join(" - ").trim() : "";
+    let desc = parts[0]
+      .replace(/\(?\b\d+(?:\.\d+)?\s*(?:beds?|bd|bedrooms?)\b,?\s*/gi, "")
+      .replace(/\(?\b\d+(?:\.\d+)?\s*(?:baths?|ba|bathrooms?)\b,?\s*/gi, "")
+      .replace(/\(\s*[1-9][0-9,]{2,5}\s*(?:sq\.?\s*ft|sqft)\s*\)/gi, "")
+      .replace(/\b[1-9][0-9,]{2,5}\s*(?:sq\.?\s*ft|sqft)\b/gi, "")
+      .replace(/^[\s,|\-–—()]+|[\s,|\-–—()]+$/g, "")
+      .trim();
+
+    if (!desc || /^home$/i.test(desc)) desc = "Single-Family Home";
+    title = loc ? `${desc} - ${loc}` : desc;
+  } else if (cat === "food" || cat === "selfcare") {
+    const sizeRe = /\s*(?:\(|-\s*)(\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|l|g|kg|lb|lbs|pack|ct|count))\s*\)?$/i;
+    const sm = title.match(sizeRe);
+    if (sm) {
+      pushTag(sm[1]);
+      title = title.slice(0, sm.index).trim();
+    }
+  } else if (cat === "cars") {
+    const driveM = title.match(/\b(AWD|4WD|RWD|FWD)\b/);
+    if (driveM) {
+      pushTag(driveM[1]);
+      title = title.replace(new RegExp(`\\s*\\b${driveM[1]}\\b\\s*`, "g"), " ").trim();
+    }
+  }
+
+  for (const t of (raw.tags || [])) pushTag(t);
+
+  const titleLower = title.toLowerCase();
+  const finalTags = extractedTags.filter((t) => {
+    const tl = t.toLowerCase();
+    if (titleLower.includes(tl)) return false;
+    const stem = tl.replace(/s$/, "");
+    return !(stem.length >= 4 && titleLower.includes(stem));
+  });
+
+  return {
+    ...raw,
+    rawTitle: origTitle,
+    title: title || origTitle,
+    tags: finalTags,
+    sourceDate: raw.sourceDate || sourceDate || ""
+  };
+}
+
+/* ---------- Deterministic Daily Seeded Refresh System ---------- */
+function getLocalDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getDayIndex(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / 86400000);
+}
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(arr, seedStr) {
+  const a = arr.slice();
+  const rand = mulberry32(hashSeed(seedStr));
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getDailyItemsForDate(dateStr) {
+  const dayIdx = getDayIndex(dateStr);
+  const roundItems = [];
+  const fallbackPool = Object.values(catPools).flat();
+
+  for (const cat of UNL_CAT_ORDER) {
+    const pool = catPools[cat] || [];
+    if (!pool.length) {
+      if (fallbackPool.length) {
+        const rand = mulberry32(hashSeed(`tagd-daily-fb:${dateStr}:${cat}`));
+        roundItems.push(fallbackPool[Math.floor(rand() * fallbackPool.length)]);
+      }
+      continue;
+    }
+    const len = pool.length;
+    const cycle = Math.floor(dayIdx / len);
+    const offset = ((dayIdx % len) + len) % len;
+    const cycleDeck = seededShuffle(pool, `tagd-daily-v1:${cat}:cycle-${cycle}`);
+    roundItems.push(cycleDeck[offset]);
+  }
+
+  return roundItems;
 }
 
 /* ---------- Human-readable guess offset formatter ---------- */
@@ -84,8 +238,6 @@ function formatOffset(guess, actual) {
 }
 
 /* ---------- Persistent run progress & category-ordered unlimited pool ---------- */
-const puzzleKey = (p, idx) => String(p?.date || p?.id || idx);
-
 function shuffleArray(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -98,16 +250,19 @@ function shuffleArray(arr) {
 function buildCategoryPools() {
   const seen = new Set();
   catPools = {};
+  allItems = [];
   for (const cat of UNL_CAT_ORDER) catPools[cat] = [];
 
   for (const p of puzzles) {
-    for (const it of (p.items || [])) {
+    for (const rawIt of (p.items || [])) {
+      const it = normalizeItem(rawIt, p.date || "");
       const firstImg = (it.images && it.images[0]) || it.image || "";
       const sig = `${it.category}|${it.title}|${it.price}|${firstImg}`;
       if (seen.has(sig)) continue;
       seen.add(sig);
       if (!catPools[it.category]) catPools[it.category] = [];
       catPools[it.category].push(it);
+      allItems.push(it);
     }
   }
 
@@ -156,15 +311,15 @@ function getValidSave(m) {
   const s = saves[m];
   if (!s) return null;
   if (m === "daily") {
-    const p = puzzles[0];
-    if (!p || puzzleKey(p, 0) !== s.puzzleKey) return null;
+    const todayKey = getLocalDateStr();
+    if (s.puzzleKey !== todayKey) return null;
     return s;
   }
   return Array.isArray(s.items) && s.items.length ? s : null;
 }
 
 function saveProgress(completed = false) {
-  if (!items.length) return;
+  if (!items.length || mode === "preview") return;
   const saves = loadSaves();
 
   if (mode === "unlimited" && completed) {
@@ -173,10 +328,10 @@ function saveProgress(completed = false) {
     return;
   }
 
-  const p = puzzles[0];
+  const todayKey = getLocalDateStr();
   saves[mode] = {
-    puzzleKey: mode === "daily" ? puzzleKey(p, 0) : "unlimited",
-    items: mode === "unlimited" ? items.slice() : undefined,
+    puzzleKey: mode === "daily" ? todayKey : "unlimited",
+    items: mode === "unlimited" ? items.map((it) => normalizeItem(it, it.sourceDate)) : undefined,
     rnd,
     res: res.slice(),
     cum,
@@ -318,7 +473,7 @@ function flyPointsToScore(pts, fromScore, toScore) {
 }
 
 /* ---------- Automatic white-bar trimming for product photos ---------- */
-function trimWhiteBars(img) {
+function trimWhiteBars(img, blurEl = $("#photoBlur")) {
   if (img.dataset.trimmed === "1") return;
   img.dataset.trimmed = "1";
   try {
@@ -348,7 +503,7 @@ function trimWhiteBars(img) {
       out.getContext("2d").drawImage(c, left, top, nw, nh, 0, 0, nw, nh);
       const cleanUrl = out.toDataURL("image/jpeg", 0.92);
       img.src = cleanUrl;
-      $("#photoBlur").src = cleanUrl;
+      if (blurEl) blurEl.src = cleanUrl;
     }
   } catch {}
 }
@@ -511,7 +666,6 @@ function initWheel() {
   dial.addEventListener("pointerup", endDrag);
   dial.addEventListener("pointercancel", endDrag);
 
-  // Align mouse-wheel scrolling cleanly to individual DOT_STEP ticks
   let wheelAcc = 0;
   dial.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -595,12 +749,16 @@ function populateReveal(r) {
   $("#next").textContent = rnd === items.length - 1 ? "See results" : "Next item";
 }
 
-function start_(m, forceFresh = false) {
+function start_(m, forceFresh = false, customItems = null) {
   mode = m;
-  const saved = forceFresh ? null : getValidSave(m);
+  const saved = (forceFresh || customItems) ? null : getValidSave(m);
+  const todayStr = getLocalDateStr();
+  activeDailyDate = todayStr;
 
-  if (m === "daily") {
-    items = puzzles[0].items;
+  if (customItems) {
+    items = customItems.map((it) => normalizeItem(it, it.sourceDate));
+  } else if (m === "daily") {
+    items = getDailyItemsForDate(todayStr);
     if (saved && saved.completed) {
       res = saved.res.slice();
       rnd = items.length - 1;
@@ -609,7 +767,7 @@ function start_(m, forceFresh = false) {
     }
   } else {
     if (saved && !saved.completed) {
-      items = saved.items;
+      items = saved.items.map((it) => normalizeItem(it, it.sourceDate));
     } else {
       items = drawUnlimitedRound();
     }
@@ -629,14 +787,14 @@ function start_(m, forceFresh = false) {
     shownScore = 0;
     setOdometerStatic($("#liveScore"), 0);
     $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
-    $("#modeTag").textContent = m === "daily" ? "DAILY" : "UNLIMITED";
+    $("#modeTag").textContent = m === "daily" ? "DAILY" : m === "preview" ? "DEV PREVIEW" : "UNLIMITED";
     show("game");
     showRound(null);
   }
 }
 
 function showRound(saved = null) {
-  const it = items[rnd], c = cfg.categories[it.category];
+  const it = normalizeItem(items[rnd], items[rnd].sourceDate), c = cfg.categories[it.category];
   cur = it.currency || "USD";
   cum = saved ? saved.cum : 0;
   lastDot = Math.round(cum / DOT_STEP);
@@ -645,8 +803,8 @@ function showRound(saved = null) {
   imgs = it.images || [it.image]; imgI = 0;
   setPhoto(imgs[0]);
   $("#swipe").textContent = imgs.length > 1 ? `CLICK PHOTO FOR MORE 1/${imgs.length}` : "";
-  $("#cat").textContent = c.label; $("#itemTitle").textContent = it.title || "";
-  $("#tags").replaceChildren(...(it.tags || []).map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+  $("#cat").textContent = c.label;
+  $("#itemTitle").textContent = it.title || "";
   $("#segs").innerHTML = items.map((_, i) => `<i class="${i < rnd ? "done" : i === rnd ? "now" : ""}"></i>`).join("");
   $("#count").textContent = `${rnd + 1}/${items.length}`;
 
@@ -672,7 +830,7 @@ function showRound(saved = null) {
 
 function lock() {
   if ($("#guessView").hidden) return;
-  const it = items[rnd], g = typing ? typedVal() : val();
+  const it = normalizeItem(items[rnd], items[rnd].sourceDate), g = typing ? typedVal() : val();
   if (!(g > 0)) {
     const w = typing ? $("#typeWrap") : $("#dial");
     w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
@@ -685,7 +843,6 @@ function lock() {
     category: it.category,
     title: it.title || cfg.categories[it.category]?.label || "Item",
     image: (it.images && it.images[0]) || it.image || "",
-    tags: it.tags || [],
     guess: g,
     price: it.price,
     currency: cur,
@@ -708,30 +865,22 @@ function lock() {
 /* ---------- Final score windup locked in exact sync with final tick ---------- */
 function animateFinalScore(el, target, max, withTicks = true, onDone = null) {
   const to = Math.max(0, Math.round(target));
-  const minScale = 0.36;
-  const maxScale = 1.12;
   const finalRatio = max > 0 ? Math.min(1, Math.max(0, to / max)) : 1;
 
-  const scaleFor = (v) => {
-    const ratio = max > 0 ? Math.min(1, Math.max(0, v / max)) : 1;
-    return minScale + (maxScale - minScale) * ratio;
-  };
-
-  const applyFrame = (val) => {
-    const sc = scaleFor(val);
+  const applyFrame = (val, sc = 1) => {
     el.textContent = String(Math.round(val));
-    el.style.transform = `scale(${sc.toFixed(4)})`;
-    el.style.marginRight = `${Math.round(el.offsetWidth * (sc - 1))}px`;
+    el.style.transform = sc === 1 ? "" : `scale(${sc.toFixed(4)})`;
+    el.style.marginRight = sc === 1 ? "" : `${Math.round(el.offsetWidth * (sc - 1))}px`;
   };
 
   if (reduce || !withTicks || to === 0) {
-    applyFrame(to);
+    applyFrame(to, 1);
     if (withTicks && to === 0) sfx("jackpotHit", 0);
     if (onDone) onDone();
     return;
   }
 
-  applyFrame(0);
+  applyFrame(0, 0.88);
 
   const delay = 250;
   const duration = 1400 + 750 * finalRatio;
@@ -751,15 +900,16 @@ function animateFinalScore(el, target, max, withTicks = true, onDone = null) {
     const eased = 1 - Math.pow(1 - p, 2.75);
     const curVal = to * eased;
     const curInt = Math.round(curVal);
+    const windupScale = 0.88 + 0.12 * eased;
 
     if (p >= 1 || curInt >= to) {
-      applyFrame(to);
+      applyFrame(to, 1);
       sfx("jackpotHit", finalRatio);
       if (onDone) onDone();
       return;
     }
 
-    applyFrame(curVal);
+    applyFrame(curVal, windupScale);
 
     const minGap = 36 + Math.pow(p, 2.0) * 145;
     if (curInt > lastShownInt && ts - lastTickTs >= minGap) {
@@ -783,12 +933,11 @@ function renderBreakdown(entries) {
   $("#breakdownSub").textContent = "CLICK ANY ROUND FOR DETAILS";
 
   list.replaceChildren(...entries.map((r, i) => {
-    const it = items[i] || {};
+    const it = items[i] ? normalizeItem(items[i], items[i].sourceDate) : {};
     const c = cfg.categories[r.category] || { label: r.category };
     const offInfo = formatOffset(r.guess, r.price);
-    const title = r.title || it.title || c.label;
+    const title = it.title || r.title || c.label;
     const thumb = r.image || (it.images && it.images[0]) || it.image || "";
-    const tags = r.tags || it.tags || [];
 
     const diff = r.guess - r.price;
     const diffPrefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
@@ -827,7 +976,6 @@ function renderBreakdown(entries) {
             ${thumb ? `<div class="bd-thumb"><img src="${thumb}" alt="" loading="lazy"></div>` : ""}
             <div class="rd-detail-main">
               <h4 class="bd-title"></h4>
-              <div class="tags rd-tags"></div>
               <div class="bd-mini-track" aria-hidden="true">
                 <i class="bd-seg" style="left:${Math.min(pYou, pAct)}%;width:${Math.abs(pYou - pAct)}%"></i>
                 <i class="bd-dot you" style="left:${pYou}%" title="Your guess"></i>
@@ -846,12 +994,6 @@ function renderBreakdown(entries) {
     `;
 
     item.querySelector(".bd-title").textContent = title;
-    const tagsEl = item.querySelector(".rd-tags");
-    tags.forEach((t) => {
-      const sp = document.createElement("span");
-      sp.textContent = t;
-      tagsEl.appendChild(sp);
-    });
 
     const headBtn = item.querySelector(".rd-head");
     headBtn.onclick = () => {
@@ -896,7 +1038,7 @@ function results(fromSaved = false) {
   $("#scrollCue").classList.remove("show");
   renderBreakdown(res);
 
-  $("#scoreLabel").textContent = mode === "daily" ? "TODAY'S SCORE" : "YOUR SCORE";
+  $("#scoreLabel").textContent = mode === "daily" ? "TODAY'S SCORE" : mode === "preview" ? "PREVIEW SCORE" : "YOUR SCORE";
   $("#max").textContent = `/ ${max}`;
 
   const idx = Math.min(DIST.length - 1, Math.floor((t / max) * DIST.length)), sum = DIST.reduce((a, b) => a + b);
@@ -909,7 +1051,7 @@ function results(fromSaved = false) {
   let n = 0;
   try {
     n = +localStorage.getItem("pcd-streak") || 0;
-    const todayId = puzzleKey(puzzles[0], 0);
+    const todayId = getLocalDateStr();
     const lastStreakId = localStorage.getItem("pcd-streak-id");
     if (!fromSaved && mode === "daily" && lastStreakId !== todayId) {
       localStorage.setItem("pcd-streak", ++n);
@@ -931,9 +1073,10 @@ function menu() {
   if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
   show("menu");
 
+  const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
   if (savedDaily && !savedDaily.completed) {
-    $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${puzzles[0].items.length})`;
+    $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
     $("#btn-replay-menu").hidden = true;
   } else if (savedDaily && savedDaily.completed) {
     $("#btn-daily").textContent = "Daily · Results";
@@ -951,10 +1094,22 @@ function menu() {
   }
 }
 
+function updateHeaderDate() {
+  const d = new Date(), f = (o) => d.toLocaleDateString("en-US", o).toUpperCase();
+  $("#date").textContent = `${f({ weekday: "short" })} · ${d.getDate()} ${f({ month: "short" })}`;
+}
+
 function tick() {
   const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0);
   const s = Math.floor((m - n) / 1000), p = (x) => String(x).padStart(2, "0");
   $("#clock").textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+
+  const nowDate = getLocalDateStr(n);
+  if (activeDailyDate && nowDate !== activeDailyDate) {
+    activeDailyDate = nowDate;
+    updateHeaderDate();
+    if (!$("#menu").hidden) menu();
+  }
 }
 
 function syncMuteUI() {
@@ -963,14 +1118,273 @@ function syncMuteUI() {
   $("#muteBtn").classList.toggle("muted", !!m);
 }
 
+/* ---------- Dev Mode Row Database Inspector & Full-Res Preview ---------- */
+function renderDevFilters() {
+  const wrap = $("#devFilters");
+  const cats = ["all", ...UNL_CAT_ORDER, ...Object.keys(catPools).filter((c) => !UNL_CAT_ORDER.includes(c))];
+
+  wrap.replaceChildren(...cats.map((cat) => {
+    const count = cat === "all" ? allItems.length : (catPools[cat] || []).length;
+    const label = cat === "all" ? "ALL" : (cfg.categories[cat]?.label || cat).toUpperCase();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dev-filter" + (devFilterCat === cat ? " active" : "");
+    btn.textContent = `${label} (${count})`;
+    btn.onclick = () => {
+      devFilterCat = cat;
+      sfx("click");
+      renderDevFilters();
+      renderDevRows();
+    };
+    return btn;
+  }));
+}
+
+function renderDevRows() {
+  const list = $("#devList");
+  const q = ($("#devSearch").value || "").trim().toLowerCase();
+
+  const filtered = allItems.filter((it) => {
+    if (devFilterCat !== "all" && it.category !== devFilterCat) return false;
+    if (!q) return true;
+    const hay = [
+      it.id,
+      it.category,
+      it.title,
+      it.rawTitle,
+      String(it.price),
+      it.currency,
+      it.sourceDate,
+      it.image,
+      ...(it.images || []),
+      ...(it.tags || [])
+    ].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  $("#devMeta").textContent = `SHOWING ${filtered.length} OF ${allItems.length} ITEMS · ${puzzles.length} DAYS · TODAY'S SEED: ${getLocalDateStr()} · CLICK ANY ROW TO PREVIEW FULL-RES IMAGE`;
+
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No items match your filter.";
+    list.replaceChildren(empty);
+    return;
+  }
+
+  list.replaceChildren(...filtered.map((it) => {
+    const c = cfg.categories[it.category] || { label: it.category };
+    const allImgs = it.images && it.images.length ? it.images : it.image ? [it.image] : [];
+    const thumb = allImgs[0] || "";
+
+    const row = document.createElement("article");
+    row.className = "dev-row";
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-label", `Preview full resolution image for ${it.title}`);
+
+    row.innerHTML = `
+      <div class="dev-row-thumb">
+        ${thumb ? `<img src="${thumb}" alt="" loading="lazy">` : ""}
+        <span class="dev-row-hint">PREVIEW FULL RES</span>
+      </div>
+      <div class="dev-row-info">
+        <div class="dev-row-top">
+          <span class="dev-badge-cat">${c.label}</span>
+          <span class="dev-badge-id">ID: ${it.id || "—"}</span>
+          <span class="dev-badge-id">DATE: ${it.sourceDate || "—"}</span>
+          <span class="dev-badge-id">PHOTOS: ${allImgs.length}</span>
+        </div>
+        <h4 class="dev-row-title"></h4>
+        ${it.rawTitle && it.rawTitle !== it.title ? `<p class="dev-row-raw"></p>` : ""}
+        <div class="dev-tags"></div>
+        <div class="dev-row-meta">
+          <span>IMAGE: <b class="dev-img-path"></b></span>
+          ${it.url ? `<span>SOURCE: <a href="${it.url}" target="_blank" rel="noopener noreferrer">Open original listing</a></span>` : ""}
+        </div>
+      </div>
+      <div class="dev-row-side">
+        <span class="dev-row-price">${money(it.price, it.currency || "USD")} <small>${it.currency || "USD"}</small></span>
+        <button type="button" class="btn alt dev-close dev-test-btn">Test in game</button>
+      </div>
+    `;
+
+    row.querySelector(".dev-row-title").textContent = it.title;
+    const rawEl = row.querySelector(".dev-row-raw");
+    if (rawEl) rawEl.textContent = `Raw title: ${it.rawTitle}`;
+    row.querySelector(".dev-img-path").textContent = thumb || "—";
+
+    const tagsEl = row.querySelector(".dev-tags");
+    if (it.tags && it.tags.length) {
+      it.tags.forEach((t) => {
+        const sp = document.createElement("span");
+        sp.textContent = t;
+        tagsEl.appendChild(sp);
+      });
+    } else {
+      tagsEl.remove();
+    }
+
+    const linkEl = row.querySelector("a");
+    if (linkEl) linkEl.addEventListener("click", (e) => e.stopPropagation());
+
+    row.querySelector(".dev-test-btn").onclick = (e) => {
+      e.stopPropagation();
+      closeDevPreview();
+      closeDevModal();
+      go(() => start_("preview", true, [it]));
+    };
+
+    row.onclick = () => openDevPreview(it);
+    row.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openDevPreview(it);
+      }
+    };
+
+    return row;
+  }));
+}
+
+function updateDevPreviewImage() {
+  if (!devPrevItem) return;
+  const allImgs = devPrevItem.images && devPrevItem.images.length ? devPrevItem.images : devPrevItem.image ? [devPrevItem.image] : [];
+  const src = allImgs[devPrevImgIdx] || "";
+
+  const intendedImg = $("#devPrevImg");
+  const intendedBlur = $("#devPrevBlur");
+  const nativeImg = $("#devPrevNativeImg");
+
+  intendedImg.dataset.trimmed = "0";
+  intendedImg.src = src;
+  intendedBlur.src = src;
+  nativeImg.src = src;
+
+  $("#devPrevDims").textContent = "LOADING FULL RESOLUTION...";
+  nativeImg.onload = () => {
+    const nw = nativeImg.naturalWidth;
+    const nh = nativeImg.naturalHeight;
+    const frameRect = $("#devIntendedFrame").getBoundingClientRect();
+    const fw = Math.round(frameRect.width || 515);
+    const fh = Math.round(frameRect.height || 445);
+    $("#devPrevDims").textContent = `NATIVE RESOLUTION: ${nw} × ${nh} PX · INTENDED GAME FRAME: ${fw} × ${fh} PX · PHOTO ${devPrevImgIdx + 1}/${Math.max(1, allImgs.length)}`;
+  };
+
+  const cycleBtn = $("#devPrevCycleImg");
+  if (allImgs.length > 1) {
+    cycleBtn.hidden = false;
+    cycleBtn.textContent = `NEXT PHOTO (${devPrevImgIdx + 1}/${allImgs.length})`;
+  } else {
+    cycleBtn.hidden = true;
+  }
+
+  const isIntended = devPrevMode === "intended";
+  $("#devIntendedFrame").hidden = !isIntended;
+  $("#devNativeFrame").hidden = isIntended;
+  $("#devPrevModeIntended").classList.toggle("active", isIntended);
+  $("#devPrevModeNative").classList.toggle("active", !isIntended);
+}
+
+function openDevPreview(it) {
+  sfx("click");
+  devPrevItem = it;
+  devPrevImgIdx = 0;
+  devPrevMode = "intended";
+
+  const c = cfg.categories[it.category] || { label: it.category };
+  $("#devPrevTitle").textContent = it.title;
+
+  const detailsEl = $("#devPrevDetails");
+  const parts = [
+    `<span>CATEGORY: <b>${c.label}</b></span>`,
+    `<span>PRICE: <b>${money(it.price, it.currency || "USD")}</b></span>`,
+    `<span>ID: <b>${it.id || "—"}</b></span>`,
+    `<span>DATE: <b>${it.sourceDate || "—"}</b></span>`
+  ];
+  if (it.tags && it.tags.length) {
+    parts.push(`<span>SPECS: <b>${it.tags.join(" · ")}</b></span>`);
+  }
+  detailsEl.innerHTML = parts.join("");
+
+  $("#devPreviewOverlay").hidden = false;
+  updateDevPreviewImage();
+}
+
+function closeDevPreview() {
+  $("#devPreviewOverlay").hidden = true;
+  devPrevItem = null;
+}
+
+function openDevModal() {
+  sfx("click");
+  $("#devOverlay").hidden = false;
+  renderDevFilters();
+  renderDevRows();
+  $("#devSearch").focus();
+}
+
+function closeDevModal() {
+  closeDevPreview();
+  $("#devOverlay").hidden = true;
+}
+
+function initDevInspector() {
+  $("#devTabCount").textContent = String(allItems.length);
+  $("#devTab").onclick = openDevModal;
+  $("#devClose").onclick = () => { sfx("click"); closeDevModal(); };
+  $("#devOverlay").addEventListener("click", (e) => {
+    if (e.target === $("#devOverlay")) closeDevModal();
+  });
+  $("#devSearch").addEventListener("input", renderDevRows);
+
+  $("#devPrevImg").addEventListener("load", () => trimWhiteBars($("#devPrevImg"), $("#devPrevBlur")));
+  $("#devPrevClose").onclick = () => { sfx("click"); closeDevPreview(); };
+  $("#devPreviewOverlay").addEventListener("click", (e) => {
+    if (e.target === $("#devPreviewOverlay")) closeDevPreview();
+  });
+  $("#devPrevModeIntended").onclick = () => {
+    sfx("click");
+    devPrevMode = "intended";
+    updateDevPreviewImage();
+  };
+  $("#devPrevModeNative").onclick = () => {
+    sfx("click");
+    devPrevMode = "native";
+    updateDevPreviewImage();
+  };
+  $("#devPrevCycleImg").onclick = () => {
+    if (!devPrevItem) return;
+    const allImgs = devPrevItem.images && devPrevItem.images.length ? devPrevItem.images : [devPrevItem.image];
+    sfx("click");
+    devPrevImgIdx = (devPrevImgIdx + 1) % allImgs.length;
+    updateDevPreviewImage();
+  };
+  $("#devPrevTestBtn").onclick = () => {
+    if (!devPrevItem) return;
+    const target = devPrevItem;
+    closeDevPreview();
+    closeDevModal();
+    go(() => start_("preview", true, [target]));
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("#devPreviewOverlay").hidden) closeDevPreview();
+      else if (!$("#devOverlay").hidden) closeDevModal();
+    }
+  });
+}
+
 async function main() {
   [cfg, puzzles] = await Promise.all([fetch("config.json").then((r) => r.json()), fetch("data/puzzles.json").then((r) => r.json())]);
   document.title = cfg.title;
   $("#title").textContent = cfg.title; $("#menuTitle").textContent = cfg.title; $("#tagline").textContent = cfg.tagline;
-  const d = new Date(), f = (o) => d.toLocaleDateString("en-US", o).toUpperCase();
-  $("#date").textContent = `${f({ weekday: "short" })} · ${d.getDate()} ${f({ month: "short" })}`;
+  activeDailyDate = getLocalDateStr();
+  updateHeaderDate();
 
   buildCategoryPools();
+  initDevInspector();
   $("#photo").addEventListener("load", () => trimWhiteBars($("#photo")));
   initWheel();
   syncMuteUI();
@@ -987,7 +1401,7 @@ async function main() {
   $("#lock").onclick = lock;
   $("#next").onclick = () => { sfx("next"); if (++rnd >= items.length) go(() => results(false)); else showRound(null); };
   $("#photo").onclick = () => { if (imgs.length > 1) { imgI = (imgI + 1) % imgs.length; setPhoto(imgs[imgI]); $("#swipe").textContent = `CLICK PHOTO FOR MORE ${imgI + 1}/${imgs.length}`; } };
-  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue") && sfx("click"));
+  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.dev-tab,.dev-filter") && sfx("click"));
   tick(); setInterval(tick, 1000);
   menu();
 }

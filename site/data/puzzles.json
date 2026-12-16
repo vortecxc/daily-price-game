@@ -15,7 +15,7 @@
         "id": "op-350118",
         "price": 5.99,
         "currency": "USD",
-        "title": "FETA CHEESE CHUNK TRADITIONAL",
+        "title": "Traditional Feta Cheese Chunk",
         "url": "https://prices.openfoodfacts.org/prices/350118",
         "image": "data/img/2026-12-15-food.jpg",
         "category": "food"
@@ -62,11 +62,11 @@
         "category": "property"
       },
       {
-        "id": "op-349465",
-        "price": 3.99,
+        "id": "op-368809",
+        "price": 8.19,
         "currency": "USD",
-        "title": "ORIGINAL",
-        "url": "https://prices.openfoodfacts.org/prices/349465",
+        "title": "Just Pineapple Organic 100% Pineapple Juice",
+        "url": "https://prices.openfoodfacts.org/prices/368809",
         "image": "data/img/2026-12-16-food.jpg",
         "category": "food"
       },
@@ -165,7 +165,7 @@
         "id": "op-369563",
         "price": 23.99,
         "currency": "USD",
-        "title": "Rose wine",
+        "title": "Ros\u00e9 Wine",
         "url": "https://prices.openfoodfacts.org/prices/369563",
         "image": "data/img/2026-12-18-food.jpg",
         "category": "food"
@@ -345,6 +345,825 @@
         "title": "Fender American Professional II Stratocaster",
         "url": null,
         "image": "data/img/2026-12-21-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "items": [
+      {
+        "id": "prop-8",
+        "price": 1150000.0,
+        "currency": "USD",
+        "title": "4 Bed, 3 Bath Tudor Revival Home - Seattle, WA",
+        "url": null,
+        "image": "data/img/2026-12-22-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-375373",
+        "price": 4.5,
+        "currency": "USD",
+        "title": "Pepperidge Farm Santa Cruz Oatmeal Raisin Cookie",
+        "tags": [
+          "243 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/375373",
+        "image": "data/img/2026-12-22-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-10",
+        "price": 365.0,
+        "currency": "USD",
+        "title": "Baccarat Rouge 540 Eau de Parfum (70 ml)",
+        "url": null,
+        "image": "data/img/2026-12-22-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-5",
+        "price": 108500.0,
+        "currency": "USD",
+        "title": "2019 Porsche 911 Carrera S",
+        "url": null,
+        "image": "data/img/2026-12-22-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-8",
+        "price": 2750.0,
+        "currency": "USD",
+        "title": "1 oz American Gold Eagle Bullion Coin",
+        "url": null,
+        "image": "data/img/2026-12-22-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "items": [
+      {
+        "id": "prop-6d91bfe2a2",
+        "price": 1575000.0,
+        "currency": "USD",
+        "title": "Single-Family Home - Charleston, SC",
+        "tags": [
+          "3 Bed",
+          "5 Bath",
+          "920 sq ft"
+        ],
+        "url": "https://www.redfin.com/city/13096/SC/North-Charleston/amenity/2+5+baths",
+        "image": "data/img/2026-12-23-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-375359",
+        "price": 16.99,
+        "currency": "USD",
+        "title": "Cabernet Sauvignon",
+        "url": "https://prices.openfoodfacts.org/prices/375359",
+        "image": "data/img/2026-12-23-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-38229eb45f",
+        "price": 59.0,
+        "currency": "USD",
+        "title": "Braun Beard and Stubble Trimmers 3",
+        "tags": [],
+        "url": "https://www.google.com/search?ibp=oshop&q=electric+beard+trimmer&prds=localAnnotatedOfferId:1,catalogid:8483976033530657086,gpcid:3798320611555626382,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-23-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-1",
+        "price": 19800.0,
+        "currency": "USD",
+        "title": "2021 Honda Civic Sedan LX",
+        "url": null,
+        "image": "data/img/2026-12-23-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-3",
+        "price": 420.0,
+        "currency": "USD",
+        "title": "1999 Pok\u00e9mon Base Set Charizard Holo #4",
+        "url": null,
+        "image": "data/img/2026-12-23-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "items": [
+      {
+        "id": "prop-2",
+        "price": 475000.0,
+        "currency": "USD",
+        "title": "3 Bed, 2 Bath Suburban Ranch - Austin, TX",
+        "url": null,
+        "image": "data/img/2026-12-24-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-374614",
+        "price": 3.0,
+        "currency": "USD",
+        "title": "Crunchy Strawberry Pocky",
+        "url": "https://prices.openfoodfacts.org/prices/374614",
+        "image": "data/img/2026-12-24-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-2",
+        "price": 390.0,
+        "currency": "USD",
+        "title": "La Mer Cr\u00e8me de la Mer Moisturizing Cream (2 oz)",
+        "url": null,
+        "image": "data/img/2026-12-24-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-6",
+        "price": 27900.0,
+        "currency": "USD",
+        "title": "2018 Jeep Wrangler Unlimited Sahara",
+        "url": null,
+        "image": "data/img/2026-12-24-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-10",
+        "price": 13200.0,
+        "currency": "USD",
+        "title": "Rolex Submariner Date 126610LN",
+        "url": null,
+        "image": "data/img/2026-12-24-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "items": [
+      {
+        "id": "prop-fb522d1403",
+        "price": 257990.0,
+        "currency": "USD",
+        "title": "4 Bed, 2.5 Bath Home (728 sq ft) - Indianapolis, IN",
+        "tags": [
+          "4 Beds",
+          "2.5 Baths",
+          "728 sq ft"
+        ],
+        "url": "https://www.redfin.com/neighborhood/191026/IN/Indianapolis/Five-Points",
+        "image": "data/img/2026-12-25-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-376962",
+        "price": 4.38,
+        "currency": "USD",
+        "title": "Heinz No Salt Ketchup",
+        "tags": [
+          "Grocery",
+          "396 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/376962",
+        "image": "data/img/2026-12-25-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-33592c706e",
+        "price": 23.0,
+        "currency": "USD",
+        "title": "Sephora Collection Glow Super Brightening Serum",
+        "tags": [
+          "Kohl's"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=vitamin+c+brightening+serum&prds=localAnnotatedOfferId:1,catalogid:824744413525215508,gpcid:11449300850304501526,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-25-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-e3017068f4",
+        "price": 49998.0,
+        "currency": "USD",
+        "title": "2024 Lexus RX 350 Premium Plus",
+        "tags": [],
+        "url": "https://www.carmax.com/car-financing",
+        "image": "data/img/2026-12-25-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-afbbc34663",
+        "price": 2200.0,
+        "currency": "USD",
+        "title": "JuJu Watkins Signed USC Trojans #12 Nike Jersey (PSA/DNA)",
+        "tags": [
+          "Autographia"
+        ],
+        "url": null,
+        "image": "data/img/2026-12-25-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "items": [
+      {
+        "id": "prop-9e17c16ea9",
+        "price": 400000.0,
+        "currency": "USD",
+        "title": "1 Bed, 1 Bath Home - Denver, CO",
+        "tags": [
+          "1 Beds",
+          "1 Baths"
+        ],
+        "url": "https://www.zillow.com/homedetails/2525-15th-St-UNIT-2D-Denver-CO-80211/54891621_zpid/",
+        "image": "data/img/2026-12-26-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-354082",
+        "price": 9.16,
+        "currency": "USD",
+        "title": "T\u00eate de Moine Swiss Cheese Rosettes",
+        "tags": [
+          "Grocery",
+          "99 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/354082",
+        "image": "data/img/2026-12-26-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-123bf7b358",
+        "price": 20.0,
+        "currency": "USD",
+        "title": "First Aid Beauty Ultra Repair Cream",
+        "tags": [
+          "Sephora"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=moisturizing+face+cream+jar&prds=localAnnotatedOfferId:1,catalogid:3348785616945217549,gpcid:7950331375236040410,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-26-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-0398e01c7d",
+        "price": 18000.0,
+        "currency": "USD",
+        "title": "1999 Chevrolet K2500 Suburban LT 7.4L",
+        "tags": [],
+        "url": "https://bringatrailer.com/listing/1999-chevrolet-suburban-k2500-4/",
+        "image": "data/img/2026-12-26-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-963b34301a",
+        "price": 749.99,
+        "currency": "USD",
+        "title": "Yamaha Pacifica PAC612VIIX Electric Guitar",
+        "tags": [
+          "zZounds"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=gibson+les+paul+standard+electric+guitar&prds=localAnnotatedOfferId:1,catalogid:4106323600354195191,gpcid:5632337029870699014,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-26-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "items": [
+      {
+        "id": "prop-3a823e4f84",
+        "price": 769900.0,
+        "currency": "USD",
+        "title": "5 Bed, 3.5 Bath Home (3600 sq ft) - Atlanta, GA",
+        "tags": [
+          "5 Beds",
+          "3.5 Baths",
+          "3600 sq ft"
+        ],
+        "url": "https://www.realtor.com/realestateandhomes-detail/855-Flamingo-Dr-SW_Atlanta_GA_30311_M53760-96090",
+        "image": "data/img/2026-12-27-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-375615",
+        "price": 7.99,
+        "currency": "USD",
+        "title": "Traditional Medicinals Throat Coat",
+        "tags": [
+          "Grocery",
+          "32 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/375615",
+        "image": "data/img/2026-12-27-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-6620022eec",
+        "price": 116.0,
+        "currency": "USD",
+        "title": "Glossier You Eau de Parfum",
+        "tags": [
+          "Sephora"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=eau+de+parfum+100ml+bottle&prds=localAnnotatedOfferId:1,catalogid:3892875597265459599,gpcid:13690325614801731024,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-27-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-3211e3604e",
+        "price": 9394.0,
+        "currency": "USD",
+        "title": "2015 Audi Q5",
+        "tags": [
+          "86,748 mi"
+        ],
+        "url": "https://www.carfax.com/Used-2015-Audi-Q5_z1976",
+        "image": "data/img/2026-12-27-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-71fff5189c",
+        "price": 129.99,
+        "currency": "USD",
+        "title": "HP EliteBook 850 G7 Laptop (Intel Core i5, 8GB RAM)",
+        "tags": [
+          "eBay - techdealswarehouse"
+        ],
+        "url": null,
+        "image": "data/img/2026-12-27-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "items": [
+      {
+        "id": "prop-e34f41ec76",
+        "price": 182900.0,
+        "currency": "USD",
+        "title": "Single-Family Home - Pittsburgh, PA",
+        "tags": [
+          "3 Bed",
+          "1.5 Bath",
+          "1232 sq ft"
+        ],
+        "url": "https://www.redfin.com/PA/Pittsburgh/2439-Red-Oak-Dr-15220/home/74699239",
+        "image": "data/img/2026-12-28-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-373440",
+        "price": 8.19,
+        "currency": "USD",
+        "title": "Jeni's Double Dough Ice Cream",
+        "tags": [
+          "Grocery"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/373440",
+        "image": "data/img/2026-12-28-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-52ce6866a1",
+        "price": 13.47,
+        "currency": "USD",
+        "title": "Vanicream Daily Facial Moisturizer",
+        "tags": [],
+        "url": "https://www.google.com/search?ibp=oshop&q=night+retinol+cream&prds=localAnnotatedOfferId:1,catalogid:18176186154798547618,gpcid:3886718081281041730,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-28-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-9da29cd114",
+        "price": 25075.0,
+        "currency": "USD",
+        "title": "2021 Mazda MX-5 Miata",
+        "tags": [
+          "15,055 mi"
+        ],
+        "url": "https://www.edmunds.com/mazda/mx-5-miata/2021/",
+        "image": "data/img/2026-12-28-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-6f87fe2eae",
+        "price": 5175.0,
+        "currency": "USD",
+        "title": "American Gold Eagle Coin Ring",
+        "tags": [
+          "Silver State Foundry"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=1+oz+american+gold+eagle+coin&prds=localAnnotatedOfferId:1,catalogid:10767695084880586158,gpcid:14237751303670754319,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-28-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "items": [
+      {
+        "id": "prop-b0dba95869",
+        "price": 1300000.0,
+        "currency": "USD",
+        "title": "2 Bed, 2.5 Bath Home (1678 sq ft) - Portland, OR",
+        "tags": [
+          "2 Beds",
+          "2.5 Baths",
+          "1678 sq ft"
+        ],
+        "url": "https://www.realtor.com/realestateandhomes-detail/10933-S-Riverside-Dr_Portland_OR_97219_M15705-24802",
+        "image": "data/img/2026-12-29-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-375329",
+        "price": 7.59,
+        "currency": "USD",
+        "title": "Ben & Jerry's Chocolate Fudge Brownie Ice Cream",
+        "tags": [
+          "Grocery",
+          "473 ml"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/375329",
+        "image": "data/img/2026-12-29-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-b9a0c3fe97",
+        "price": 215.0,
+        "currency": "USD",
+        "title": "Augustinus Bader The Rich Eye Cream",
+        "tags": [
+          "goop"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=anti+aging+eye+cream&prds=localAnnotatedOfferId:1,catalogid:2707389409594016351,gpcid:11715366473640930731,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-29-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-dcbc8b444e",
+        "price": 23901.0,
+        "currency": "USD",
+        "title": "2022 Toyota Camry LE",
+        "tags": [
+          "57 mi"
+        ],
+        "url": "https://www.jdpower.com/cars/2022/toyota/camry/sedan-4d-le-awd",
+        "image": "data/img/2026-12-29-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-4109a08b08",
+        "price": 279.99,
+        "currency": "USD",
+        "title": "Yamaha PAC012 Pacifica Electric Guitar",
+        "tags": [
+          "Sweetwater"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=gibson+les+paul+standard+electric+guitar&prds=localAnnotatedOfferId:1,catalogid:17843883276624176389,gpcid:14250521980867244774,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-29-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "items": [
+      {
+        "id": "prop-31fd6a4e3b",
+        "price": 275000.0,
+        "currency": "USD",
+        "title": "3 Bed, 2.5 Bath Home (1196 sq ft) - Columbus, OH",
+        "tags": [
+          "3 Beds",
+          "2.5 Baths",
+          "1196 sq ft"
+        ],
+        "url": "https://www.realtor.com/realestateandhomes-detail/3033-Benchmark-Dr_Columbus_OH_43219_M41158-75614",
+        "image": "data/img/2026-12-30-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "food-d3bb3139ae",
+        "price": 10.75,
+        "currency": "USD",
+        "title": "Mountain Wildflower Raw Honey (16 oz)",
+        "tags": [
+          "Blue Ridge Honey Company"
+        ],
+        "url": null,
+        "image": "data/img/2026-12-30-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-bfb1c75d30",
+        "price": 7.97,
+        "currency": "USD",
+        "title": "Daise Exfoliating Body Scrub",
+        "tags": [],
+        "url": "https://www.google.com/search?ibp=oshop&q=exfoliating+body+scrub&prds=localAnnotatedOfferId:1,catalogid:17812342118405689961,gpcid:827781550839399924,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-30-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-0a90ac74c1",
+        "price": 39299.0,
+        "currency": "USD",
+        "title": "2025 Tesla Model 3 Performance",
+        "tags": [],
+        "url": "https://www.autotrader.com/cars-for-sale/2025/tesla/model-3/performance",
+        "image": "data/img/2026-12-30-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-35e52eb639",
+        "price": 53500.0,
+        "currency": "USD",
+        "title": "Omega Speedmaster Moonwatch Professional (Moonshine Gold)",
+        "tags": [
+          "Topper Fine Jewelers"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=omega+speedmaster+automatic+watch&prds=localAnnotatedOfferId:1,catalogid:6307910956356984300,gpcid:7864291761864226760,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-30-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "items": [
+      {
+        "id": "prop-a87334a7e7",
+        "price": 180000.0,
+        "currency": "USD",
+        "title": "Single-Family Home - Savannah, GA",
+        "tags": [
+          "6 Bed",
+          "3 Bath",
+          "120 sq ft"
+        ],
+        "url": "https://www.redfin.com/neighborhood/569054/GA/Savannah/Carver-Heights",
+        "image": "data/img/2026-12-31-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-375350",
+        "price": 4.5,
+        "currency": "USD",
+        "title": "Chesapeake Dark Chocolate Pecan",
+        "tags": [
+          "Grocery",
+          "204 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/375350",
+        "image": "data/img/2026-12-31-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-85275938a0",
+        "price": 52.0,
+        "currency": "USD",
+        "title": "Philosophy Hope in a Jar Smooth-Glow Multi-Tasking Moisturizer",
+        "tags": [
+          "Macy's"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=moisturizing+face+cream+jar&prds=localAnnotatedOfferId:1,catalogid:7100095272673873339,gpcid:11221684809078994022,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-31-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-5cef8a2814",
+        "price": 26900.0,
+        "currency": "USD",
+        "title": "2021 Ford F-150",
+        "tags": [
+          "150 mi"
+        ],
+        "url": "https://www.facebook.com/NoelDanielsMotorCompany/posts/2021-ford-f-150-miles-103875price-26900/1844611871002803/",
+        "image": "data/img/2026-12-31-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-2c6c83a87f",
+        "price": 4199.0,
+        "currency": "USD",
+        "title": "Apple MacBook Pro 16-inch M5",
+        "tags": [
+          "Walmart - Adorama Camera"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=macbook+pro+16+inch+M3+Max&prds=localAnnotatedOfferId:1,catalogid:2780319721482052520,gpcid:12414231401986353129,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2026-12-31-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "items": [
+      {
+        "id": "prop-986a8b1a9f",
+        "price": 475000.0,
+        "currency": "USD",
+        "title": "3 Bed, 4 Bath Home - Atlanta, GA",
+        "tags": [
+          "3 Beds",
+          "4 Baths"
+        ],
+        "url": "https://www.zillow.com/homedetails/707-Banton-Dr-Atlanta-GA-30318/337629261_zpid/",
+        "image": "data/img/2027-01-01-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "food-d54a457c2d",
+        "price": 3.99,
+        "currency": "USD",
+        "title": "Planet Oat Unsweetened Oatmilk",
+        "tags": [
+          "Sprouts"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=milk+oat+carton&prds=localAnnotatedOfferId:1,catalogid:721876177314247774,gpcid:10987537049044999217,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2027-01-01-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-000df84aff",
+        "price": 176.7,
+        "currency": "USD",
+        "title": "Chanel Allure Homme Sport Eau de Toilette Spray",
+        "tags": [
+          "OneBioShop"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=cologne+eau+de+toilette+100ml&prds=localAnnotatedOfferId:1,catalogid:5661214350569183525,gpcid:7083861559863964971,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2027-01-01-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-981b208f39",
+        "price": 134000.0,
+        "currency": "USD",
+        "title": "2022 Porsche 718 Cayman GT4 6-Speed",
+        "tags": [],
+        "url": "https://bringatrailer.com/listing/2022-porsche-718-cayman-gt4-39/",
+        "image": "data/img/2027-01-01-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-1d1bd70333",
+        "price": 326.06,
+        "currency": "USD",
+        "title": "CJ McCollum Signed Portland Trail Blazers Jersey (PSA/DNA)",
+        "tags": [
+          "Sports Collectibles"
+        ],
+        "url": null,
+        "image": "data/img/2027-01-01-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2027-01-02",
+    "items": [
+      {
+        "id": "prop-3a001c6a41",
+        "price": 399900.0,
+        "currency": "USD",
+        "title": "3 Bed, 2 Bath Home (1455 sq ft) - Salt Lake City, UT",
+        "tags": [
+          "3 Beds",
+          "2 Baths",
+          "1455 sq ft"
+        ],
+        "url": "https://www.realtor.com/realestateandhomes-detail/915-W-300-S_Salt-Lake-City_UT_84104_M16318-67508",
+        "image": "data/img/2027-01-02-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "food-32e09e0ba4",
+        "price": 44.47,
+        "currency": "USD",
+        "title": "Gusta Slow-Dried Italian Durum Spaghetti (4 Pack)",
+        "tags": [
+          "Gusta"
+        ],
+        "url": null,
+        "image": "data/img/2027-01-02-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-e6050c6dc2",
+        "price": 26.39,
+        "currency": "USD",
+        "title": "Foxtale Oil Balance Matte Sunscreen SPF 50",
+        "tags": [
+          "eBay - rbfashionhub"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=facial+sunscreen+SPF+50&prds=localAnnotatedOfferId:1,catalogid:7502547791403139669,gpcid:17919646798745468287,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2027-01-02-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-3301b602e6",
+        "price": 54990.0,
+        "currency": "USD",
+        "title": "2019 BMW M3 Sedan",
+        "tags": [],
+        "url": "https://www.carvana.com/cars/2018-2019-bmw-m3-sedan?srsltid=AY6E960MMT-cxXzJO_GiBdJ-e766rmtwb5h83Cs7cw6zPUKHFsd0W3Yp",
+        "image": "data/img/2027-01-02-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-9ab8365b56",
+        "price": 3950.0,
+        "currency": "USD",
+        "title": "TAG Heuer Carrera Automatic Chronograph 45mm Men's Watch",
+        "tags": [
+          "Modern Jewels & Watches"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=tag+heuer+carrera+watch&prds=localAnnotatedOfferId:1,catalogid:15761510041771430670,gpcid:1140029152745945738,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2027-01-02-auction.jpg",
+        "category": "auction"
+      }
+    ]
+  },
+  {
+    "date": "2027-01-03",
+    "items": [
+      {
+        "id": "prop-8b887b7b7e",
+        "price": 169900.0,
+        "currency": "USD",
+        "title": "2 Bed, 1.5 Bath Home (1080 sq ft) - Indianapolis, IN",
+        "tags": [
+          "2 Beds",
+          "1.5 Baths",
+          "1080 sq ft"
+        ],
+        "url": "https://www.realtor.com/realestateandhomes-detail/3189-Sandpiper-North-Dr_Indianapolis_IN_46268_M40770-50094",
+        "image": "data/img/2027-01-03-property.jpg",
+        "category": "property"
+      },
+      {
+        "id": "op-376977",
+        "price": 3.38,
+        "currency": "USD",
+        "title": "Huy Fong Sriracha Hot Chili Sauce",
+        "tags": [
+          "Grocery",
+          "566 g"
+        ],
+        "url": "https://prices.openfoodfacts.org/prices/376977",
+        "image": "data/img/2027-01-03-food.jpg",
+        "category": "food"
+      },
+      {
+        "id": "sc-31859dab7b",
+        "price": 16.0,
+        "currency": "USD",
+        "title": "The INKEY List Bio-Active Ceramide Lifting + Firming Eye Cream",
+        "tags": [
+          "Ulta Beauty"
+        ],
+        "url": "https://www.google.com/search?ibp=oshop&q=anti+aging+eye+cream&prds=localAnnotatedOfferId:1,catalogid:9136202092427148028,gpcid:13797846256684741782,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "image": "data/img/2027-01-03-selfcare.jpg",
+        "category": "selfcare"
+      },
+      {
+        "id": "car-1bbdd293c4",
+        "price": 37469.0,
+        "currency": "USD",
+        "title": "2018 Ford Mustang GT",
+        "tags": [
+          "18,419 mi"
+        ],
+        "url": "https://www.carfax.com/Used-2018-Ford-Mustang-GT_x40852",
+        "image": "data/img/2027-01-03-cars.jpg",
+        "category": "cars"
+      },
+      {
+        "id": "auc-0948e771f0",
+        "price": 334.95,
+        "currency": "USD",
+        "title": "Damian Lillard Autographed Spalding Basketball with 6th Pick Inscription (JSA COA)",
+        "tags": [
+          "Steel City Collectibles"
+        ],
+        "url": null,
+        "image": "data/img/2027-01-03-auction.jpg",
         "category": "auction"
       }
     ]

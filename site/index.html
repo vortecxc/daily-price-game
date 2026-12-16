@@ -49,7 +49,6 @@
         </div>
         <div class="meta"><span id="cat" class="cat"></span><span id="swipe" class="muted"></span></div>
         <h2 id="itemTitle"></h2>
-        <div id="tags" class="tags"></div>
       </div>
 
       <div class="right">
@@ -135,6 +134,65 @@
     </div>
   </section>
 </div>
+
+<!-- DEV MODE SIDE TAB & DATABASE INSPECTOR -->
+<button id="devTab" class="dev-tab" type="button" title="Open Dev Database Inspector" aria-label="Open Dev Database Inspector">
+  <span>DEV</span>
+  <small id="devTabCount">0</small>
+</button>
+
+<div id="devOverlay" class="dev-overlay" hidden>
+  <div class="box dev-modal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+    <div class="dev-head">
+      <div class="dev-head-info">
+        <h3 id="devModalTitle">DEV · ITEM DATABASE</h3>
+        <small id="devMeta" class="muted"></small>
+      </div>
+      <button id="devClose" class="btn alt dev-close" type="button" aria-label="Close Dev Inspector">✕ CLOSE</button>
+    </div>
+    <div class="dev-toolbar">
+      <div id="devFilters" class="dev-filters"></div>
+      <input id="devSearch" class="dev-search" type="search" placeholder="Filter by title, ID, price, date, or tag..." aria-label="Filter items">
+    </div>
+    <div id="devList" class="dev-list"></div>
+  </div>
+</div>
+
+<!-- DEV FULL-RES & INTENDED-SIZE IMAGE PREVIEW -->
+<div id="devPreviewOverlay" class="dev-preview-overlay" hidden>
+  <div class="box dev-preview-modal" role="dialog" aria-modal="true" aria-labelledby="devPrevTitle">
+    <div class="dev-head">
+      <div class="dev-head-info">
+        <h3 id="devPrevTitle"></h3>
+        <small id="devPrevDims" class="muted"></small>
+      </div>
+      <div class="dev-prev-controls">
+        <button id="devPrevModeIntended" class="dev-filter active" type="button">INTENDED GAME SIZE</button>
+        <button id="devPrevModeNative" class="dev-filter" type="button">NATIVE FULL RES (1:1)</button>
+        <button id="devPrevClose" class="btn alt dev-close" type="button" aria-label="Close Preview">✕ CLOSE</button>
+      </div>
+    </div>
+
+    <div id="devPrevStage" class="dev-prev-stage">
+      <div id="devIntendedFrame" class="box photo dev-intended-frame">
+        <img id="devPrevBlur" alt="" aria-hidden="true">
+        <img id="devPrevImg" alt="Full resolution preview">
+      </div>
+      <div id="devNativeFrame" class="dev-native-frame" hidden>
+        <img id="devPrevNativeImg" alt="Native 1:1 full resolution preview">
+      </div>
+    </div>
+
+    <div class="dev-prev-foot">
+      <div id="devPrevDetails" class="dev-prev-details"></div>
+      <div class="dev-prev-actions">
+        <button id="devPrevCycleImg" class="btn alt dev-close" type="button" hidden>NEXT PHOTO</button>
+        <button id="devPrevTestBtn" class="btn dev-close" type="button">TEST IN GAME</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="sound.js"></script>
 <script src="app.js"></script>
 </body>

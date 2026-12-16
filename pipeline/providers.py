@@ -1,13 +1,16 @@
-import os, random
+import hashlib
+import os
+import random
+import re
 from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-# Domains that frequently block hotlinking or serve watermarked previews
-BLOCKED_DOMAINS = (
+BLOCKED_IMAGE_DOMAINS = (
     "shutterstock.com",
     "gettyimages.com",
     "istockphoto.com",
@@ -18,184 +21,553 @@ BLOCKED_DOMAINS = (
     "vecteezy.com",
     "fbsbx.com",
     "instagram.com",
+    "lookaside.fbsbx.com",
 )
 
 
-def get(url, headers=None, **kw):
-    r = requests.get(url, headers={**UA, **(headers or {})}, timeout=30, **kw)
-    r.raise_for_status()
+def _serper_key():
+    key = os.getenv("SERPER_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("Missing SERPER_API_KEY in .env")
+    return key
+
+
+def _serper_post(endpoint, payload):
+    r = requests.post(
+        f"https://google.serper.dev/{endpoint}",
+        headers={"X-API-KEY": _serper_key(), "Content-Type": "application/json"},
+        json=payload,
+        timeout=30,
+    )
+    if not r.ok:
+        raise RuntimeError(f"Serper /{endpoint} error {r.status_code}: {r.text}")
     return r.json()
 
 
-def pick(cands, seen):
+def _make_id(prefix, raw):
+    digest = hashlib.md5(raw.strip().lower().encode("utf-8")).hexdigest()[:10]
+    return f"{prefix}-{digest}"
+
+
+def _parse_price_in_range(text, min_price, max_price):
+    """Find the first dollar amount within [min_price, max_price], ignoring monthly/HOA rates."""
+    if not text:
+        return None
+    s = str(text)
+    for m in re.finditer(r"\$\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.([0-9]{1,2}))?", s):
+        tail = s[m.end() : m.end() + 14].lower()
+        if re.match(r"^\s*(?:/\s*mo|per\s+mo|/\s*month|monthly|down\b)", tail):
+            continue
+        whole = m.group(1).replace(",", "")
+        cents = m.group(2) or "0"
+        try:
+            val = float(f"{whole}.{cents}")
+        except ValueError:
+            continue
+        if min_price <= val <= max_price:
+            return val
+    return None
+
+
+def _is_downloadable_image(url):
+    if not url or not url.startswith("http"):
+        return False
+    lower = url.lower()
+    if ".svg" in lower or any(d in lower for d in BLOCKED_IMAGE_DOMAINS):
+        return False
+    try:
+        r = requests.get(url, headers=UA, timeout=10, stream=True)
+        ct = r.headers.get("content-type", "").lower()
+        r.close()
+        return r.status_code == 200 and ct.startswith("image/") and "svg" not in ct
+    except Exception:
+        return False
+
+
+def _find_photo(query, extra_queries=()):
+    """Search Serper Images and return the first verified, downloadable photo URL."""
+    for q in (query, *extra_queries):
+        if not q:
+            continue
+        data = _serper_post("images", {"q": q, "num": 10, "gl": "us", "hl": "en"})
+        images = data.get("images") or []
+        random.shuffle(images)
+
+        for strict_jpg in (True, False):
+            for img in images:
+                url = img.get("imageUrl") or ""
+                w = img.get("imageWidth") or 0
+                h = img.get("imageHeight") or 0
+                lower = url.lower()
+
+                if w < 420 or h < 280:
+                    continue
+                if strict_jpg and (".png" in lower or ".webp" in lower):
+                    continue
+                if _is_downloadable_image(url):
+                    return url
+    return None
+
+
+def _pick(cands, seen):
     random.shuffle(cands)
     for c in cands:
-        if c["id"] not in seen and c["image_url"] and c["price"] > 0:
+        if c["id"] not in seen and c.get("image_url") and c.get("price", 0) > 0:
             return c
     raise LookupError("no fresh candidate found")
 
 
-def _serper_photo(query):
-    """Fetch a real, non-transparent JPEG photo via Serper Google Images."""
-    api_key = os.getenv("SERPER_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Missing SERPER_API_KEY in .env")
+def _extract_product_tags(title):
+    """Extract clean size/spec subheadings from product title without adding retailer sources."""
+    clean_title = title.strip()
+    tags = []
 
-    r = requests.post(
-        "https://google.serper.dev/images",
-        headers={"X-API-KEY": api_key, "Content-Type": "application/json"},
-        json={"q": query, "num": 15, "gl": "us", "hl": "en"},
-        timeout=30,
+    # Extract trailing or parenthetical package volume / weight / count
+    size_m = re.search(
+        r"\s*(?:\(|-\s*)(\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|l|g|kg|lb|lbs|pack|ct|count))\s*\)?$",
+        clean_title,
+        re.I,
     )
-    r.raise_for_status()
-    images = r.json().get("images") or []
-    random.shuffle(images)
+    if size_m:
+        tags.append(size_m.group(1).strip())
+        clean_title = clean_title[: size_m.start()].strip()
 
-    for img in images:
-        url = img.get("imageUrl") or ""
-        w = img.get("imageWidth") or 0
-        h = img.get("imageHeight") or 0
-        lower = url.lower()
+    # Extract SPF rating if present
+    spf_m = re.search(r"\b(SPF\s*\d+)\b", clean_title, re.I)
+    if spf_m and spf_m.group(1).upper() not in [t.upper() for t in tags]:
+        tags.append(spf_m.group(1).upper())
 
-        # Skip transparent PNG cutouts, tiny thumbnails, and watermarked stock sites
-        if not url.startswith("http"):
-            continue
-        if ".png" in lower or ".svg" in lower or ".webp" in lower:
-            continue
-        if any(d in lower for d in BLOCKED_DOMAINS):
-            continue
-        if w < 450 or h < 300:
-            continue
+    # Extract grading / edition specs for collectibles
+    grade_m = re.search(r"\b((?:PSA|CGC|BGS)\s*\d+(?:\.\d+)?)\b", clean_title, re.I)
+    if grade_m:
+        tags.append(grade_m.group(1).upper())
 
-        return url
-    return None
+    return clean_title, tags
 
 
-def _catalog_provider(prefix, catalog):
+def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=()):
     def fetch(seen):
-        candidates = list(enumerate(catalog, start=1))
-        random.shuffle(candidates)
-        for idx, (title, price, query) in candidates:
-            item_id = f"{prefix}-{idx}"
-            if item_id in seen:
-                continue
-            img = _serper_photo(query)
-            if img:
+        for _ in range(4):
+            q = random.choice(queries)
+            data = _serper_post("shopping", {"q": q, "num": 10, "gl": "us", "hl": "en"})
+            items = data.get("shopping") or []
+            random.shuffle(items)
+
+            for it in items:
+                raw_title = (it.get("title") or "").strip()
+                img_url = it.get("imageUrl") or ""
+                price = _parse_price_in_range(it.get("price"), min_price, max_price)
+
+                if not raw_title or len(raw_title) < 6 or not price:
+                    continue
+
+                lower = raw_title.lower()
+                if any(w in lower for w in exclude_words):
+                    continue
+
+                clean_title, tags = _extract_product_tags(raw_title)
+                item_id = _make_id(prefix, clean_title)
+                if item_id in seen:
+                    continue
+
+                if not _is_downloadable_image(img_url):
+                    continue
+
                 return {
                     "id": item_id,
-                    "image_url": img,
-                    "price": float(price),
+                    "image_url": img_url,
+                    "price": round(price, 2),
                     "currency": "USD",
-                    "title": title,
-                    "url": None,
+                    "title": clean_title,
+                    "tags": tags,
+                    "url": it.get("link"),
                 }
+
         raise LookupError(f"no fresh candidate found for {prefix}")
+
     return fetch
 
 
-# ---------- Food (Open Prices - real grocery photos & receipt prices) ----------
-def open_prices(tags, lo, hi):
-    def fetch(seen):
-        tag = random.choice(tags)
-        base_params = {
-            "currency": os.getenv("FOOD_CURRENCY", "USD"),
-            "order_by": "-date",
-            "size": 100,
-            "product__categories_tags__contains": tag,
-        }
-
-        data = get("https://prices.openfoodfacts.org/api/v1/prices", params={**base_params, "page": 1})
-        total_pages = data.get("pages") or 1
-
-        if total_pages > 1:
-            page = random.randint(1, min(5, total_pages))
-            if page > 1:
-                data = get("https://prices.openfoodfacts.org/api/v1/prices", params={**base_params, "page": page})
-
-        c = []
-        for it in data.get("items", []):
-            p = it.get("product") or {}
-            if p.get("image_url") and lo <= (it.get("price") or 0) <= hi:
-                c.append({
-                    "id": f"op-{it['id']}",
-                    "image_url": p["image_url"],
-                    "price": round(it["price"], 2),
-                    "currency": it["currency"],
-                    "title": p.get("product_name") or "Unknown product",
-                    "url": f"https://prices.openfoodfacts.org/prices/{it['id']}",
-                })
-        return pick(c, seen)
-    return fetch
-
-
-food = open_prices(["en:snacks", "en:beverages", "en:dairies", "en:breakfast-cereals"], 1, 30)
-
-
-# ---------- Property (Real US Homes + Serper Real Estate Photos) ----------
-PROPERTY_CATALOG = [
-    ("4 Bed, 3 Bath Craftsman House - Portland, OR", 685000, "craftsman house exterior front yard real estate"),
-    ("3 Bed, 2 Bath Suburban Ranch - Austin, TX", 475000, "suburban ranch house exterior driveway real estate"),
-    ("5 Bed, 4 Bath Victorian Home - San Francisco, CA", 2450000, "san francisco victorian house exterior street view"),
-    ("4 Bed, 2.5 Bath Colonial House - Columbus, OH", 389000, "two story colonial house exterior front yard"),
-    ("3 Bed, 2 Bath Brick Bungalow - Denver, CO", 540000, "denver brick bungalow house exterior"),
-    ("4 Bed, 3.5 Bath Modern Farmhouse - Nashville, TN", 825000, "modern farmhouse exterior front porch real estate"),
-    ("2 Bed, 2 Bath Mid-Century Modern Home - Palm Springs, CA", 910000, "palm springs mid century modern house exterior"),
-    ("4 Bed, 3 Bath Tudor Revival Home - Seattle, WA", 1150000, "tudor revival house exterior front yard"),
-    ("3 Bed, 2.5 Bath Spanish Mediterranean Villa - Tampa, FL", 760000, "spanish style stucco house exterior florida"),
-    ("5 Bed, 4.5 Bath Contemporary Luxury Home - Scottsdale, AZ", 1690000, "luxury desert modern house exterior pool"),
+# ==============================================================================
+# 1. FOOD — Live grocery prices (Open Food Facts with Serper Shopping fallback)
+# ==============================================================================
+FOOD_TAGS = [
+    "en:snacks",
+    "en:beverages",
+    "en:dairies",
+    "en:breakfast-cereals",
+    "en:chocolates",
+    "en:biscuits-and-cakes",
+    "en:condiments",
+    "en:frozen-foods",
+    "en:cheeses",
+    "en:coffees",
+    "en:teas",
+    "en:juices-and-nectars",
+    "en:pasta",
+    "en:ice-creams-and-sorbets",
 ]
-property_ = _catalog_provider("prop", PROPERTY_CATALOG)
 
+GENERIC_FOOD_NAMES = {
+    "original",
+    "classic",
+    "unknown",
+    "unknown product",
+    "assorted",
+    "regular",
+    "natural",
+    "organic",
+}
 
-# ---------- Self Care (Real Retail Products + Serper Photos) ----------
-SELFCARE_CATALOG = [
-    ("Dyson Supersonic Hair Dryer", 429.99, "Dyson Supersonic hair dryer box retail photo"),
-    ("La Mer Crème de la Mer Moisturizing Cream (2 oz)", 390.00, "La Mer Creme de la Mer jar skincare"),
-    ("Le Labo Santal 33 Eau de Parfum (100 ml)", 322.00, "Le Labo Santal 33 perfume bottle"),
-    ("CeraVe Hydrating Facial Cleanser (16 oz)", 17.99, "CeraVe Hydrating Facial Cleanser bottle"),
-    ("Aesop Resurrection Aromatique Hand Wash (500 ml)", 43.00, "Aesop Resurrection hand wash bottle"),
-    ("Olaplex No. 3 Hair Perfector (3.3 oz)", 30.00, "Olaplex No 3 Hair Perfector bottle"),
-    ("Philips Sonicare DiamondClean 9000 Toothbrush", 249.99, "Philips Sonicare DiamondClean 9000 toothbrush"),
-    ("The Ordinary Niacinamide 10% + Zinc 1% Serum", 6.00, "The Ordinary Niacinamide 10 Zinc 1 bottle"),
-    ("Sol de Janeiro Brazilian Bum Bum Cream (240 ml)", 48.00, "Sol de Janeiro Brazilian Bum Bum Cream jar"),
-    ("Baccarat Rouge 540 Eau de Parfum (70 ml)", 365.00, "Maison Francis Kurkdjian Baccarat Rouge 540 bottle"),
+FOOD_QUERIES = [
+    "breakfast cereal box grocery",
+    "roasted coffee beans bag 12 oz",
+    "extra virgin olive oil bottle",
+    "hot sauce bottle gourmet",
+    "potato chips family size bag",
+    "peanut butter jar 16 oz",
+    "sparkling water 12 pack cans",
+    "maple syrup pure bottle",
+    "raw honey jar 16 oz",
+    "marinara pasta sauce jar",
+    "dark chocolate bar 3.5 oz",
+    "protein bars box 12 pack",
+    "matcha green tea tin",
+    "ramen noodles pack",
+    "oat milk carton",
 ]
-selfcare = _catalog_provider("sc", SELFCARE_CATALOG)
+
+FOOD_EXCLUDE = (
+    "bulk", "pallet", "wholesale", "case of 12", "case of 24",
+    "empty", "sticker", "shirt", "mug", "poster", "toy", "plush",
+)
+
+_food_shopping_fallback = _shopping_provider("food", FOOD_QUERIES, 1.5, 45.0, FOOD_EXCLUDE)
 
 
-# ---------- Cars (Real Used/New Vehicles + Serper Photos) ----------
-CARS_CATALOG = [
-    ("2021 Honda Civic Sedan LX", 19800, "2021 Honda Civic sedan exterior parked"),
-    ("2022 Ford F-150 XLT SuperCrew 4WD", 38500, "2022 Ford F-150 XLT exterior photo"),
-    ("2020 Toyota RAV4 XLE AWD", 26400, "2020 Toyota RAV4 XLE exterior photo"),
-    ("2023 Tesla Model 3 Long Range", 34900, "2023 Tesla Model 3 exterior street"),
-    ("2019 Porsche 911 Carrera S", 108500, "2019 Porsche 911 Carrera S exterior"),
-    ("2018 Jeep Wrangler Unlimited Sahara", 27900, "2018 Jeep Wrangler Unlimited Sahara exterior"),
-    ("2022 Mazda MX-5 Miata Club", 28500, "2022 Mazda MX-5 Miata exterior"),
-    ("2021 BMW M3 Competition", 67900, "2021 BMW M3 Competition exterior"),
-    ("2017 Subaru Outback 2.5i Limited", 16500, "2017 Subaru Outback Limited exterior"),
-    ("2023 Rivian R1T Adventure Quad-Motor", 64000, "Rivian R1T electric pickup truck exterior"),
+def _open_food_facts(seen):
+    tag = random.choice(FOOD_TAGS)
+    params = {
+        "currency": os.getenv("FOOD_CURRENCY", "USD"),
+        "order_by": "-date",
+        "size": 40,
+        "page": 1,
+        "product__categories_tags__contains": tag,
+    }
+
+    r = requests.get("https://prices.openfoodfacts.org/api/v1/prices", headers=UA, params=params, timeout=12)
+    r.raise_for_status()
+    data = r.json()
+
+    cands = []
+    for it in data.get("items", []):
+        p = it.get("product") or {}
+        img_url = p.get("image_url")
+        price = it.get("price") or 0
+        raw_name = (p.get("product_name") or "").strip()
+        brand = (p.get("brands") or "").split(",")[0].strip()
+
+        if not img_url or not (1.0 <= price <= 35.0):
+            continue
+        if not raw_name or raw_name.lower() in GENERIC_FOOD_NAMES:
+            continue
+
+        base_title = f"{brand} {raw_name}" if brand and brand.lower() not in raw_name.lower() else raw_name
+        clean_title, tags = _extract_product_tags(base_title)
+        if len(clean_title) < 5:
+            continue
+
+        qty = p.get("product_quantity")
+        unit = p.get("product_quantity_unit")
+        if qty and unit and not tags:
+            tags.append(f"{qty} {unit}")
+
+        cands.append({
+            "id": f"op-{it['id']}",
+            "image_url": img_url,
+            "price": round(float(price), 2),
+            "currency": it.get("currency") or "USD",
+            "title": clean_title,
+            "tags": tags,
+            "url": f"https://prices.openfoodfacts.org/prices/{it['id']}",
+        })
+
+    return _pick(cands, seen)
+
+
+def food(seen):
+    try:
+        return _open_food_facts(seen)
+    except Exception:
+        return _food_shopping_fallback(seen)
+
+
+# ==============================================================================
+# 2. PROPERTY — Live US real estate listings + clean descriptor titles
+# ==============================================================================
+PROPERTY_CITIES = [
+    "Austin, TX", "Denver, CO", "Seattle, WA", "Miami, FL", "Chicago, IL",
+    "Phoenix, AZ", "Nashville, TN", "Charlotte, NC", "San Diego, CA", "Boston, MA",
+    "Atlanta, GA", "Portland, OR", "Minneapolis, MN", "Tampa, FL", "Dallas, TX",
+    "Salt Lake City, UT", "Raleigh, NC", "Columbus, OH", "San Francisco, CA",
+    "Las Vegas, NV", "Orlando, FL", "Pittsburgh, PA", "Kansas City, MO",
+    "Indianapolis, IN", "Boise, ID", "Charleston, SC", "Scottsdale, AZ",
+    "Savannah, GA", "Madison, WI", "Honolulu, HI",
 ]
-cars = _catalog_provider("car", CARS_CATALOG)
+
+PROPERTY_STYLES = (
+    "Modern Farmhouse",
+    "Mid-Century Modern Home",
+    "Craftsman Home",
+    "Victorian Home",
+    "Colonial Home",
+    "Tudor Home",
+    "Ranch Home",
+    "Contemporary Home",
+    "Mediterranean Villa",
+    "Bungalow",
+    "Townhouse",
+    "Condo",
+)
 
 
-# ---------- Auction / Collectibles (Real Items + Serper Photos) ----------
-AUCTION_CATALOG = [
-    ("Omega Speedmaster Professional Moonwatch", 5400, "Omega Speedmaster Professional Moonwatch wrist shot"),
-    ("LEGO Star Wars Millennium Falcon UCS (75192)", 849, "LEGO 75192 Millennium Falcon built display"),
-    ("1999 Pokémon Base Set Charizard Holo #4", 420, "1999 Pokemon Base Set Charizard Holo card"),
-    ("Fender American Professional II Stratocaster", 1699, "Fender American Professional II Stratocaster guitar"),
-    ("Leica M6 35mm Film Rangefinder Camera", 3150, "Leica M6 35mm film camera photo"),
-    ("Sony PlayStation 5 Pro Console", 699, "Sony PlayStation 5 Pro console"),
-    ("Air Jordan 1 Retro High OG Chicago (2015)", 1450, "Air Jordan 1 Retro High OG Chicago sneakers"),
-    ("1 oz American Gold Eagle Bullion Coin", 2750, "1 oz American Gold Eagle coin photo"),
-    ("Apple MacBook Pro 16-inch M3 Max", 3199, "Apple MacBook Pro 16 inch space black desk"),
-    ("Rolex Submariner Date 126610LN", 13200, "Rolex Submariner Date 126610LN watch"),
+def _detect_property_descriptor(blob):
+    low = blob.lower()
+    for style in PROPERTY_STYLES:
+        if style.lower() in low:
+            return style
+    if "condo" in low or "condominium" in low:
+        return "Condo"
+    if "townhome" in low or "townhouse" in low:
+        return "Townhouse"
+    if "modern" in low:
+        return "Modern House"
+    return "Single-Family Home"
+
+
+def property_(seen):
+    for _ in range(5):
+        city = random.choice(PROPERTY_CITIES)
+        query = random.choice([
+            f'site:zillow.com/homedetails "{city}" beds baths',
+            f'site:realtor.com/realestateandhomes-detail "{city}" beds baths',
+            f'site:redfin.com "{city}" "beds" "baths" "sq ft"',
+        ])
+        data = _serper_post("search", {"q": query, "gl": "us", "hl": "en"})
+        results = data.get("organic") or []
+        random.shuffle(results)
+
+        for res in results:
+            raw_title = res.get("title") or ""
+            snippet = res.get("snippet") or ""
+            link = res.get("link") or ""
+            blob = f"{raw_title} {snippet}"
+
+            price = _parse_price_in_range(blob, 125_000, 15_000_000)
+            if not price:
+                continue
+
+            beds_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:bd|beds?|bedrooms?)\b", blob, re.I)
+            baths_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:ba|baths?|bathrooms?)\b", blob, re.I)
+            sqft_m = re.search(r"\b([1-9][0-9,]{2,5})\s*(?:sq\.?\s*ft|sqft)\b", blob, re.I)
+
+            if not (beds_m and baths_m):
+                continue
+
+            beds = beds_m.group(1)
+            baths = baths_m.group(1)
+            sqft = sqft_m.group(1) if sqft_m else None
+
+            addr_part = re.split(r"\s*[\|\-–—]\s*", raw_title)[0].strip()
+            unique_key = link or addr_part
+            if len(unique_key) < 8:
+                continue
+
+            item_id = _make_id("prop", unique_key)
+            if item_id in seen:
+                continue
+
+            descriptor = _detect_property_descriptor(blob)
+            clean_title = f"{descriptor} - {city}"
+            tags = [f"{beds} Bed", f"{baths} Bath"]
+            if sqft:
+                tags.append(f"{sqft} sq ft")
+
+            has_street = bool(re.match(r"^\d+\s+\S+", addr_part))
+            photo = _find_photo(
+                f'"{addr_part}"' if has_street else f"{beds} bed {baths} bath {descriptor.lower()} exterior {city}",
+                extra_queries=(f"{beds} bed {baths} bath house exterior {city}",),
+            )
+            if not photo:
+                continue
+
+            return {
+                "id": item_id,
+                "image_url": photo,
+                "price": round(price, 2),
+                "currency": "USD",
+                "title": clean_title,
+                "tags": tags,
+                "url": link or None,
+            }
+
+    raise LookupError("no fresh property listing found")
+
+
+# ==============================================================================
+# 3. SELF CARE — Live retail products via Serper Google Shopping
+# ==============================================================================
+SELFCARE_QUERIES = [
+    "skincare serum bottle",
+    "moisturizing face cream jar",
+    "eau de parfum 100ml bottle",
+    "electric toothbrush sonic",
+    "hair dryer styling tool",
+    "luxury body wash bottle",
+    "facial sunscreen SPF 50",
+    "retinol night cream",
+    "electric beard trimmer",
+    "shampoo and conditioner salon",
+    "hydrating facial cleanser",
+    "cologne eau de toilette 100ml",
+    "anti aging eye cream",
+    "hair straightener flat iron",
+    "body butter moisturizer jar",
+    "vitamin c brightening serum",
+    "exfoliating body scrub",
+    "luxury hand soap dispenser",
 ]
-auction = _catalog_provider("auc", AUCTION_CATALOG)
+
+SELFCARE_EXCLUDE = (
+    "sample", "decant", "vial", "empty", "replacement", "refill",
+    "holder", "stand", "case only", "bag only", "travel size", "mini ",
+)
+
+selfcare = _shopping_provider("sc", SELFCARE_QUERIES, 5.0, 850.0, SELFCARE_EXCLUDE)
 
 
-# Order here = round order in the game. Keys must match config.json.
+# ==============================================================================
+# 4. CARS — Live vehicle listings + matching exterior photos
+# ==============================================================================
+CAR_QUERIES = [
+    "Honda Civic", "Ford F-150", "Toyota RAV4", "Tesla Model 3", "Porsche 911",
+    "Jeep Wrangler", "Mazda MX-5 Miata", "BMW M3", "Subaru Outback", "Rivian R1T",
+    "Chevrolet Corvette", "Toyota Tacoma", "Lexus RX 350", "Audi Q5",
+    "Hyundai Ioniq 5", "Ford Mustang GT", "Mercedes-Benz C300", "Volkswagen Golf GTI",
+    "Kia Telluride", "RAM 1500", "Honda CR-V", "Toyota Camry", "BMW X5",
+    "Chevrolet Silverado 1500", "Land Rover Defender", "Volvo XC90",
+    "Dodge Challenger", "Toyota 4Runner", "Audi RS6", "Porsche Cayman",
+]
+
+
+def cars(seen):
+    for _ in range(5):
+        model = random.choice(CAR_QUERIES)
+        year = random.randint(2015, 2025)
+        query = random.choice([
+            f'site:bringatrailer.com/listing "{model}"',
+            f'site:carmax.com/car "{model}"',
+            f'"{year} {model}" for sale miles',
+        ])
+        data = _serper_post("search", {"q": query, "gl": "us", "hl": "en"})
+        results = data.get("organic") or []
+        random.shuffle(results)
+
+        for res in results:
+            raw_title = res.get("title") or ""
+            snippet = res.get("snippet") or ""
+            link = res.get("link") or ""
+            blob = f"{raw_title} {snippet}"
+
+            price = _parse_price_in_range(blob, 3_500, 350_000)
+            if not price:
+                continue
+
+            veh_m = re.search(
+                r"\b((?:19[6-9]\d|20[0-2]\d)\s+[A-Za-z0-9\-]+(?:\s+[A-Za-z0-9\-\.]+){1,4})\b",
+                blob,
+            )
+            if not veh_m:
+                continue
+
+            vehicle_name = re.sub(
+                r"\s+(?:for Sale|Used|New|Review|Specs|Price|on BaT|at CarMax).*$",
+                "",
+                veh_m.group(1),
+                flags=re.I,
+            ).strip()
+            if len(vehicle_name) < 8:
+                continue
+
+            item_id = _make_id("car", link or f"{vehicle_name}-{int(price)}")
+            if item_id in seen:
+                continue
+
+            tags = []
+            miles_m = re.search(r"\b([1-9][0-9,]{1,6})\s*(?:mi|miles)\b", blob, re.I)
+            if miles_m:
+                tags.append(f"{miles_m.group(1)} mi")
+            drive_m = re.search(r"\b(AWD|4WD|RWD|FWD)\b", blob)
+            if drive_m:
+                tags.append(drive_m.group(1))
+            trans_m = re.search(r"\b(Manual|Automatic)\b", blob, re.I)
+            if trans_m:
+                tags.append(trans_m.group(1).capitalize())
+
+            photo = _find_photo(
+                f"{vehicle_name} exterior",
+                extra_queries=(f"{vehicle_name} car",),
+            )
+            if not photo:
+                continue
+
+            return {
+                "id": item_id,
+                "image_url": photo,
+                "price": round(price, 2),
+                "currency": "USD",
+                "title": vehicle_name,
+                "tags": tags,
+                "url": link or None,
+            }
+
+    raise LookupError("no fresh car listing found")
+
+
+# ==============================================================================
+# 5. AUCTION / COLLECTIBLES — Live collectibles & high-value gear via Shopping
+# ==============================================================================
+AUCTION_QUERIES = [
+    "PSA 10 graded pokemon card",
+    "omega speedmaster automatic watch",
+    "rolex submariner watch",
+    "graded comic book CGC",
+    "air jordan 1 retro high OG",
+    "leica M6 35mm film camera",
+    "fender american stratocaster guitar",
+    "1 oz american gold eagle coin",
+    "LEGO star wars UCS set",
+    "autographed sports jersey PSA",
+    "graded rookie baseball card PSA 10",
+    "gibson les paul standard electric guitar",
+    "cartier tank watch",
+    "sealed pokemon booster box",
+    "tudor black bay watch",
+    "tag heuer carrera watch",
+    "macbook pro 16 inch M3 Max",
+    "graded magic the gathering card",
+    "vintage analog synthesizer",
+    "signed basketball memorabilia COA",
+]
+
+AUCTION_EXCLUDE = (
+    "poster", "print only", "replica", "homage", "case only",
+    "display stand", "empty box", "box only", "sticker", "keychain", "wall art",
+)
+
+auction = _shopping_provider("auc", AUCTION_QUERIES, 120.0, 60_000.0, AUCTION_EXCLUDE)
+
+
 PROVIDERS = {
     "property": property_,
     "food": food,

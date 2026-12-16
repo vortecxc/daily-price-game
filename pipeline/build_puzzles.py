@@ -1,4 +1,5 @@
 import argparse, json, pathlib, time
+from collections import defaultdict
 import datetime as dt
 import requests
 from providers import PROVIDERS
@@ -10,7 +11,24 @@ PUZZLES = DATA / "puzzles.json"
 
 
 def load():
-    return json.loads(PUZZLES.read_text()) if PUZZLES.exists() else []
+    return json.loads(PUZZLES.read_text(encoding="utf-8")) if PUZZLES.exists() else []
+
+
+def list_items(puzzles):
+    by_cat = defaultdict(list)
+    for p in puzzles:
+        for it in p.get("items", []):
+            by_cat[it["category"]].append((p["date"], it))
+
+    if not by_cat:
+        print("No items found in puzzles.json.")
+        return
+
+    for cat in list(PROVIDERS) + [c for c in by_cat if c not in PROVIDERS]:
+        entries = by_cat.get(cat, [])
+        print(f"\n=== {cat.upper()} ({len(entries)} items) ===")
+        for date, it in entries:
+            print(f"  [{date}] {it.get('id', '-'):<10} | ${it['price']:>10,.2f} | {it['title']} -> {it.get('image', '')}")
 
 
 def save_image(url, name):
@@ -39,15 +57,46 @@ def fetch_item(cat, seen, img_name):
     raise RuntimeError(f"{cat} failed: {last}")
 
 
+def replace_item(puzzles, date, cat):
+    if cat not in PROVIDERS:
+        raise ValueError(f"Unknown category '{cat}'. Choose from: {', '.join(PROVIDERS)}")
+    day = next((p for p in puzzles if p["date"] == date), None)
+    if not day:
+        raise LookupError(f"No puzzle found for date {date}")
+    idx = next((i for i, it in enumerate(day["items"]) if it["category"] == cat), None)
+    if idx is None:
+        raise LookupError(f"No '{cat}' item found on {date}")
+
+    seen = {i["id"] for p in puzzles for i in p["items"]}
+    old = day["items"][idx]
+    if old.get("image"):
+        (ROOT / "site" / old["image"]).unlink(missing_ok=True)
+
+    IMG.mkdir(parents=True, exist_ok=True)
+    new_item = fetch_item(cat, seen, f"{date}-{cat}")
+    day["items"][idx] = new_item
+    PUZZLES.write_text(json.dumps(puzzles, indent=2), encoding="utf-8")
+    print(f"Replaced [{date}] {cat}: {old.get('id')} ({old.get('title')}) -> {new_item['id']} ({new_item['title']}, ${new_item['price']:.2f})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=1)
     ap.add_argument("--start", help="YYYY-MM-DD (default: day after latest puzzle, else today)")
     ap.add_argument("--only", help="run a single category, e.g. cars")
     ap.add_argument("--dry-run", action="store_true", help="print items, save nothing")
+    ap.add_argument("--list", action="store_true", help="list all saved items grouped by category")
+    ap.add_argument("--replace", nargs=2, metavar=("DATE", "CATEGORY"), help="purge and replace one item, e.g. --replace 2026-12-16 food")
     a = ap.parse_args()
 
     puzzles = load()
+    if a.list:
+        list_items(puzzles)
+        return
+    if a.replace:
+        replace_item(puzzles, a.replace[0], a.replace[1])
+        return
+
     seen = {i["id"] for p in puzzles for i in p["items"]}
     if a.start:
         start = dt.date.fromisoformat(a.start)
@@ -77,7 +126,7 @@ def main():
             continue
         puzzles.append({"date": date, "items": items})
         puzzles.sort(key=lambda p: p["date"])
-        PUZZLES.write_text(json.dumps(puzzles, indent=2))  # saved per day: a later failure keeps earlier days
+        PUZZLES.write_text(json.dumps(puzzles, indent=2), encoding="utf-8")
         print("built", date)
 
 
