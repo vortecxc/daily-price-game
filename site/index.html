@@ -26,9 +26,9 @@
     <p id="tagline" class="lead"></p>
     <div class="menu-btns">
       <button id="btn-daily" class="btn">Play daily</button>
-      <button id="btn-unl" class="btn alt"></button>
+      <button id="btn-replay-menu" class="btn alt" hidden>Replay daily</button>
+      <button id="btn-unl" class="btn alt">Unlimited</button>
     </div>
-    <p class="muted">Demo version: daily is one puzzle, unlimited has only the remaining puzzles.</p>
   </section>
 
   <!-- GAME -->
@@ -74,8 +74,7 @@
             <div id="typeWrap" class="typeWrap" hidden><span id="typeSym"></span><input id="typed" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Type your guess"></div>
           </div>
           <button id="toggleType" class="link">Type an answer</button>
-          <div class="btns"><button id="lock" class="btn">Lock in</button><button id="hint" class="btn alt">Hint, -10 pts</button></div>
-          <p id="hintTxt" class="muted c" hidden></p>
+          <div class="btns"><button id="lock" class="btn">Lock in</button></div>
         </div>
 
         <div id="revealView" class="box reveal" hidden>
@@ -100,27 +99,39 @@
 
   <!-- RESULTS -->
   <section id="results" class="screen results" hidden>
-    <div class="rl">
-      <small id="scoreLabel" class="muted"></small>
-      <div class="bigscore"><b id="total"></b><span id="max"></span></div>
-      <div id="tiles" class="tiles"></div>
-      <div class="two">
-        <div class="box stat"><b id="streak"></b><small class="muted">STREAK</small></div>
-        <div class="box stat"><b id="best"></b><small class="muted">BEST CATEGORY</small></div>
+    <div class="results-hero">
+      <div class="rl">
+        <small id="scoreLabel" class="muted"></small>
+        <div class="bigscore"><b id="total"></b><span id="max"></span></div>
+        <div class="two">
+          <div class="box stat"><b id="streak"></b><small class="muted">STREAK</small></div>
+          <div class="box stat"><b id="best"></b><small class="muted">BEST CATEGORY</small></div>
+        </div>
       </div>
+      <div class="rr">
+        <div class="box hist">
+          <div class="row"><small class="muted">HOW PLAYERS SCORED</small><small id="top" class="muted"></small></div>
+          <div id="bars" class="bars"></div>
+        </div>
+        <div class="btns col">
+          <button id="replayDaily" class="btn" hidden>Replay daily</button>
+          <button id="again" class="btn"></button>
+          <button id="home" class="btn alt">Main menu</button>
+        </div>
+        <p class="muted c">NEXT PUZZLE IN <span id="clock">--:--:--</span></p>
+      </div>
+      <button id="scrollCue" class="scroll-cue" type="button" hidden>
+        <span>SCROLL FOR ROUND BREAKDOWN</span>
+        <span class="scroll-arrow" aria-hidden="true">↓</span>
+      </button>
     </div>
-    <div class="rr">
-      <div class="box hist">
-        <div class="row"><small class="muted">HOW PLAYERS SCORED</small><small id="top" class="muted"></small></div>
-        <div id="bars" class="bars"></div>
-        <small class="muted">Demo data until the backend exists</small>
+
+    <div id="breakdownSection" class="breakdown-wrap" hidden>
+      <div class="breakdown-head">
+        <h3>ROUND BREAKDOWN</h3>
+        <small id="breakdownSub" class="muted"></small>
       </div>
-      <div class="btns col">
-        <button id="share" class="btn">Share result</button>
-        <button id="again" class="btn alt"></button>
-        <button id="home" class="btn alt">Main menu</button>
-      </div>
-      <p class="muted c">NEXT PUZZLE IN <span id="clock">--:--:--</span></p>
+      <div id="breakdownList" class="breakdown-list"></div>
     </div>
   </section>
 </div>

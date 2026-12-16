@@ -1,31 +1,38 @@
 const $ = (s) => document.querySelector(s);
 const sfx = (n, a) => { try { window.SFX && window.SFX[n] && window.SFX[n](a); } catch {} };
-const DEG = 360; // 360° per x10 so powers of 10 align at the top
-const START_VAL = 5; // slider starts at $5 at top center (0°)
-const MIN_POS = 0.00001; // smallest non-zero decimal before snapping to $0
-const MIN_TURNS = 6; // 6 full turns down = -2160° -> lands at exact top center (0°) for $0
+const DEG = 360;
+const START_VAL = 5;
+const MIN_POS = 0.00001;
+const MIN_TURNS = 6;
 const MIN_CUM = -MIN_TURNS * DEG;
-const MAX_TURNS = 10; // 10 full turns up = 3600° -> lands at exact top center (0°) for $50B
+const MAX_TURNS = 10;
 const MAX_CUM = MAX_TURNS * DEG;
-const TRACK_R = 96; // radius of the circular slider track in SVG units
-const NUM_DOTS = 24; // interval dots around the track (every 15°)
+const TRACK_R = 96;
+const NUM_DOTS = 24;
 const DOT_STEP = 360 / NUM_DOTS;
 const DIST = [1, 2, 4, 7, 10, 13, 15, 14, 11, 8, 5, 3, 2, 1];
+const UNL_CAT_ORDER = ["property", "food", "selfcare", "cars", "auction"];
+const SAVE_KEY = "tagd-saves-v3";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let cfg, puzzles = [], items = [], rnd = 0, res = [], mode = "daily", unlUsed = 0, cur = "USD", imgs = [], imgI = 0, hintUsed = false;
+let cfg, puzzles = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD", imgs = [], imgI = 0;
 let cum = 0, typing = false, busy = false, shownScore = 0;
-let angVel = 0, lastMoveTs = 0, lastDot = 0, dotEls = [];
+let lastDot = 0, dotEls = [];
+let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
 const money = (n, c) => new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c, maximumFractionDigits: decs(n) }).format(n);
 const sym = (c) => (new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c }).formatToParts(1).find((p) => p.type === "currency") || { value: c }).value;
 const fmt = (v) => new Intl.NumberFormat("en-US", { maximumFractionDigits: decs(v) }).format(v);
 const total = () => res.reduce((s, r) => s + r.pts, 0);
-const unlLeft = () => Math.max(0, puzzles.length - 1 - unlUsed);
 const score = (g, a) => Math.round(cfg.pointsPerRound * Math.max(0, 1 - Math.abs(Math.log(g / a)) / Math.log(cfg.tolerance)));
 const pulse = (el) => { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); };
-const show = (id) => { ["menu", "game", "results"].forEach((x) => ($("#" + x).hidden = x !== id)); pulse($("#" + id)); };
+const show = (id) => {
+  ["menu", "game", "results"].forEach((x) => ($("#" + x).hidden = x !== id));
+  document.body.classList.toggle("on-results", id === "results");
+  if (id === "results") window.scrollTo(0, 0);
+  pulse($("#" + id));
+};
 
 function go(fn) {
   if (busy) return;
@@ -39,7 +46,149 @@ function go(fn) {
   }, 320);
 }
 
-/* ---------- Rolling mechanical odometer for score readouts ---------- */
+/* ---------- Human-readable guess offset formatter ---------- */
+function fmtMultiplier(m) {
+  if (m >= 1e9) return `${Math.round(m / 1e9)}B`;
+  if (m >= 1e6) return `${Math.round(m / 1e6)}M`;
+  if (m >= 1e3) return `${Math.round(m / 1e3)}K`;
+  if (m >= 10)  return `${Math.round(m)}`;
+  return m.toFixed(1).replace(/\.0$/, "");
+}
+
+function formatOffset(guess, actual) {
+  const diff = guess - actual;
+  const pct = (Math.abs(diff) / Math.max(1e-5, actual)) * 100;
+  const tone = pct <= 10 ? "close" : pct <= 35 ? "near" : "far";
+
+  if (pct <= 1.5) {
+    return { short: "SPOT ON", detail: "SPOT ON", tone: "close" };
+  }
+
+  if (diff > 0) {
+    const mult = guess / Math.max(1e-5, actual);
+    if (mult < 2) {
+      const p = Math.round(pct);
+      return { short: `+${p}% OVER`, detail: `+${p}% TOO HIGH`, tone };
+    }
+    const mStr = fmtMultiplier(mult);
+    return { short: `${mStr}× OVER`, detail: `${mStr}× TOO HIGH`, tone: "far" };
+  } else {
+    const mult = actual / Math.max(1e-5, guess);
+    if (mult < 2) {
+      const p = Math.round(pct);
+      return { short: `-${p}% UNDER`, detail: `-${p}% TOO LOW`, tone };
+    }
+    const mStr = fmtMultiplier(mult);
+    return { short: `${mStr}× UNDER`, detail: `${mStr}× TOO LOW`, tone: "far" };
+  }
+}
+
+/* ---------- Persistent run progress & category-ordered unlimited pool ---------- */
+const puzzleKey = (p, idx) => String(p?.date || p?.id || idx);
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildCategoryPools() {
+  const seen = new Set();
+  catPools = {};
+  for (const cat of UNL_CAT_ORDER) catPools[cat] = [];
+
+  for (const p of puzzles) {
+    for (const it of (p.items || [])) {
+      const firstImg = (it.images && it.images[0]) || it.image || "";
+      const sig = `${it.category}|${it.title}|${it.price}|${firstImg}`;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      if (!catPools[it.category]) catPools[it.category] = [];
+      catPools[it.category].push(it);
+    }
+  }
+
+  catDecks = {};
+  for (const cat of Object.keys(catPools)) {
+    catDecks[cat] = shuffleArray(catPools[cat]);
+  }
+}
+
+function drawUnlimitedRound() {
+  const roundItems = [];
+  const fallbackPool = Object.values(catPools).flat();
+
+  for (const cat of UNL_CAT_ORDER) {
+    const pool = catPools[cat] || [];
+    if (!pool.length) {
+      if (fallbackPool.length) {
+        roundItems.push(fallbackPool[Math.floor(Math.random() * fallbackPool.length)]);
+      }
+      continue;
+    }
+    if (!catDecks[cat] || !catDecks[cat].length) {
+      catDecks[cat] = shuffleArray(pool);
+    }
+    roundItems.push(catDecks[cat].pop());
+  }
+
+  return roundItems;
+}
+
+function loadSaves() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+    return { daily: raw.daily || null, unlimited: raw.unlimited || null };
+  } catch {
+    return { daily: null, unlimited: null };
+  }
+}
+
+function writeSaves(saves) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saves)); } catch {}
+}
+
+function getValidSave(m) {
+  const saves = loadSaves();
+  const s = saves[m];
+  if (!s) return null;
+  if (m === "daily") {
+    const p = puzzles[0];
+    if (!p || puzzleKey(p, 0) !== s.puzzleKey) return null;
+    return s;
+  }
+  return Array.isArray(s.items) && s.items.length ? s : null;
+}
+
+function saveProgress(completed = false) {
+  if (!items.length) return;
+  const saves = loadSaves();
+
+  if (mode === "unlimited" && completed) {
+    saves.unlimited = null;
+    writeSaves(saves);
+    return;
+  }
+
+  const p = puzzles[0];
+  saves[mode] = {
+    puzzleKey: mode === "daily" ? puzzleKey(p, 0) : "unlimited",
+    items: mode === "unlimited" ? items.slice() : undefined,
+    rnd,
+    res: res.slice(),
+    cum,
+    typing,
+    typedText: $("#typed") ? $("#typed").value : "",
+    view: currentView,
+    completed
+  };
+  writeSaves(saves);
+}
+
+/* ---------- Rolling mechanical odometer for live score ---------- */
 function setOdometerStatic(el, value) {
   el.textContent = String(Math.max(0, Math.round(value)));
 }
@@ -47,6 +196,7 @@ function setOdometerStatic(el, value) {
 function rollOdometer(el, fromVal, toVal, duration = 1250, withTicks = false) {
   const from = Math.max(0, Math.round(fromVal));
   const to = Math.max(0, Math.round(toVal));
+
   if (reduce || from === to) {
     setOdometerStatic(el, to);
     return;
@@ -101,11 +251,11 @@ function rollOdometer(el, fromVal, toVal, duration = 1250, withTicks = false) {
 
   if (withTicks) {
     let tickCount = 0;
-    const maxTicks = Math.min(14, Math.max(4, Math.round((to - from) / 6)));
+    const maxTicks = Math.min(11, Math.max(4, Math.round((to - from) / 8)));
     const iv = setInterval(() => {
       sfx("odoTick");
       if (++tickCount >= maxTicks) clearInterval(iv);
-    }, Math.max(55, Math.floor((duration * 0.72) / maxTicks)));
+    }, Math.max(78, Math.floor((duration * 0.75) / maxTicks)));
   }
 
   Promise.all(animations.map((a) => a.finished)).then(() => {
@@ -210,7 +360,7 @@ function setPhoto(src) {
   $("#photoBlur").src = src;
 }
 
-/* ---------- Infinite circular slider: starts at $5, x10 per turn, down to 0.00001 -> 0 ---------- */
+/* ---------- Infinite circular slider ---------- */
 const lim = () => [MIN_CUM, MAX_CUM];
 const val = () => {
   if (cum <= MIN_CUM + 1) return 0;
@@ -222,6 +372,7 @@ const val = () => {
   if (raw >= 0.0001) return Math.round(raw * 10000) / 10000;
   return Math.max(MIN_POS, Math.round(raw * 100000) / 100000);
 };
+
 function updateDots() {
   if (!dotEls.length) return;
   const wrap = ((cum % 360) + 360) % 360;
@@ -236,7 +387,6 @@ function render() {
   const t = fmt(val());
   $("#num").textContent = t; $("#cur").textContent = sym(cur);
 
-  // Dynamically scale text so width never exceeds ~55% of the dial (inner ring is 69%)
   const scale = Math.min(1, 6.8 / (t.length + 1.5));
   $("#readout").style.fontSize = `calc(var(--d) * ${(0.13 * scale).toFixed(4)})`;
 
@@ -268,24 +418,25 @@ function setCum(c, silent = false) {
   if (delta === 0) return;
 
   const hitMax = cum === b && prev < b;
+  const hitMin = cum === a && prev > a;
 
-  // 1. Very subtle dial detent when crossing track dots
   const curDot = Math.round(cum / DOT_STEP);
   if (curDot !== lastDot) {
     lastDot = curDot;
-    if (!silent && !hitMax) 
-        sfx("tick", newVal);
-    }
-  // 2. Mechanical odometer wheel click whenever the displayed number changes
+    if (!silent && !hitMax && !hitMin) sfx("tick", newVal);
+  }
+
   if (newVal !== prevVal && !silent && !hitMax) {
     sfx("numRoll", { digits: rolledDigits(prevVal, newVal), dir: newVal > prevVal ? 1 : -1 });
-    if (!reduce) $("#num").animate([{ transform: "translateY(-1.5px)" }, { transform: "translateY(0)" }], 70);
+    if (!reduce) $("#num").animate([{ transform: "translateY(-1px)" }, { transform: "translateY(0)" }], 65);
   }
 
   if (hitMax && !silent) {
     sfx("max");
     if (!reduce) $("#handle .handle-glow").animate([{ opacity: 0.95 }, { opacity: 0.25 }], 320);
   }
+
+  if (!silent) saveProgress(false);
 }
 
 function touched() { $("#helpText").style.opacity = 0; }
@@ -295,7 +446,6 @@ function initWheel() {
   const svg = dial.querySelector("svg");
   const svgNS = "http://www.w3.org/2000/svg";
 
-  // Ensure #trackDots exists even if index.html still has older static dots
   let dotsWrap = $("#trackDots");
   if (!dotsWrap && svg) {
     svg.querySelectorAll(".origin-dot, .cardinal-dot").forEach((el) => el.remove());
@@ -334,8 +484,6 @@ function initWheel() {
     drag = true;
     dial.classList.add("dragging");
     dial.setPointerCapture(e.pointerId);
-    lastMoveTs = performance.now();
-    angVel = 0;
 
     const a = ang(e);
     const curMod = ((cum % 360) + 360) % 360;
@@ -363,14 +511,40 @@ function initWheel() {
   dial.addEventListener("pointerup", endDrag);
   dial.addEventListener("pointercancel", endDrag);
 
-  dial.addEventListener("wheel", (e) => { e.preventDefault(); touched(); setCum(cum - e.deltaY * 0.3); }, { passive: false });
+  // Align mouse-wheel scrolling cleanly to individual DOT_STEP ticks
+  let wheelAcc = 0;
+  dial.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    touched();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 300 : e.deltaY;
+    let ticks = 0;
+
+    if (Math.abs(dy) >= 50) {
+      ticks = Math.sign(dy) * Math.max(1, Math.round(Math.abs(dy) / 100));
+      wheelAcc = 0;
+    } else {
+      wheelAcc += dy;
+      if (Math.abs(wheelAcc) < 40) return;
+      ticks = Math.trunc(wheelAcc / 40);
+      wheelAcc -= ticks * 40;
+    }
+
+    const curTick = Math.round(cum / DOT_STEP);
+    setCum((curTick - ticks) * DOT_STEP);
+  }, { passive: false });
+
   dial.addEventListener("keydown", (e) => {
     const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-    if (k) { e.preventDefault(); touched(); setCum(cum + k * (e.shiftKey ? 20 : 4)); }
+    if (k) {
+      e.preventDefault();
+      touched();
+      const curTick = Math.round(cum / DOT_STEP);
+      setCum((curTick + k * (e.shiftKey ? 4 : 1)) * DOT_STEP);
+    }
   });
 
-  $("#toggleType").onclick = () => setTyping(!typing);
-  $("#typed").addEventListener("input", (e) => fmtTyped(e.target));
+  $("#toggleType").onclick = () => { setTyping(!typing); saveProgress(false); };
+  $("#typed").addEventListener("input", (e) => { fmtTyped(e.target); saveProgress(false); });
   $("#typed").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { lock(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -391,35 +565,83 @@ function fmtTyped(el) {
 }
 const typedVal = () => parseFloat($("#typed").value.replace(/,/g, "")) || 0;
 
-function setTyping(on) {
+function setTyping(on, preserveVal = false) {
   if (on === typing) return;
-  if (!on && $("#typed").value.trim() !== "") {
+  if (!on && !preserveVal && $("#typed").value.trim() !== "") {
     const tv = typedVal();
-    setCum(tv > 0 ? Math.max(MIN_POS_CUM, Math.log10(tv / START_VAL) * DEG) : MIN_CUM, true);
+    setCum(tv > 0 ? Math.max(MIN_CUM + DOT_STEP, Math.log10(tv / START_VAL) * DEG) : MIN_CUM, true);
   }
   typing = on;
   $("#dial").hidden = on; $("#typeWrap").hidden = !on;
   $("#typeSym").textContent = sym(cur);
   $("#toggleType").textContent = on ? "Use the slider" : "Type an answer";
-  if (on) { $("#typed").value = ""; $("#typed").focus(); }
+  if (on && !preserveVal) { $("#typed").value = ""; $("#typed").focus(); }
 }
 
-/* ---------- Flow ---------- */
-function start_(m) {
+/* ---------- Flow & Resume ---------- */
+function populateReveal(r) {
+  const pct = r.pct, pts = r.pts, g = r.guess, actualPrice = r.price;
+  const offInfo = formatOffset(g, actualPrice);
+  $("#verdict").textContent = pct <= 10 ? "SPOT ON!" : pct <= 35 ? "NICE ONE!" : pct <= 100 ? "NOT BAD" : "WAY OFF";
+  $("#off").textContent = offInfo.detail;
+  $("#pts").textContent = `+${pts}`;
+  $("#ptsMax").textContent = `/ ${cfg.pointsPerRound} PTS`;
+  $("#youSaid").textContent = money(g, cur); $("#actual").textContent = money(actualPrice, cur);
+
+  const lo = Math.min(g, actualPrice) / 2.5, hi = Math.max(g, actualPrice) * 2.5;
+  const pos = (v) => ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * 100;
+  $("#mYou").style.left = pos(g) + "%"; $("#mAct").style.left = pos(actualPrice) + "%";
+  $("#seg").style.left = Math.min(pos(g), pos(actualPrice)) + "%"; $("#seg").style.width = Math.abs(pos(g) - pos(actualPrice)) + "%";
+  $("#next").textContent = rnd === items.length - 1 ? "See results" : "Next item";
+}
+
+function start_(m, forceFresh = false) {
   mode = m;
-  items = (m === "daily" ? puzzles[0] : puzzles[1 + unlUsed++]).items;
-  rnd = 0; res = [];
-  shownScore = 0;
-  setOdometerStatic($("#liveScore"), 0);
-  $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
-  $("#modeTag").textContent = m === "daily" ? "DAILY" : `UNLIMITED DEMO, ${unlLeft()} LEFT AFTER THIS`;
-  show("game"); showRound();
+  const saved = forceFresh ? null : getValidSave(m);
+
+  if (m === "daily") {
+    items = puzzles[0].items;
+    if (saved && saved.completed) {
+      res = saved.res.slice();
+      rnd = items.length - 1;
+      results(true);
+      return;
+    }
+  } else {
+    if (saved && !saved.completed) {
+      items = saved.items;
+    } else {
+      items = drawUnlimitedRound();
+    }
+  }
+
+  if (saved && !saved.completed) {
+    rnd = Math.min(saved.rnd, items.length - 1);
+    res = saved.res.slice();
+    shownScore = total();
+    setOdometerStatic($("#liveScore"), shownScore);
+    $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
+    $("#modeTag").textContent = m === "daily" ? "DAILY" : "UNLIMITED";
+    show("game");
+    showRound(saved);
+  } else {
+    rnd = 0; res = [];
+    shownScore = 0;
+    setOdometerStatic($("#liveScore"), 0);
+    $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
+    $("#modeTag").textContent = m === "daily" ? "DAILY" : "UNLIMITED";
+    show("game");
+    showRound(null);
+  }
 }
 
-function showRound() {
+function showRound(saved = null) {
   const it = items[rnd], c = cfg.categories[it.category];
   cur = it.currency || "USD";
-  cum = 0; angVel = 0; lastMoveTs = 0; lastDot = 0; hintUsed = false;
+  cum = saved ? saved.cum : 0;
+  lastDot = Math.round(cum / DOT_STEP);
+  currentView = saved ? saved.view : "guess";
+
   imgs = it.images || [it.image]; imgI = 0;
   setPhoto(imgs[0]);
   $("#swipe").textContent = imgs.length > 1 ? `CLICK PHOTO FOR MORE 1/${imgs.length}` : "";
@@ -427,18 +649,25 @@ function showRound() {
   $("#tags").replaceChildren(...(it.tags || []).map((t) => Object.assign(document.createElement("span"), { textContent: t })));
   $("#segs").innerHTML = items.map((_, i) => `<i class="${i < rnd ? "done" : i === rnd ? "now" : ""}"></i>`).join("");
   $("#count").textContent = `${rnd + 1}/${items.length}`;
-  $("#hint").disabled = false; $("#hintTxt").hidden = true; $("#helpText").style.opacity = 1;
-  typing = true; setTyping(false);
-  $("#guessView").hidden = false; $("#revealView").hidden = true;
-  pulse($("#leftCol")); pulse($("#guessView"));
-  render();
-}
 
-function hint() {
-  const a = items[rnd].price, f = 1.6 + Math.random() * 0.8, r = (x) => money(Number(x.toPrecision(2)), cur);
-  hintUsed = true; sfx("click");
-  $("#hintTxt").textContent = `It costs between ${r(a / f)} and ${r(a * f)}.`;
-  $("#hintTxt").hidden = false; $("#hint").disabled = true;
+  $("#helpText").style.opacity = cum !== 0 ? 0 : 1;
+  typing = !(saved && saved.typing);
+  setTyping(!!(saved && saved.typing), true);
+  if (saved && saved.typing) $("#typed").value = saved.typedText || "";
+
+  if (currentView === "reveal" && res[rnd]) {
+    populateReveal(res[rnd]);
+    $("#guessView").hidden = true;
+    $("#revealView").hidden = false;
+  } else {
+    currentView = "guess";
+    $("#guessView").hidden = false;
+    $("#revealView").hidden = true;
+  }
+
+  pulse($("#leftCol")); pulse($(currentView === "reveal" ? "#revealView" : "#guessView"));
+  render();
+  saveProgress(false);
 }
 
 function lock() {
@@ -451,60 +680,275 @@ function lock() {
   }
   const prevTotal = total();
   const pct = (Math.abs(g - it.price) / it.price) * 100;
-  const pts = Math.max(0, score(g, it.price) - (hintUsed ? 10 : 0));
-  res.push({ category: it.category, guess: g, price: it.price, currency: cur, pts, pct });
+  const pts = Math.max(0, score(g, it.price));
+  const entry = {
+    category: it.category,
+    title: it.title || cfg.categories[it.category]?.label || "Item",
+    image: (it.images && it.images[0]) || it.image || "",
+    tags: it.tags || [],
+    guess: g,
+    price: it.price,
+    currency: cur,
+    pts,
+    pct
+  };
+  res.push(entry);
   const newTotal = total();
 
   sfx("lock"); setTimeout(() => sfx(pct <= 10 ? "good" : pct <= 35 ? "ok" : "bad"), 240);
 
-  $("#verdict").textContent = pct <= 10 ? "SPOT ON!" : pct <= 35 ? "NICE ONE!" : pct <= 100 ? "NOT BAD" : "WAY OFF";
-  $("#off").textContent = `OFF BY ${Math.round(pct)}%`;
-  $("#pts").textContent = `+${pts}`;
-  $("#ptsMax").textContent = `/ ${cfg.pointsPerRound} PTS`;
-  $("#youSaid").textContent = money(g, cur); $("#actual").textContent = money(it.price, cur);
-
-  const lo = Math.min(g, it.price) / 2.5, hi = Math.max(g, it.price) * 2.5;
-  const pos = (v) => ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * 100;
-  $("#mYou").style.left = pos(g) + "%"; $("#mAct").style.left = pos(it.price) + "%";
-  $("#seg").style.left = Math.min(pos(g), pos(it.price)) + "%"; $("#seg").style.width = Math.abs(pos(g) - pos(it.price)) + "%";
-  $("#next").textContent = rnd === items.length - 1 ? "See results" : "Next item";
+  populateReveal(entry);
+  currentView = "reveal";
   $("#guessView").hidden = true; $("#revealView").hidden = false; pulse($("#revealView"));
 
+  saveProgress(false);
   flyPointsToScore(pts, prevTotal, newTotal);
 }
 
-function results() {
-  const max = cfg.pointsPerRound * res.length, t = total();
-  show("results"); sfx("win");
-  $("#scoreLabel").textContent = mode === "daily" ? "TODAY'S SCORE" : "YOUR SCORE";
-  rollOdometer($("#total"), 0, t, 1400, true); $("#max").textContent = `/ ${max}`;
-  $("#tiles").replaceChildren(...res.map((r, i) => {
-    const c = cfg.categories[r.category], d = document.createElement("div"), k = r.pct <= 10 ? "close" : r.pct <= 35 ? "near" : "far";
-    d.className = "tile " + k; d.style.setProperty("--i", i);
-    d.innerHTML = `<b>${c.short || c.label.slice(0, 4).toUpperCase()}</b>±${Math.round(r.pct)}%<br>${k.toUpperCase()}`;
-    return d;
+/* ---------- Final score windup locked in exact sync with final tick ---------- */
+function animateFinalScore(el, target, max, withTicks = true, onDone = null) {
+  const to = Math.max(0, Math.round(target));
+  const minScale = 0.36;
+  const maxScale = 1.12;
+  const finalRatio = max > 0 ? Math.min(1, Math.max(0, to / max)) : 1;
+
+  const scaleFor = (v) => {
+    const ratio = max > 0 ? Math.min(1, Math.max(0, v / max)) : 1;
+    return minScale + (maxScale - minScale) * ratio;
+  };
+
+  const applyFrame = (val) => {
+    const sc = scaleFor(val);
+    el.textContent = String(Math.round(val));
+    el.style.transform = `scale(${sc.toFixed(4)})`;
+    el.style.marginRight = `${Math.round(el.offsetWidth * (sc - 1))}px`;
+  };
+
+  if (reduce || !withTicks || to === 0) {
+    applyFrame(to);
+    if (withTicks && to === 0) sfx("jackpotHit", 0);
+    if (onDone) onDone();
+    return;
+  }
+
+  applyFrame(0);
+
+  const delay = 250;
+  const duration = 1400 + 750 * finalRatio;
+  let lastTickTs = 0;
+  let lastShownInt = 0;
+  let startTs = 0;
+
+  function step(ts) {
+    if (!startTs) startTs = ts;
+    const elapsed = ts - startTs;
+    if (elapsed < delay) {
+      requestAnimationFrame(step);
+      return;
+    }
+
+    const p = Math.min(1, (elapsed - delay) / duration);
+    const eased = 1 - Math.pow(1 - p, 2.75);
+    const curVal = to * eased;
+    const curInt = Math.round(curVal);
+
+    if (p >= 1 || curInt >= to) {
+      applyFrame(to);
+      sfx("jackpotHit", finalRatio);
+      if (onDone) onDone();
+      return;
+    }
+
+    applyFrame(curVal);
+
+    const minGap = 36 + Math.pow(p, 2.0) * 145;
+    if (curInt > lastShownInt && ts - lastTickTs >= minGap) {
+      lastTickTs = ts;
+      lastShownInt = curInt;
+      sfx("slotTick", {
+        scoreNorm: max > 0 ? curVal / max : 0,
+        stepNorm: p
+      });
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
+/* ---------- Interactable single-open dropdown tabs for each round ---------- */
+function renderBreakdown(entries) {
+  const list = $("#breakdownList");
+  $("#breakdownSub").textContent = "CLICK ANY ROUND FOR DETAILS";
+
+  list.replaceChildren(...entries.map((r, i) => {
+    const it = items[i] || {};
+    const c = cfg.categories[r.category] || { label: r.category };
+    const offInfo = formatOffset(r.guess, r.price);
+    const title = r.title || it.title || c.label;
+    const thumb = r.image || (it.images && it.images[0]) || it.image || "";
+    const tags = r.tags || it.tags || [];
+
+    const diff = r.guess - r.price;
+    const diffPrefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
+    const diffFormatted = `${diffPrefix}${money(Math.abs(diff), r.currency)}`;
+
+    const lo = Math.min(r.guess, r.price) / 2.5;
+    const hi = Math.max(r.guess, r.price) * 2.5;
+    const pos = (v) => ((Math.log(Math.max(1e-5, v)) - Math.log(Math.max(1e-5, lo))) / (Math.log(hi) - Math.log(lo))) * 100;
+    const pYou = pos(r.guess);
+    const pAct = pos(r.price);
+
+    const item = document.createElement("div");
+    item.className = `box rd-item ${offInfo.tone}`;
+    item.style.setProperty("--i", i);
+
+    item.innerHTML = `
+      <button type="button" class="rd-head" aria-expanded="false">
+        <div class="rd-head-left">
+          <span class="rd-num">#${i + 1}</span>
+          <span class="cat">${c.label}</span>
+        </div>
+        <div class="rd-head-mid">
+          <span class="rd-kv"><small>YOU</small> <b>${money(r.guess, r.currency)}</b></span>
+          <span class="rd-vs">VS</span>
+          <span class="rd-kv actual"><small>ACTUAL</small> <b>${money(r.price, r.currency)}</b></span>
+        </div>
+        <div class="rd-head-right">
+          <span class="pill bd-pill ${offInfo.tone}">${offInfo.short}</span>
+          <span class="rd-pts">+${r.pts}</span>
+          <span class="rd-chev" aria-hidden="true">▾</span>
+        </div>
+      </button>
+      <div class="rd-body">
+        <div class="rd-body-inner">
+          <div class="rd-detail-grid">
+            ${thumb ? `<div class="bd-thumb"><img src="${thumb}" alt="" loading="lazy"></div>` : ""}
+            <div class="rd-detail-main">
+              <h4 class="bd-title"></h4>
+              <div class="tags rd-tags"></div>
+              <div class="bd-mini-track" aria-hidden="true">
+                <i class="bd-seg" style="left:${Math.min(pYou, pAct)}%;width:${Math.abs(pYou - pAct)}%"></i>
+                <i class="bd-dot you" style="left:${pYou}%" title="Your guess"></i>
+                <i class="bd-dot act" style="left:${pAct}%" title="Actual price"></i>
+              </div>
+              <div class="rd-stats-row">
+                <div class="rd-stat"><small>YOUR GUESS</small><b>${money(r.guess, r.currency)}</b></div>
+                <div class="rd-stat actual"><small>ACTUAL PRICE</small><b>${money(r.price, r.currency)}</b></div>
+                <div class="rd-stat"><small>DIFFERENCE</small><b>${diffFormatted} (${offInfo.detail})</b></div>
+                <div class="rd-stat gold"><small>SCORE</small><b>+${r.pts} / ${cfg.pointsPerRound} PTS</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    item.querySelector(".bd-title").textContent = title;
+    const tagsEl = item.querySelector(".rd-tags");
+    tags.forEach((t) => {
+      const sp = document.createElement("span");
+      sp.textContent = t;
+      tagsEl.appendChild(sp);
+    });
+
+    const headBtn = item.querySelector(".rd-head");
+    headBtn.onclick = () => {
+      const willOpen = !item.classList.contains("open");
+      list.querySelectorAll(".rd-item.open").forEach((other) => {
+        if (other !== item) {
+          other.classList.remove("open");
+          const otherBtn = other.querySelector(".rd-head");
+          if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+      item.classList.toggle("open", willOpen);
+      headBtn.setAttribute("aria-expanded", String(willOpen));
+      sfx("click");
+    };
+
+    return item;
   }));
+}
+
+function revealBreakdownSection() {
+  const sec = $("#breakdownSection");
+  const cue = $("#scrollCue");
+  sec.hidden = false;
+  cue.hidden = false;
+  sec.classList.remove("open");
+  cue.classList.remove("show");
+  void sec.offsetWidth;
+  sec.classList.add("open");
+  cue.classList.add("show");
+}
+
+function results(fromSaved = false) {
+  if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
+  const max = cfg.pointsPerRound * res.length, t = total();
+  saveProgress(true);
+  show("results");
+
+  $("#breakdownSection").hidden = true;
+  $("#breakdownSection").classList.remove("open");
+  $("#scrollCue").hidden = true;
+  $("#scrollCue").classList.remove("show");
+  renderBreakdown(res);
+
+  $("#scoreLabel").textContent = mode === "daily" ? "TODAY'S SCORE" : "YOUR SCORE";
+  $("#max").textContent = `/ ${max}`;
+
   const idx = Math.min(DIST.length - 1, Math.floor((t / max) * DIST.length)), sum = DIST.reduce((a, b) => a + b);
   $("#bars").innerHTML = DIST.map((v, i) => `<i class="${i === idx ? "me" : ""}" style="height:${(v / 15) * 100}%;animation-delay:${i * 40}ms"></i>`).join("");
   $("#top").textContent = `YOU: TOP ${Math.max(1, Math.round((100 * (DIST.slice(idx + 1).reduce((a, b) => a + b, 0) + DIST[idx] / 2)) / sum))}%`;
+
   const best = res.reduce((a, b) => (b.pct < a.pct ? b : a));
   $("#best").textContent = cfg.categories[best.category].short || best.category;
+
   let n = 0;
-  try { n = +localStorage.getItem("pcd-streak") || 0; if (mode === "daily") localStorage.setItem("pcd-streak", ++n); } catch {}
-  n = Math.max(n, 1); $("#streak").textContent = `${n} ${n === 1 ? "DAY" : "DAYS"}`;
-  $("#again").textContent = unlLeft() ? `Unlimited, ${unlLeft()} left` : "Demo finished"; $("#again").disabled = !unlLeft();
-  $("#share").textContent = "Share result";
-  $("#share").onclick = () => {
-    const sq = res.map((r) => (r.pct <= 10 ? "▓" : r.pct <= 35 ? "▒" : "░")).join("");
-    navigator.clipboard.writeText(`${cfg.title}\n${t}/${max}\n${sq}\n${location.href}`);
-    $("#share").textContent = "Copied!";
-  };
+  try {
+    n = +localStorage.getItem("pcd-streak") || 0;
+    const todayId = puzzleKey(puzzles[0], 0);
+    const lastStreakId = localStorage.getItem("pcd-streak-id");
+    if (!fromSaved && mode === "daily" && lastStreakId !== todayId) {
+      localStorage.setItem("pcd-streak", ++n);
+      localStorage.setItem("pcd-streak-id", todayId);
+    }
+  } catch {}
+  n = Math.max(n, 1);
+  $("#streak").textContent = `${n} ${n === 1 ? "DAY" : "DAYS"}`;
+
+  $("#replayDaily").hidden = mode !== "daily";
+  $("#again").textContent = mode === "unlimited" ? "Play again" : "Play unlimited";
+
+  animateFinalScore($("#total"), t, max, !fromSaved, () => {
+    breakdownTimer = setTimeout(revealBreakdownSection, reduce ? 0 : 180);
+  });
 }
 
 function menu() {
+  if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
   show("menu");
-  $("#btn-unl").textContent = unlLeft() ? `Unlimited, ${unlLeft()} left (demo)` : "Unlimited, demo finished";
-  $("#btn-unl").disabled = !unlLeft();
+
+  const savedDaily = getValidSave("daily");
+  if (savedDaily && !savedDaily.completed) {
+    $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${puzzles[0].items.length})`;
+    $("#btn-replay-menu").hidden = true;
+  } else if (savedDaily && savedDaily.completed) {
+    $("#btn-daily").textContent = "Daily · Results";
+    $("#btn-replay-menu").hidden = false;
+  } else {
+    $("#btn-daily").textContent = "Play daily";
+    $("#btn-replay-menu").hidden = true;
+  }
+
+  const savedUnl = getValidSave("unlimited");
+  if (savedUnl && !savedUnl.completed) {
+    $("#btn-unl").textContent = `Unlimited · Resume (${savedUnl.rnd + 1}/${savedUnl.items.length})`;
+  } else {
+    $("#btn-unl").textContent = "Unlimited";
+  }
 }
 
 function tick() {
@@ -526,20 +970,24 @@ async function main() {
   const d = new Date(), f = (o) => d.toLocaleDateString("en-US", o).toUpperCase();
   $("#date").textContent = `${f({ weekday: "short" })} · ${d.getDate()} ${f({ month: "short" })}`;
 
+  buildCategoryPools();
   $("#photo").addEventListener("load", () => trimWhiteBars($("#photo")));
   initWheel();
   syncMuteUI();
 
   $("#muteBtn").onclick = () => { if (window.SFX) { window.SFX.toggle(); syncMuteUI(); } };
   $("#title").onclick = () => { if ($("#menu").hidden) go(menu); else pulse($("#menu")); };
-  $("#btn-daily").onclick = () => go(() => start_("daily"));
-  $("#btn-unl").onclick = () => go(() => start_("unlimited"));
-  $("#again").onclick = () => go(() => start_("unlimited"));
+  $("#btn-daily").onclick = () => go(() => start_("daily", false));
+  $("#btn-replay-menu").onclick = () => go(() => start_("daily", true));
+  $("#btn-unl").onclick = () => go(() => start_("unlimited", false));
+  $("#replayDaily").onclick = () => go(() => start_("daily", true));
+  $("#again").onclick = () => go(() => start_("unlimited", true));
   $("#home").onclick = () => go(menu);
-  $("#lock").onclick = lock; $("#hint").onclick = hint;
-  $("#next").onclick = () => { sfx("next"); if (++rnd >= items.length) go(results); else showRound(); };
+  $("#scrollCue").onclick = () => $("#breakdownSection").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  $("#lock").onclick = lock;
+  $("#next").onclick = () => { sfx("next"); if (++rnd >= items.length) go(() => results(false)); else showRound(null); };
   $("#photo").onclick = () => { if (imgs.length > 1) { imgI = (imgI + 1) % imgs.length; setPhoto(imgs[imgI]); $("#swipe").textContent = `CLICK PHOTO FOR MORE ${imgI + 1}/${imgs.length}`; } };
-  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo") && sfx("click"));
+  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue") && sfx("click"));
   tick(); setInterval(tick, 1000);
   menu();
 }
