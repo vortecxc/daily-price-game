@@ -1,8 +1,8 @@
-name: Deploy TAG'D
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -26,13 +26,13 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "site"
+          # Use '.' for static HTML/JS/CSS in the root directory,
+          # or './dist' if a build script outputs to dist/
+          path: '.'
 
       - name: Deploy to GitHub Pages
         id: deployment
