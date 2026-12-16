@@ -12,11 +12,15 @@ const NUM_DOTS = 24;
 const DOT_STEP = 360 / NUM_DOTS;
 const DIST = [1, 2, 4, 7, 10, 13, 15, 14, 11, 8, 5, 3, 2, 1];
 const UNL_CAT_ORDER = ["property", "food", "selfcare", "cars", "auction"];
+const NO_CUTOUT_CATS = new Set(["property", "cars"]);
+const AI_CUTOUT_CATS = new Set(["food", "selfcare", "auction"]);
 const SAVE_KEY = "tagd-saves-v3";
+const LOCK_BUFFER_MS = 650;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let cfg, puzzles = [], allItems = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD", imgs = [], imgI = 0;
+let cfg, itemsById = new Map(), allItems = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD";
 let cum = 0, typing = false, busy = false, shownScore = 0;
+let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
 let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
@@ -47,6 +51,152 @@ function go(fn) {
   }, 320);
 }
 
+/* ---------- Cutout & Original Image Fallback Resolution ---------- */
+const brokenImages = new Set();
+const resolvedFallbacks = new Map();
+
+function isCutoutPath(url, it = null) {
+  if (!url) return false;
+  if (it && typeof it.cutout === "string" && it.cutout.trim() === url) return true;
+  return /(?:^|\/)cutouts\//i.test(url);
+}
+
+function deriveFallbackUrls(url, it, explicitNonCutouts = []) {
+  const out = [];
+  const add = (u) => {
+    const clean = String(u || "").trim();
+    if (clean && clean !== url && !out.includes(clean)) out.push(clean);
+  };
+
+  const exts = [".jpg", ".png", ".webp", ".jpeg"];
+  const cat = String(it.category || "").trim();
+  const id = String(it.id || "").trim();
+
+  [
+    it.raw_image,
+    it.rawImage,
+    it.originalImage,
+    it.origImage,
+    it.original_image,
+    it.sourceImage,
+    it.srcImage
+  ].forEach(add);
+
+  explicitNonCutouts.forEach(add);
+
+  if (id) {
+    for (const ext of exts) {
+      add(`data/img/${id}${ext}`);
+    }
+  }
+
+  const m = String(url || "").match(/^(.*?)(?:^|\/)cutouts\/(.+)$/i);
+  const rawFile = m ? m[2] : String(url || "").replace(/^.*?(?:data\/img|images)\//i, "");
+  const slashIdx = rawFile.lastIndexOf("/");
+  const subDir = slashIdx >= 0 ? rawFile.slice(0, slashIdx + 1) : "";
+  const file = slashIdx >= 0 ? rawFile.slice(slashIdx + 1) : rawFile;
+  const stem = file.replace(/\.[^.]+$/, "");
+  const noIndex = stem.replace(/[_-]\d+$/, "");
+  const noSuffix = noIndex.replace(/[_-](?:cutout|nobg|no-bg|bg|transparent)$/i, "");
+
+  const stems = [];
+  [id, stem, noIndex, noSuffix].forEach((s) => {
+    if (s && !stems.includes(s)) stems.push(s);
+  });
+
+  const dirs = ["data/img/", "images/"];
+  if (subDir) {
+    dirs.unshift(`data/img/${subDir}`);
+    dirs.push(`images/${subDir}`);
+  }
+  if (cat) {
+    dirs.push(`data/img/${cat}/`, `images/${cat}/`);
+  }
+
+  for (const dir of dirs) {
+    for (const s of stems) {
+      for (const ext of exts) {
+        add(`${dir}${s}${ext}`);
+      }
+    }
+  }
+
+  [it.imageUrl, it.image_url, it.remoteImage, it.thumb].forEach(add);
+
+  return out;
+}
+
+function probeFirstValidUrl(urls) {
+  return new Promise((resolve) => {
+    let i = 0;
+    const next = () => {
+      if (i >= urls.length) { resolve(""); return; }
+      const candidate = urls[i++];
+      const probe = new Image();
+      probe.onload = () => (probe.naturalWidth > 0 ? resolve(candidate) : next());
+      probe.onerror = () => next();
+      probe.src = candidate;
+    };
+    next();
+  });
+}
+
+function resolveItemMedia(it) {
+  const allowCutout = !NO_CUTOUT_CATS.has(it.category) && it.cutout !== false;
+  const rawList = [];
+  const pushUnique = (u) => {
+    const clean = String(u || "").trim();
+    if (clean && !rawList.includes(clean)) rawList.push(clean);
+  };
+
+  if (allowCutout && typeof it.cutout === "string") pushUnique(it.cutout);
+  if (Array.isArray(it.images)) it.images.forEach(pushUnique);
+  pushUnique(it.image);
+
+  const nonCutouts = rawList.filter((u) => !isCutoutPath(u, it));
+  const out = [];
+  const seen = new Set();
+
+  const pushEntry = (url, fallbackUrls, forceCut, isFallback) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    out.push({ url, fallbackUrls, forceCut, isFallback });
+  };
+
+  for (const u of rawList) {
+    const cutPath = isCutoutPath(u, it);
+
+    if (!allowCutout && cutPath) {
+      if (resolvedFallbacks.has(u)) {
+        pushEntry(resolvedFallbacks.get(u), [], false, true);
+      } else if (nonCutouts.length) {
+        pushEntry(nonCutouts[0], [], false, true);
+      } else {
+        const derived = deriveFallbackUrls(u, it, nonCutouts);
+        if (derived.length) pushEntry(derived[0], derived.slice(1), false, true);
+      }
+      continue;
+    }
+
+    if (brokenImages.has(u)) {
+      if (resolvedFallbacks.has(u)) {
+        pushEntry(resolvedFallbacks.get(u), [], false, true);
+        continue;
+      }
+      if (nonCutouts.length) {
+        pushEntry(nonCutouts[0], [], false, true);
+        continue;
+      }
+    }
+
+    const fallbackUrls = deriveFallbackUrls(u, it, nonCutouts);
+    const forceCut = !allowCutout ? false : cutPath ? true : (typeof it.cutout === "boolean" ? it.cutout : null);
+    pushEntry(u, fallbackUrls, forceCut, false);
+  }
+
+  return out;
+}
+
 /* ---------- Title Normalization ---------- */
 const BLOCKED_SOURCE_TAGS = new Set([
   "grocery", "amazon", "walmart", "target", "kohl's", "kohls", "sephora", "ulta",
@@ -64,7 +214,8 @@ function isBlockedSourceTag(tag) {
   return false;
 }
 
-function normalizeItem(raw, sourceDate = "") {
+function normalizeItem(raw, keyId = "") {
+  const id = String(raw.id || keyId || "").trim();
   const cat = raw.category || "auction";
   const origTitle = String(raw.title || "").trim();
   let title = origTitle;
@@ -117,20 +268,25 @@ function normalizeItem(raw, sourceDate = "") {
   for (const t of (raw.tags || [])) pushTag(t);
 
   const titleLower = title.toLowerCase();
+  const fromRaw = new Set((raw.tags || []).map((x) => String(x).trim().toLowerCase()));
   const finalTags = extractedTags.filter((t) => {
     const tl = t.toLowerCase();
+    if (fromRaw.has(tl)) return true;
     if (titleLower.includes(tl)) return false;
     const stem = tl.replace(/s$/, "");
     return !(stem.length >= 4 && titleLower.includes(stem));
   });
 
-  return {
+  const clean = {
     ...raw,
+    id,
     rawTitle: origTitle,
     title: title || origTitle,
-    tags: finalTags,
-    sourceDate: raw.sourceDate || sourceDate || ""
+    tags: finalTags
   };
+  delete clean.date;
+  delete clean.sourceDate;
+  return clean;
 }
 
 /* ---------- Deterministic Daily Seeded Refresh System ---------- */
@@ -179,7 +335,7 @@ function seededShuffle(arr, seedStr) {
 function getDailyItemsForDate(dateStr) {
   const dayIdx = getDayIndex(dateStr);
   const roundItems = [];
-  const fallbackPool = Object.values(catPools).flat();
+  const fallbackPool = allItems;
 
   for (const cat of UNL_CAT_ORDER) {
     const pool = catPools[cat] || [];
@@ -247,34 +403,36 @@ function shuffleArray(arr) {
   return a;
 }
 
-function buildCategoryPools() {
-  const seen = new Set();
+function buildCategoryPools(rawData) {
+  itemsById = new Map();
   catPools = {};
   allItems = [];
   for (const cat of UNL_CAT_ORDER) catPools[cat] = [];
 
-  for (const p of puzzles) {
-    for (const rawIt of (p.items || [])) {
-      const it = normalizeItem(rawIt, p.date || "");
-      const firstImg = (it.images && it.images[0]) || it.image || "";
-      const sig = `${it.category}|${it.title}|${it.price}|${firstImg}`;
-      if (seen.has(sig)) continue;
-      seen.add(sig);
-      if (!catPools[it.category]) catPools[it.category] = [];
-      catPools[it.category].push(it);
-      allItems.push(it);
-    }
+  const entries = Array.isArray(rawData)
+    ? rawData.map((it, idx) => [String(it.id || `item-${idx}`), it])
+    : Object.entries(rawData || {});
+
+  for (const [keyId, rawIt] of entries) {
+    const it = normalizeItem(rawIt, keyId);
+    if (!it.id || itemsById.has(it.id)) continue;
+    itemsById.set(it.id, it);
+    if (!catPools[it.category]) catPools[it.category] = [];
+    catPools[it.category].push(it);
+    allItems.push(it);
   }
 
+  allItems.sort((a, b) => a.id.localeCompare(b.id));
   catDecks = {};
   for (const cat of Object.keys(catPools)) {
+    catPools[cat].sort((a, b) => a.id.localeCompare(b.id));
     catDecks[cat] = shuffleArray(catPools[cat]);
   }
 }
 
 function drawUnlimitedRound() {
   const roundItems = [];
-  const fallbackPool = Object.values(catPools).flat();
+  const fallbackPool = allItems;
 
   for (const cat of UNL_CAT_ORDER) {
     const pool = catPools[cat] || [];
@@ -331,7 +489,7 @@ function saveProgress(completed = false) {
   const todayKey = getLocalDateStr();
   saves[mode] = {
     puzzleKey: mode === "daily" ? todayKey : "unlimited",
-    items: mode === "unlimited" ? items.map((it) => normalizeItem(it, it.sourceDate)) : undefined,
+    items: mode === "unlimited" ? items.map((it) => normalizeItem(it, it.id)) : undefined,
     rnd,
     res: res.slice(),
     cum,
@@ -472,47 +630,261 @@ function flyPointsToScore(pts, fromScore, toScore) {
   }, 420);
 }
 
-/* ---------- Automatic white-bar trimming for product photos ---------- */
-function trimWhiteBars(img, blurEl = $("#photoBlur")) {
-  if (img.dataset.trimmed === "1") return;
-  img.dataset.trimmed = "1";
-  try {
-    const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h) return;
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const ctx = c.getContext("2d");
-    ctx.drawImage(img, 0, 0);
-    const data = ctx.getImageData(0, 0, w, h).data;
-    const isLight = (x, y) => {
-      const i = (y * w + x) * 4;
-      return data[i + 3] < 20 || (data[i] > 242 && data[i + 1] > 242 && data[i + 2] > 242);
-    };
-    let top = 0, bottom = h - 1, left = 0, right = w - 1;
-    const rowEmpty = (y) => { for (let x = 0; x < w; x += 2) if (!isLight(x, y)) return false; return true; };
-    const colEmpty = (x) => { for (let y = top; y <= bottom; y += 2) if (!isLight(x, y)) return false; return true; };
-    while (top < bottom - 20 && rowEmpty(top)) top++;
-    while (bottom > top + 20 && rowEmpty(bottom)) bottom--;
-    while (left < right - 20 && colEmpty(left)) left++;
-    while (right > left + 20 && colEmpty(right)) right--;
+/* ---------- Image fitting + missing-cutout fallback ---------- */
+let photoFitter, devFitter;
+const alphaCache = new Map();
+const aiCutoutCache = new Map();
+let aiModulePromise = null;
+let aiQueue = Promise.resolve();
 
-    const nw = right - left + 1, nh = bottom - top + 1;
-    if (nw < w * 0.96 || nh < h * 0.96) {
-      const out = document.createElement("canvas");
-      out.width = nw; out.height = nh;
-      out.getContext("2d").drawImage(c, left, top, nw, nh, 0, 0, nw, nh);
-      const cleanUrl = out.toDataURL("image/jpeg", 0.92);
-      img.src = cleanUrl;
-      if (blurEl) blurEl.src = cleanUrl;
-    }
-  } catch {}
+function hasTransparentBorder(img) {
+  try {
+    const w = 64, h = 64;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+
+    let edge = 0, clear = 0;
+    const check = (x, y) => {
+      edge++;
+      if (d[(y * w + x) * 4 + 3] < 240) clear++;
+    };
+    for (let x = 0; x < w; x++) { check(x, 0); check(x, h - 1); }
+    for (let y = 0; y < h; y++) { check(0, y); check(w - 1, y); }
+    return clear / edge > 0.35;
+  } catch {
+    return false;
+  }
 }
 
-function setPhoto(src) {
-  const img = $("#photo");
-  img.dataset.trimmed = "0";
-  img.src = src;
-  $("#photoBlur").src = src;
+function getAiCutout(src) {
+  if (!src) return Promise.resolve(null);
+  if (aiCutoutCache.has(src)) return aiCutoutCache.get(src);
+
+  const job = (aiQueue = aiQueue.then(async () => {
+    try {
+      if (!aiModulePromise) {
+        aiModulePromise = import("https://esm.sh/@imgly/background-removal@1.7.0");
+      }
+      const { removeBackground } = await aiModulePromise;
+      const blob = await removeBackground(src, {
+        model: "isnet_quint8",
+        output: { format: "image/png" }
+      });
+
+      const blobUrl = URL.createObjectURL(blob);
+      const cutImg = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = blobUrl;
+      });
+
+      const w = cutImg.naturalWidth, h = cutImg.naturalHeight;
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(cutImg, 0, 0);
+      URL.revokeObjectURL(blobUrl);
+
+      const d = g.getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = 0, y1 = 0, kept = 0;
+      for (let p = 0; p < w * h; p++) {
+        if (d[p * 4 + 3] > 16) {
+          kept++;
+          const x = p % w, y = (p / w) | 0;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+      if (kept < w * h * 0.08) return null;
+
+      const pad = Math.max(14, Math.round(Math.max(x1 - x0, y1 - y0) * 0.06));
+      const cx = Math.max(0, x0 - pad), cy = Math.max(0, y0 - pad);
+      const cw = Math.min(w, x1 + pad + 1) - cx, ch = Math.min(h, y1 + pad + 1) - cy;
+      const out = document.createElement("canvas");
+      out.width = cw;
+      out.height = ch;
+      out.getContext("2d").drawImage(c, cx, cy, cw, ch, 0, 0, cw, ch);
+      return out.toDataURL("image/png");
+    } catch {
+      return null;
+    }
+  }));
+
+  aiCutoutCache.set(src, job);
+  return job;
+}
+
+function makeFitter(img, frame, stage) {
+  let reqId = 0;
+  let lastResolved = { url: "", isCutout: false, nw: 0, nh: 0, fw: 0, fh: 0 };
+
+  const fit = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!sw || !sh || !iw || !ih) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxW = Math.min(sw, iw / dpr);
+    const maxH = Math.min(sh, ih / dpr);
+    const ar = iw / ih;
+
+    let w = maxW;
+    let h = w / ar;
+    if (h > maxH) {
+      h = maxH;
+      w = h * ar;
+    }
+
+    frame.style.width = Math.max(1, Math.floor(w)) + "px";
+    frame.style.height = Math.max(1, Math.floor(h)) + "px";
+    frame.classList.add("ready");
+  };
+
+  new ResizeObserver(fit).observe(stage);
+
+  const loadImgElement = (url) =>
+    new Promise((resolve) => {
+      if (!url) {
+        img.removeAttribute("src");
+        resolve(false);
+        return;
+      }
+      let targetHref = url;
+      try { targetHref = new URL(url, location.href).href; } catch {}
+      if (img.src === targetHref && img.complete) {
+        resolve(img.naturalWidth > 0);
+        return;
+      }
+      img.onload = () => resolve(img.naturalWidth > 0);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+
+  return {
+    async load(src, category = "", forceCutout = null, fallbackSrcs = [], onFallback = null, alreadyFallback = false) {
+      const id = ++reqId;
+      frame.classList.remove("ready", "cutout");
+
+      let resolvedUrl = src;
+      let usedFallback = !!alreadyFallback;
+
+      let ok = await loadImgElement(resolvedUrl);
+      if (id !== reqId) return;
+
+      if (!ok || !img.naturalWidth) {
+        brokenImages.add(resolvedUrl);
+        const list = Array.isArray(fallbackSrcs) ? fallbackSrcs : (fallbackSrcs ? [fallbackSrcs] : []);
+        for (const candidate of list) {
+          if (!candidate || candidate === resolvedUrl) continue;
+          const fbOk = await loadImgElement(candidate);
+          if (id !== reqId) return;
+          if (fbOk && img.naturalWidth) {
+            resolvedFallbacks.set(src, candidate);
+            resolvedUrl = candidate;
+            forceCutout = false;
+            ok = true;
+            usedFallback = true;
+            break;
+          }
+        }
+      }
+
+      if (!ok || !img.naturalWidth) return;
+
+      if (usedFallback) {
+        forceCutout = false;
+        if (typeof onFallback === "function") onFallback(resolvedUrl);
+      }
+
+      const canCutout = !NO_CUTOUT_CATS.has(category) && forceCutout !== false && !usedFallback;
+      let isCutout = canCutout ? forceCutout : false;
+
+      if (isCutout === null) {
+        if (alphaCache.has(resolvedUrl)) {
+          isCutout = alphaCache.get(resolvedUrl);
+        } else {
+          isCutout = hasTransparentBorder(img);
+          alphaCache.set(resolvedUrl, isCutout);
+        }
+      }
+
+      frame.classList.toggle("cutout", !!isCutout);
+      fit();
+
+      const updateMetrics = () => {
+        const r = frame.getBoundingClientRect();
+        lastResolved = {
+          url: resolvedUrl,
+          isCutout: !!isCutout,
+          nw: img.naturalWidth || 0,
+          nh: img.naturalHeight || 0,
+          fw: Math.round(r.width || 0),
+          fh: Math.round(r.height || 0)
+        };
+      };
+      updateMetrics();
+
+      if (!isCutout && canCutout && AI_CUTOUT_CATS.has(category)) {
+        const aiUrl = await getAiCutout(resolvedUrl);
+        if (id !== reqId) return;
+        if (aiUrl) {
+          const aiOk = await loadImgElement(aiUrl);
+          if (id !== reqId) return;
+          if (aiOk && img.naturalWidth) {
+            resolvedUrl = aiUrl;
+            isCutout = true;
+            alphaCache.set(aiUrl, true);
+            frame.classList.add("cutout");
+            fit();
+            updateMetrics();
+          }
+        }
+      }
+    },
+    getMetrics() {
+      const r = frame.getBoundingClientRect();
+      return {
+        ...lastResolved,
+        nw: img.naturalWidth || lastResolved.nw,
+        nh: img.naturalHeight || lastResolved.nh,
+        fw: Math.round(r.width || lastResolved.fw),
+        fh: Math.round(r.height || lastResolved.fh)
+      };
+    }
+  };
+}
+
+function setPhoto(entry, category = "") {
+  if (!photoFitter || !entry) return;
+  photoFitter.load(
+    entry.url,
+    category,
+    entry.forceCut,
+    entry.fallbackUrls,
+    (fallbackUrl) => {
+      entry.url = fallbackUrl;
+      entry.fallbackUrls = [];
+      entry.forceCut = false;
+      entry.isFallback = true;
+    },
+    entry.isFallback
+  );
+}
+
+function renderTags(tags) {
+  $("#tags").replaceChildren(...(tags || []).map((t, i) => {
+    const s = document.createElement("span");
+    s.textContent = t; s.style.animationDelay = `${i * 60}ms`;
+    return s;
+  }));
 }
 
 /* ---------- Infinite circular slider ---------- */
@@ -733,6 +1105,17 @@ function setTyping(on, preserveVal = false) {
 }
 
 /* ---------- Flow & Resume ---------- */
+function armLockBuffer() {
+  const btn = $("#lock");
+  if (!btn) return;
+  lockReadyAt = performance.now() + LOCK_BUFFER_MS;
+  btn.disabled = true;
+  clearTimeout(lockBufferTimer);
+  lockBufferTimer = setTimeout(() => {
+    btn.disabled = false;
+  }, LOCK_BUFFER_MS);
+}
+
 function populateReveal(r) {
   const pct = r.pct, pts = r.pts, g = r.guess, actualPrice = r.price;
   const offInfo = formatOffset(g, actualPrice);
@@ -756,7 +1139,7 @@ function start_(m, forceFresh = false, customItems = null) {
   activeDailyDate = todayStr;
 
   if (customItems) {
-    items = customItems.map((it) => normalizeItem(it, it.sourceDate));
+    items = customItems.map((it) => normalizeItem(it, it.id));
   } else if (m === "daily") {
     items = getDailyItemsForDate(todayStr);
     if (saved && saved.completed) {
@@ -767,7 +1150,7 @@ function start_(m, forceFresh = false, customItems = null) {
     }
   } else {
     if (saved && !saved.completed) {
-      items = saved.items.map((it) => normalizeItem(it, it.sourceDate));
+      items = saved.items.map((it) => normalizeItem(it, it.id));
     } else {
       items = drawUnlimitedRound();
     }
@@ -794,17 +1177,17 @@ function start_(m, forceFresh = false, customItems = null) {
 }
 
 function showRound(saved = null) {
-  const it = normalizeItem(items[rnd], items[rnd].sourceDate), c = cfg.categories[it.category];
+  const it = normalizeItem(items[rnd], items[rnd].id), c = cfg.categories[it.category];
   cur = it.currency || "USD";
   cum = saved ? saved.cum : 0;
   lastDot = Math.round(cum / DOT_STEP);
   currentView = saved ? saved.view : "guess";
 
-  imgs = it.images || [it.image]; imgI = 0;
-  setPhoto(imgs[0]);
-  $("#swipe").textContent = imgs.length > 1 ? `CLICK PHOTO FOR MORE 1/${imgs.length}` : "";
+  const media = resolveItemMedia(it);
+  setPhoto(media[0], it.category);
   $("#cat").textContent = c.label;
   $("#itemTitle").textContent = it.title || "";
+  renderTags(it.tags);
   $("#segs").innerHTML = items.map((_, i) => `<i class="${i < rnd ? "done" : i === rnd ? "now" : ""}"></i>`).join("");
   $("#count").textContent = `${rnd + 1}/${items.length}`;
 
@@ -821,6 +1204,7 @@ function showRound(saved = null) {
     currentView = "guess";
     $("#guessView").hidden = false;
     $("#revealView").hidden = true;
+    armLockBuffer();
   }
 
   pulse($("#leftCol")); pulse($(currentView === "reveal" ? "#revealView" : "#guessView"));
@@ -829,8 +1213,8 @@ function showRound(saved = null) {
 }
 
 function lock() {
-  if ($("#guessView").hidden) return;
-  const it = normalizeItem(items[rnd], items[rnd].sourceDate), g = typing ? typedVal() : val();
+  if ($("#guessView").hidden || performance.now() < lockReadyAt || $("#lock").disabled) return;
+  const it = normalizeItem(items[rnd], items[rnd].id), g = typing ? typedVal() : val();
   if (!(g > 0)) {
     const w = typing ? $("#typeWrap") : $("#dial");
     w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
@@ -839,10 +1223,13 @@ function lock() {
   const prevTotal = total();
   const pct = (Math.abs(g - it.price) / it.price) * 100;
   const pts = Math.max(0, score(g, it.price));
+  const media = resolveItemMedia(it);
   const entry = {
+    id: it.id,
     category: it.category,
     title: it.title || cfg.categories[it.category]?.label || "Item",
-    image: (it.images && it.images[0]) || it.image || "",
+    image: media[0]?.url || "",
+    fallbackImages: media[0]?.fallbackUrls || [],
     guess: g,
     price: it.price,
     currency: cur,
@@ -933,11 +1320,13 @@ function renderBreakdown(entries) {
   $("#breakdownSub").textContent = "CLICK ANY ROUND FOR DETAILS";
 
   list.replaceChildren(...entries.map((r, i) => {
-    const it = items[i] ? normalizeItem(items[i], items[i].sourceDate) : {};
+    const it = items[i] ? normalizeItem(items[i], items[i].id) : null;
     const c = cfg.categories[r.category] || { label: r.category };
     const offInfo = formatOffset(r.guess, r.price);
-    const title = it.title || r.title || c.label;
-    const thumb = r.image || (it.images && it.images[0]) || it.image || "";
+    const title = (it && it.title) || r.title || c.label;
+    const media = it ? resolveItemMedia(it) : [];
+    const thumb = (media[0] && media[0].url) || r.image || "";
+    const fallbackThumbs = (media[0] && media[0].fallbackUrls) || r.fallbackImages || [];
 
     const diff = r.guess - r.price;
     const diffPrefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
@@ -993,6 +1382,18 @@ function renderBreakdown(entries) {
       </div>
     `;
 
+    const thumbEl = item.querySelector(".bd-thumb img");
+    if (thumbEl && fallbackThumbs.length) {
+      thumbEl.addEventListener("error", async () => {
+        brokenImages.add(thumb);
+        const found = await probeFirstValidUrl(fallbackThumbs);
+        if (found) {
+          resolvedFallbacks.set(thumb, found);
+          thumbEl.src = found;
+        }
+      }, { once: true });
+    }
+
     item.querySelector(".bd-title").textContent = title;
 
     const headBtn = item.querySelector(".rd-head");
@@ -1030,6 +1431,7 @@ function results(fromSaved = false) {
   if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
   const max = cfg.pointsPerRound * res.length, t = total();
   saveProgress(true);
+  if (!fromSaved && mode !== "preview") recordGame(t, max);
   show("results");
 
   $("#breakdownSection").hidden = true;
@@ -1075,15 +1477,19 @@ function menu() {
 
   const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
+  const menuBtns = $(".menu-btns");
   if (savedDaily && !savedDaily.completed) {
     $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
     $("#btn-replay-menu").hidden = true;
+    if (menuBtns) menuBtns.classList.remove("has-replay");
   } else if (savedDaily && savedDaily.completed) {
     $("#btn-daily").textContent = "Daily · Results";
     $("#btn-replay-menu").hidden = false;
+    if (menuBtns) menuBtns.classList.add("has-replay");
   } else {
     $("#btn-daily").textContent = "Play daily";
     $("#btn-replay-menu").hidden = true;
+    if (menuBtns) menuBtns.classList.remove("has-replay");
   }
 
   const savedUnl = getValidSave("unlimited");
@@ -1154,15 +1560,15 @@ function renderDevRows() {
       it.rawTitle,
       String(it.price),
       it.currency,
-      it.sourceDate,
       it.image,
+      it.raw_image,
       ...(it.images || []),
       ...(it.tags || [])
     ].join(" ").toLowerCase();
     return hay.includes(q);
   });
 
-  $("#devMeta").textContent = `SHOWING ${filtered.length} OF ${allItems.length} ITEMS · ${puzzles.length} DAYS · TODAY'S SEED: ${getLocalDateStr()} · CLICK ANY ROW TO PREVIEW FULL-RES IMAGE`;
+  $("#devMeta").textContent = `SHOWING ${filtered.length} OF ${allItems.length} UNIQUE ITEMS · TODAY'S SEED: ${getLocalDateStr()} · CLICK ANY ROW TO PREVIEW FULL-RES IMAGE`;
 
   if (!filtered.length) {
     const empty = document.createElement("p");
@@ -1174,8 +1580,10 @@ function renderDevRows() {
 
   list.replaceChildren(...filtered.map((it) => {
     const c = cfg.categories[it.category] || { label: it.category };
-    const allImgs = it.images && it.images.length ? it.images : it.image ? [it.image] : [];
-    const thumb = allImgs[0] || "";
+    const media = resolveItemMedia(it);
+    const primary = media[0] || { url: "", fallbackUrls: [], forceCut: false, isFallback: false };
+    const thumb = primary.url;
+    const allowCut = !NO_CUTOUT_CATS.has(it.category) && !primary.isFallback;
 
     const row = document.createElement("article");
     row.className = "dev-row";
@@ -1191,9 +1599,8 @@ function renderDevRows() {
       <div class="dev-row-info">
         <div class="dev-row-top">
           <span class="dev-badge-cat">${c.label}</span>
-          <span class="dev-badge-id">ID: ${it.id || "—"}</span>
-          <span class="dev-badge-id">DATE: ${it.sourceDate || "—"}</span>
-          <span class="dev-badge-id">PHOTOS: ${allImgs.length}</span>
+          <span class="dev-badge-id">KEY: ${it.id || "—"}</span>
+          <span class="dev-badge-id">PHOTOS: ${media.length}</span>
         </div>
         <h4 class="dev-row-title"></h4>
         ${it.rawTitle && it.rawTitle !== it.title ? `<p class="dev-row-raw"></p>` : ""}
@@ -1208,6 +1615,49 @@ function renderDevRows() {
         <button type="button" class="btn alt dev-close dev-test-btn">Test in game</button>
       </div>
     `;
+
+    if (thumb) {
+      const thumbWrap = row.querySelector(".dev-row-thumb");
+      const thumbImg = thumbWrap.querySelector("img");
+      const pathEl = row.querySelector(".dev-img-path");
+      let usingFallback = !!primary.isFallback;
+
+      const applyCutoutStyle = () => {
+        if (!allowCut || usingFallback) {
+          thumbWrap.classList.remove("cutout");
+          return;
+        }
+        const isCut = typeof primary.forceCut === "boolean" ? primary.forceCut : hasTransparentBorder(thumbImg);
+        thumbWrap.classList.toggle("cutout", isCut);
+      };
+
+      thumbImg.addEventListener("error", async () => {
+        brokenImages.add(thumb);
+        usingFallback = true;
+        thumbWrap.classList.remove("cutout");
+        const found = await probeFirstValidUrl(primary.fallbackUrls);
+        if (found) {
+          resolvedFallbacks.set(thumb, found);
+          thumbImg.src = found;
+          if (pathEl) pathEl.textContent = found;
+        }
+      }, { once: true });
+
+      if (allowCut && !usingFallback && aiCutoutCache.has(thumb)) {
+        aiCutoutCache.get(thumb).then((aiUrl) => {
+          if (aiUrl && thumbImg && !usingFallback) {
+            thumbImg.src = aiUrl;
+            thumbWrap.classList.add("cutout");
+          } else {
+            applyCutoutStyle();
+          }
+        });
+      } else if (thumbImg.complete && thumbImg.naturalWidth) {
+        applyCutoutStyle();
+      } else {
+        thumbImg.addEventListener("load", applyCutoutStyle, { once: true });
+      }
+    }
 
     row.querySelector(".dev-row-title").textContent = it.title;
     const rawEl = row.querySelector(".dev-row-raw");
@@ -1247,43 +1697,56 @@ function renderDevRows() {
   }));
 }
 
-function updateDevPreviewImage() {
+async function updateDevPreviewImage() {
   if (!devPrevItem) return;
-  const allImgs = devPrevItem.images && devPrevItem.images.length ? devPrevItem.images : devPrevItem.image ? [devPrevItem.image] : [];
-  const src = allImgs[devPrevImgIdx] || "";
+  const itemSnapshot = devPrevItem;
+  const media = resolveItemMedia(itemSnapshot);
+  if (devPrevImgIdx >= media.length) devPrevImgIdx = 0;
+  const currentMedia = media[devPrevImgIdx] || { url: "", fallbackUrls: [], forceCut: false, isFallback: false };
 
-  const intendedImg = $("#devPrevImg");
-  const intendedBlur = $("#devPrevBlur");
+  const nativeFrame = $("#devNativeFrame");
   const nativeImg = $("#devPrevNativeImg");
 
-  intendedImg.dataset.trimmed = "0";
-  intendedImg.src = src;
-  intendedBlur.src = src;
-  nativeImg.src = src;
-
-  $("#devPrevDims").textContent = "LOADING FULL RESOLUTION...";
-  nativeImg.onload = () => {
-    const nw = nativeImg.naturalWidth;
-    const nh = nativeImg.naturalHeight;
-    const frameRect = $("#devIntendedFrame").getBoundingClientRect();
-    const fw = Math.round(frameRect.width || 515);
-    const fh = Math.round(frameRect.height || 445);
-    $("#devPrevDims").textContent = `NATIVE RESOLUTION: ${nw} × ${nh} PX · INTENDED GAME FRAME: ${fw} × ${fh} PX · PHOTO ${devPrevImgIdx + 1}/${Math.max(1, allImgs.length)}`;
-  };
-
   const cycleBtn = $("#devPrevCycleImg");
-  if (allImgs.length > 1) {
+  if (media.length > 1) {
     cycleBtn.hidden = false;
-    cycleBtn.textContent = `NEXT PHOTO (${devPrevImgIdx + 1}/${allImgs.length})`;
+    cycleBtn.textContent = `NEXT PHOTO (${devPrevImgIdx + 1}/${media.length})`;
   } else {
     cycleBtn.hidden = true;
   }
 
   const isIntended = devPrevMode === "intended";
   $("#devIntendedFrame").hidden = !isIntended;
-  $("#devNativeFrame").hidden = isIntended;
+  nativeFrame.hidden = isIntended;
   $("#devPrevModeIntended").classList.toggle("active", isIntended);
   $("#devPrevModeNative").classList.toggle("active", !isIntended);
+
+  $("#devPrevDims").textContent = "LOADING FULL RESOLUTION...";
+  await devFitter.load(
+    currentMedia.url,
+    itemSnapshot.category,
+    currentMedia.forceCut,
+    currentMedia.fallbackUrls,
+    null,
+    currentMedia.isFallback
+  );
+  if (devPrevItem !== itemSnapshot) return;
+
+  const m = devFitter.getMetrics();
+  nativeFrame.classList.toggle("cutout", m.isCutout);
+  nativeImg.src = m.url || currentMedia.url;
+
+  const updatedMedia = resolveItemMedia(itemSnapshot);
+  const totalPhotos = Math.max(1, updatedMedia.length);
+  if (devPrevImgIdx >= totalPhotos) devPrevImgIdx = 0;
+  if (totalPhotos > 1) {
+    cycleBtn.hidden = false;
+    cycleBtn.textContent = `NEXT PHOTO (${devPrevImgIdx + 1}/${totalPhotos})`;
+  } else {
+    cycleBtn.hidden = true;
+  }
+
+  $("#devPrevDims").textContent = `NATIVE RESOLUTION: ${m.nw} × ${m.nh} PX · INTENDED GAME FRAME: ${m.fw} × ${m.fh} PX · PHOTO ${devPrevImgIdx + 1}/${totalPhotos}`;
 }
 
 function openDevPreview(it) {
@@ -1299,8 +1762,7 @@ function openDevPreview(it) {
   const parts = [
     `<span>CATEGORY: <b>${c.label}</b></span>`,
     `<span>PRICE: <b>${money(it.price, it.currency || "USD")}</b></span>`,
-    `<span>ID: <b>${it.id || "—"}</b></span>`,
-    `<span>DATE: <b>${it.sourceDate || "—"}</b></span>`
+    `<span>KEY: <b>${it.id || "—"}</b></span>`
   ];
   if (it.tags && it.tags.length) {
     parts.push(`<span>SPECS: <b>${it.tags.join(" · ")}</b></span>`);
@@ -1338,7 +1800,7 @@ function initDevInspector() {
   });
   $("#devSearch").addEventListener("input", renderDevRows);
 
-  $("#devPrevImg").addEventListener("load", () => trimWhiteBars($("#devPrevImg"), $("#devPrevBlur")));
+  devFitter = makeFitter($("#devPrevImg"), $("#devPrevFrame"), $("#devIntendedFrame"));
   $("#devPrevClose").onclick = () => { sfx("click"); closeDevPreview(); };
   $("#devPreviewOverlay").addEventListener("click", (e) => {
     if (e.target === $("#devPreviewOverlay")) closeDevPreview();
@@ -1355,9 +1817,9 @@ function initDevInspector() {
   };
   $("#devPrevCycleImg").onclick = () => {
     if (!devPrevItem) return;
-    const allImgs = devPrevItem.images && devPrevItem.images.length ? devPrevItem.images : [devPrevItem.image];
+    const media = resolveItemMedia(devPrevItem);
     sfx("click");
-    devPrevImgIdx = (devPrevImgIdx + 1) % allImgs.length;
+    devPrevImgIdx = (devPrevImgIdx + 1) % Math.max(1, media.length);
     updateDevPreviewImage();
   };
   $("#devPrevTestBtn").onclick = () => {
@@ -1376,16 +1838,118 @@ function initDevInspector() {
   });
 }
 
+/* ---------- Stats history ---------- */
+const HIST_KEY = "tagd-history-v1";
+function loadHistory() {
+  try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); return Array.isArray(h) ? h : []; } catch { return []; }
+}
+function recordGame(t, max) {
+  const h = loadHistory();
+  h.push({ t: Date.now(), date: getLocalDateStr(), mode, total: t, max, rounds: res.map((r) => ({ c: r.category, p: r.pts, pct: Math.round(r.pct) })) });
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-500))); } catch {}
+}
+
+function renderStats() {
+  const h = loadHistory(), body = $("#statsBody");
+  if (!h.length) { body.innerHTML = `<p class="muted">No games yet. Finish a round of five and your averages show up here.</p>`; return; }
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+  const max = h[h.length - 1].max, daily = h.filter((g) => g.mode === "daily"), unl = h.filter((g) => g.mode === "unlimited");
+  const card = (k, v) => `<div class="stat-card"><small>${k}</small><b>${v}</b></div>`;
+  const ppr = cfg.pointsPerRound;
+  const cats = UNL_CAT_ORDER.map((c) => {
+    const rs = h.flatMap((g) => g.rounds.filter((r) => r.c === c));
+    if (!rs.length) return "";
+    const a = avg(rs.map((r) => r.p));
+    return `<div class="cat-row"><span>${cfg.categories[c]?.label || c}</span><i class="cat-bar"><u style="width:${Math.min(100, (a / ppr) * 100)}%"></u></i><b>${a.toFixed(0)} / ${ppr}</b><small>typical miss ${med(rs.map((r) => r.pct))}%</small></div>`;
+  }).join("");
+  const recent = h.slice(-12).map((g) => `<i title="${g.total}/${g.max}" style="height:${Math.max(4, (g.total / g.max) * 100)}%"></i>`).join("");
+  body.innerHTML = `
+    <div class="stat-grid">
+      ${card("AVERAGE SCORE", `${Math.round(avg(h.map((g) => g.total)))} / ${max}`)}
+      ${card("AVERAGE", `${Math.round(avg(h.map((g) => (g.total / g.max) * 100)))}%`)}
+      ${card("BEST", Math.max(...h.map((g) => g.total)))}
+      ${card("GAMES", h.length)}
+      ${card("DAILY AVG", daily.length ? Math.round(avg(daily.map((g) => g.total))) : "-")}
+      ${card("UNLIMITED AVG", unl.length ? Math.round(avg(unl.map((g) => g.total))) : "-")}
+    </div>
+    <small class="muted">BY CATEGORY</small><div class="cat-list">${cats}</div>
+    <small class="muted">LAST ${Math.min(12, h.length)} GAMES</small><div class="recent-bars">${recent}</div>`;
+}
+
+/* ---------- How to play ---------- */
+function renderHow() {
+  const labels = UNL_CAT_ORDER.map((c) => cfg.categories[c]?.label || c).join(", ");
+  $("#howBody").innerHTML = `
+    <ol class="how-list">
+      <li><b>Five items, five categories.</b> ${labels}. Your goal is to guess each real price tag.</li>
+      <li><b>Spin the slider.</b> Drag the handle, use your scroll wheel, or press the arrow keys. It never ends: every full turn multiplies the price by 10. Prefer numbers? Tap <i>Type an answer</i>.</li>
+      <li><b>Use the specs.</b> The tags under the title are clues: beds and baths, size or volume, mileage, brand, grade.</li>
+      <li><b>Lock in.</b> You see the real price and your points. Each round is worth up to ${cfg.pointsPerRound}, so a full game is ${cfg.pointsPerRound * 5}.</li>
+      <li><b>Scoring is about how many times off you are, not dollars.</b> A $4 snack and a $400,000 house are judged fairly. Missing by ${cfg.tolerance}x or more scores zero.</li>
+      <li><b>Daily and Unlimited.</b> The daily puzzle is the same for everyone and resets at midnight. Unlimited deals fresh random items any time. Both count toward your stats.</li>
+    </ol>`;
+}
+
+function closeInfo() { document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true)); }
+function openInfo(id) { sfx("click"); closeInfo(); $(id).hidden = false; }
+function initInfo() {
+  renderHow();
+  $("#btn-how").onclick = () => openInfo("#howOverlay");
+  $("#btn-stats").onclick = () => { renderStats(); openInfo("#statsOverlay"); };
+  document.querySelectorAll("[data-close-info]").forEach((b) => (b.onclick = () => { sfx("click"); closeInfo(); }));
+  document.querySelectorAll(".info-overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeInfo(); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
+}
+
+/* ---------- Dev: font picker (fonts live in site/fonts, listed in fonts/fonts.json) ---------- */
+const FONT_KEY = "tagd-font";
+function applyFont(name) {
+  const root = document.documentElement.style;
+  if (name) root.setProperty("--font", `"${name}", "Space Grotesk", system-ui, sans-serif`); else root.removeProperty("--font");
+  try { name ? localStorage.setItem(FONT_KEY, name) : localStorage.removeItem(FONT_KEY); } catch {}
+}
+async function initFonts() {
+  let list = [];
+  try { list = await (await fetch("fonts/fonts.json")).json(); } catch {}
+  const ok = [];
+  await Promise.all(list.map(async (f) => {
+    try { const ff = new FontFace(f.name, `url("fonts/${encodeURI(f.file)}")`, { weight: "100 900" }); await ff.load(); document.fonts.add(ff); ok.push(f); } catch {}
+  }));
+  ok.sort((a, b) => a.name.localeCompare(b.name));
+  let saved = ""; try { saved = localStorage.getItem(FONT_KEY) || ""; } catch {}
+  if (saved && !ok.some((f) => f.name === saved)) saved = "";
+  applyFont(saved);
+  const draw = () => {
+    const mk = (label, name) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "dev-filter" + (saved === name ? " active" : ""); b.textContent = label;
+      if (name) b.style.fontFamily = `"${name}"`;
+      b.onclick = () => { saved = name; applyFont(name); sfx("click"); draw(); };
+      return b;
+    };
+    $("#devFonts").replaceChildren(mk("DEFAULT", ""), ...ok.map((f) => mk(f.name, f.name)),
+      ...(ok.length ? [] : [Object.assign(document.createElement("small"), { className: "muted", textContent: "Drop fonts into site/fonts and run pipeline/scan_fonts.py" })]));
+  };
+  draw();
+}
+
 async function main() {
-  [cfg, puzzles] = await Promise.all([fetch("config.json").then((r) => r.json()), fetch("data/puzzles.json").then((r) => r.json())]);
+  let rawItems;
+  [cfg, rawItems] = await Promise.all([
+    fetch("config.json").then((r) => r.json()),
+    fetch("data/items.json").then((r) => r.json())
+  ]);
   document.title = cfg.title;
   $("#title").textContent = cfg.title; $("#menuTitle").textContent = cfg.title; $("#tagline").textContent = cfg.tagline;
   activeDailyDate = getLocalDateStr();
   updateHeaderDate();
 
-  buildCategoryPools();
+  buildCategoryPools(rawItems);
   initDevInspector();
-  $("#photo").addEventListener("load", () => trimWhiteBars($("#photo")));
+  photoFitter = makeFitter($("#photo"), $("#photoFrame"), $("#photoStage"));
+  initInfo();
+  initFonts();
   initWheel();
   syncMuteUI();
 
@@ -1400,7 +1964,6 @@ async function main() {
   $("#scrollCue").onclick = () => $("#breakdownSection").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   $("#lock").onclick = lock;
   $("#next").onclick = () => { sfx("next"); if (++rnd >= items.length) go(() => results(false)); else showRound(null); };
-  $("#photo").onclick = () => { if (imgs.length > 1) { imgI = (imgI + 1) % imgs.length; setPhoto(imgs[imgI]); $("#swipe").textContent = `CLICK PHOTO FOR MORE ${imgI + 1}/${imgs.length}`; } };
   document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.dev-tab,.dev-filter") && sfx("click"));
   tick(); setInterval(tick, 1000);
   menu();

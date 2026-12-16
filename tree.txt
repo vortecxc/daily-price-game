@@ -1,0 +1,385 @@
+﻿C:\Users\amanm\Documents\GitHub\daily-price-game
++---.git
+|   +---hooks
+|   |   +---applypatch-msg.sample
+|   |   +---commit-msg.sample
+|   |   +---fsmonitor-watchman.sample
+|   |   +---post-update.sample
+|   |   +---pre-applypatch.sample
+|   |   +---pre-commit.sample
+|   |   +---pre-merge-commit.sample
+|   |   +---prepare-commit-msg.sample
+|   |   +---pre-push.sample
+|   |   +---pre-rebase.sample
+|   |   +---pre-receive.sample
+|   |   +---push-to-checkout.sample
+|   |   +---sendemail-validate.sample
+|   |   \---update.sample
+|   +---info
+|   |   \---exclude
+|   +---logs
+|   |   +---refs
+|   |   |   +---heads
+|   |   |   |   \---master
+|   |   |   \---remotes
+|   |   |       \---origin
+|   |   |           +---HEAD
+|   |   |           \---master
+|   |   \---HEAD
+|   +---objects
+|   |   +---04
+|   |   |   \---f83c159270e0f686eb9d2ad39c04f166de53e3
+|   |   +---06
+|   |   |   \---90f35f0e2a5bb4fadec3c79b8159b5cc242b7b
+|   |   +---0a
+|   |   |   \---86b80de90554d195c261e5e283e4ba7234486f
+|   |   +---0d
+|   |   |   \---cde2d33a6ffa83e620e2693acd9cecb1b5caec
+|   |   +---0e
+|   |   |   \---d8a1c7a0d52e844d0b8da442240b1fff232760
+|   |   +---0f
+|   |   |   \---a7fbbaed90ddbef72bcb9c55979f4d544601e4
+|   |   +---11
+|   |   |   \---3ddf6fed9a2af2196ffa2281ef46ff109c37fe
+|   |   +---12
+|   |   |   \---f1fa740158fff9147bd5467d12113a142e28d3
+|   |   +---14
+|   |   |   \---cce55a816a471c82c12cf7db99859064671609
+|   |   +---16
+|   |   |   \---bbb505bb5ac99f30c5c815ecbdfdcf223735c4
+|   |   +---19
+|   |   |   \---81ee51c829545a7b52dfd7018f41e24f1f5a00
+|   |   +---1a
+|   |   |   \---93ac2716f7ef44b0afa075af30f5e833fad38a
+|   |   +---1c
+|   |   |   \---3a10344bbd1b4d0a62ef006d99f746b8f80ef1
+|   |   +---25
+|   |   |   \---0b977d2d170e639526aa6e1d682044c0cdd712
+|   |   +---26
+|   |   |   \---c8d430101c0b6baf11893e463a27eb111df75a
+|   |   +---29
+|   |   |   \---9874b13c648024b2d1699826a1d9011468e061
+|   |   +---2a
+|   |   |   \---d19550b25bb92844b18d031a9c9e4c8339bb96
+|   |   +---2c
+|   |   |   \---8540c59b46ee65d280cb1ef8c4677c5b9a3591
+|   |   +---35
+|   |   |   \---9fceb143c1c566f1a73c9a5552d8ddf8a2789d
+|   |   +---3b
+|   |   |   \---afb26d5604593368f40d9cb8aa3c918897c299
+|   |   +---3d
+|   |   |   \---187f2a4bcdf9319b8c450dbfbcf08fbf2bce01
+|   |   +---3e
+|   |   |   \---8bbacbeecf9231cc59384d0b5ceacdda913f3f
+|   |   +---3f
+|   |   |   +---2a8cc128a75e8cd8e7a50ebc261ee65ae40ee9
+|   |   |   \---95e89b228e2c267cc394236aec7752b31c17c7
+|   |   +---42
+|   |   |   \---0ea5c032e09cc45d50d90da12ee7c905a4ac1b
+|   |   +---45
+|   |   |   \---c4be290ddb8f4013d02845871a9a9af907ca1f
+|   |   +---46
+|   |   |   \---56d102d55dec38ea66e3f8787cdbd0c3b19f76
+|   |   +---51
+|   |   |   \---93d540638cac7ca0d142a60d6ed45894e3375f
+|   |   +---53
+|   |   |   \---5dc71d2e38fa09d2b3ccc4bcd5cff22ced029f
+|   |   +---54
+|   |   |   \---084e9e1e7788fb1e945417c094928dfc54cf4d
+|   |   +---5d
+|   |   |   \---0ddfacfaa45d8c7e30454fc2a18ca46f58a2eb
+|   |   +---61
+|   |   |   +---1fd4923ee85c4d746b6b39d16b8ea86af9b89f
+|   |   |   \---ac14c6d79913048839706c1cd34de2fe9139a7
+|   |   +---62
+|   |   |   +---aa9fbd83364e42179765433b164c053500b5f9
+|   |   |   \---ae3be28ba7c3d0bb581266b0f73308a76ca64f
+|   |   +---64
+|   |   |   +---69cb7f7e7959906c702f218f2d358228388103
+|   |   |   \---db06455d66077a179748f9e739598f70649157
+|   |   +---6d
+|   |   |   \---53c7d1a5e0bf51068490d05b648dd60868454c
+|   |   +---6e
+|   |   |   \---44aa6b751561a9b4bffc2a3603de790312a741
+|   |   +---7a
+|   |   |   \---8793fc0422eee40b0a043b0a81c582a57f108a
+|   |   +---7c
+|   |   |   \---d17a715b45f4cd326f01033c7c4f6f23bb7c07
+|   |   +---7d
+|   |   |   +---7e8743f59d20f9bdacefeefe0ed1a30b02cdad
+|   |   |   \---d069a5e71ef0d2241a24625f8c18268e858dfe
+|   |   +---80
+|   |   |   \---082d9c708d2aa6ec7505c0621dcc299247b78f
+|   |   +---82
+|   |   |   \---8dc84b0c37d5db28bf19140237f4ae7c314164
+|   |   +---83
+|   |   |   \---19ffe3261b8c894cd335457e1444513b32b458
+|   |   +---88
+|   |   |   +---470dc62eebdb1412d6a9bbad13c1bd912c2c0a
+|   |   |   \---d04e1dd67615dd53a29753d6a4bec230163a42
+|   |   +---8c
+|   |   |   \---43042e06a5b49146d07bbddc685b877c81d16a
+|   |   +---8d
+|   |   |   \---f2fe44b0c05cf4068287ba6809b0d3889b240c
+|   |   +---98
+|   |   |   +---560a4a2a1fb36908c9e2381d6ee93467b420e8
+|   |   |   \---f11aa9ac3e0b3e6c9da70067a6080f52c10cbf
+|   |   +---9d
+|   |   |   \---66c7a33320d8b5877b6e6531f8d36e7f685820
+|   |   +---a1
+|   |   |   \---607f0de7e0b08e83d00643c30019f55dc673a1
+|   |   +---a2
+|   |   |   \---6b2d780493ea175da58121c2395b4c91070238
+|   |   +---a3
+|   |   |   \---13fd58a3539c6b6ab46f95312a77e33baf6bfe
+|   |   +---a9
+|   |   |   \---29cb3279a59aaf11ff997855a2cc5b026cbb31
+|   |   +---ab
+|   |   |   +---17bf18645a9158729385c34f163e26591bfd9f
+|   |   |   \---7ba913f9a45a00fb440cc08f8639895ee96bbc
+|   |   +---ae
+|   |   |   \---edc36f15c5559e2a1c7e256cecb860ef87777e
+|   |   +---b5
+|   |   |   \---9312c75d3dc70799e7a5f31770423b1aaf0bf3
+|   |   +---b6
+|   |   |   \---6e7166472f6046bd03db33b5fbad094d52c5a6
+|   |   +---b7
+|   |   |   \---17c6a60c96662f86220855e178c58528e3e0e2
+|   |   +---b8
+|   |   |   \---559fd4e42e8d1d3b9781af918fabaa624266d5
+|   |   +---bb
+|   |   |   \---4a462aadd04c0b16e9db5b4eb1e7c30285da1c
+|   |   +---bd
+|   |   |   \---0753d09672b3aa36f8ce2281d9ddd835ef3d17
+|   |   +---c0
+|   |   |   \---9badf969c8f01c43735de4e3d1421c7526b70c
+|   |   +---c4
+|   |   |   \---e1e719c8d2d85381834d7cefc7c33c853642a0
+|   |   +---c9
+|   |   |   \---dda9b2c964d8a16643b4a1ae27d10f2f8f0388
+|   |   +---d3
+|   |   |   \---3ed3ef1b5b805a6f0caaf66a45942da7fa2fe9
+|   |   +---df
+|   |   |   \---d37c2de7690fea6718f71a24edf730435d6c18
+|   |   +---e0
+|   |   |   \---0e5af88c90880dc3b8356973d508425e567edd
+|   |   +---e2
+|   |   |   +---0fe6a0cb012f9615c35909d4b8366a26ca68d2
+|   |   |   \---a2c53d49610fff8d03ab3ecd188d4c8d3ed83c
+|   |   +---e3
+|   |   |   \---d1db0ceba437c011548d57ba8d7f28831fb9cf
+|   |   +---ef
+|   |   |   \---5bd30aaa9fda7453cf1c625762acc82d815f0c
+|   |   +---f5
+|   |   |   \---c0387a02c055550ceccf373557f58a2ece4fde
+|   |   +---fb
+|   |   |   \---8aa6656217bd622432ef77297e32dc38319f59
+|   |   +---fd
+|   |   |   \---87324dff026544fb45afe60fcd9ebb85a693cd
+|   |   +---info
+|   |   \---pack
+|   |       +---pack-8bd32d477cc20282538068791940203c1e565ed8.idx
+|   |       +---pack-8bd32d477cc20282538068791940203c1e565ed8.pack
+|   |       \---pack-8bd32d477cc20282538068791940203c1e565ed8.rev
+|   +---refs
+|   |   +---heads
+|   |   |   \---master
+|   |   +---remotes
+|   |   |   \---origin
+|   |   |       +---HEAD
+|   |   |       \---master
+|   |   \---tags
+|   +---COMMIT_EDITMSG
+|   +---config
+|   +---description
+|   +---FETCH_HEAD
+|   +---HEAD
+|   +---index
+|   \---packed-refs
++---.github
+|   \---workflows
+|       \---deploy.yml
++---pipeline
+|   +---__pycache__
+|   |   +---build_puzzles.cpython-315.pyc
+|   |   +---cutouts.cpython-312.pyc
+|   |   +---cutouts.cpython-315.pyc
+|   |   +---providers.cpython-312.pyc
+|   |   +---providers.cpython-315.pyc
+|   |   +---specs.cpython-312.pyc
+|   |   \---specs.cpython-315.pyc
+|   +---backfill_cutouts.py
+|   +---build_puzzles.py
+|   +---cutouts.py
+|   +---providers.py
+|   +---requirements.txt
+|   +---scan_fonts.py
+|   \---specs.py
++---site
+|   +---data
+|   |   +---img
+|   |   |   +---2026-12-15-auction.jpg
+|   |   |   +---2026-12-15-cars.jpg
+|   |   |   +---2026-12-15-food.jpg
+|   |   |   +---2026-12-15-property.jpg
+|   |   |   +---2026-12-15-selfcare.jpg
+|   |   |   +---2026-12-16-auction.jpg
+|   |   |   +---2026-12-16-cars.jpg
+|   |   |   +---2026-12-16-food.jpg
+|   |   |   +---2026-12-16-property.jpg
+|   |   |   +---2026-12-16-selfcare.jpg
+|   |   |   +---2026-12-17-auction.jpg
+|   |   |   +---2026-12-17-cars.jpg
+|   |   |   +---2026-12-17-food.jpg
+|   |   |   +---2026-12-17-property.jpg
+|   |   |   +---2026-12-17-selfcare.jpg
+|   |   |   +---2026-12-18-auction.jpg
+|   |   |   +---2026-12-18-cars.jpg
+|   |   |   +---2026-12-18-food.jpg
+|   |   |   +---2026-12-18-property.jpg
+|   |   |   +---2026-12-18-selfcare.jpg
+|   |   |   +---2026-12-19-auction.jpg
+|   |   |   +---2026-12-19-cars.jpg
+|   |   |   +---2026-12-19-food.jpg
+|   |   |   +---2026-12-19-property.jpg
+|   |   |   +---2026-12-19-selfcare.jpg
+|   |   |   +---2026-12-20-auction.jpg
+|   |   |   +---2026-12-20-cars.jpg
+|   |   |   +---2026-12-20-food.jpg
+|   |   |   +---2026-12-20-property.jpg
+|   |   |   +---2026-12-20-selfcare.jpg
+|   |   |   +---2026-12-21-auction.jpg
+|   |   |   +---2026-12-21-cars.jpg
+|   |   |   +---2026-12-21-food.jpg
+|   |   |   +---2026-12-21-property.jpg
+|   |   |   +---2026-12-21-selfcare.jpg
+|   |   |   +---2026-12-22-auction.jpg
+|   |   |   +---2026-12-22-cars.jpg
+|   |   |   +---2026-12-22-food.jpg
+|   |   |   +---2026-12-22-property.jpg
+|   |   |   +---2026-12-22-selfcare.jpg
+|   |   |   +---2026-12-23-auction.jpg
+|   |   |   +---2026-12-23-cars.jpg
+|   |   |   +---2026-12-23-food.jpg
+|   |   |   +---2026-12-23-property.jpg
+|   |   |   +---2026-12-23-selfcare.jpg
+|   |   |   +---2026-12-24-auction.jpg
+|   |   |   +---2026-12-24-cars.jpg
+|   |   |   +---2026-12-24-food.jpg
+|   |   |   +---2026-12-24-property.jpg
+|   |   |   +---2026-12-24-selfcare.jpg
+|   |   |   +---2026-12-25-auction.jpg
+|   |   |   +---2026-12-25-cars.jpg
+|   |   |   +---2026-12-25-food.jpg
+|   |   |   +---2026-12-25-property.jpg
+|   |   |   +---2026-12-25-selfcare.jpg
+|   |   |   +---2026-12-26-auction.jpg
+|   |   |   +---2026-12-26-cars.jpg
+|   |   |   +---2026-12-26-food.jpg
+|   |   |   +---2026-12-26-property.jpg
+|   |   |   +---2026-12-26-selfcare.jpg
+|   |   |   +---2026-12-27-auction.jpg
+|   |   |   +---2026-12-27-cars.jpg
+|   |   |   +---2026-12-27-food.jpg
+|   |   |   +---2026-12-27-property.jpg
+|   |   |   +---2026-12-27-selfcare.jpg
+|   |   |   +---2026-12-28-auction.jpg
+|   |   |   +---2026-12-28-cars.jpg
+|   |   |   +---2026-12-28-food.jpg
+|   |   |   +---2026-12-28-property.jpg
+|   |   |   +---2026-12-28-selfcare.jpg
+|   |   |   +---2026-12-29-auction.jpg
+|   |   |   +---2026-12-29-cars.jpg
+|   |   |   +---2026-12-29-food.jpg
+|   |   |   +---2026-12-29-property.jpg
+|   |   |   +---2026-12-29-selfcare.jpg
+|   |   |   +---2026-12-30-auction.jpg
+|   |   |   +---2026-12-30-cars.jpg
+|   |   |   +---2026-12-30-food.jpg
+|   |   |   +---2026-12-30-property.jpg
+|   |   |   +---2026-12-30-selfcare.jpg
+|   |   |   +---2026-12-31-auction.jpg
+|   |   |   +---2026-12-31-cars.jpg
+|   |   |   +---2026-12-31-food.jpg
+|   |   |   +---2026-12-31-property.jpg
+|   |   |   +---2026-12-31-selfcare.jpg
+|   |   |   +---2027-01-01-auction.jpg
+|   |   |   +---2027-01-01-cars.jpg
+|   |   |   +---2027-01-01-food.jpg
+|   |   |   +---2027-01-01-property.jpg
+|   |   |   +---2027-01-01-selfcare.jpg
+|   |   |   +---2027-01-02-auction.jpg
+|   |   |   +---2027-01-02-cars.jpg
+|   |   |   +---2027-01-02-food.jpg
+|   |   |   +---2027-01-02-property.jpg
+|   |   |   +---2027-01-02-selfcare.jpg
+|   |   |   +---2027-01-03-auction.jpg
+|   |   |   +---2027-01-03-cars.jpg
+|   |   |   +---2027-01-03-food.jpg
+|   |   |   +---2027-01-03-property.jpg
+|   |   |   \---2027-01-03-selfcare.jpg
+|   |   \---puzzles.json
+|   +---fonts
+|   |   +---determination.ttf
+|   |   +---fonts.json
+|   |   +---vhs-gothic.ttf
+|   |   \---w95-janela.ttf
+|   +---images
+|   |   \---cutouts
+|   |       +---auc-0948e771f0_0.png
+|   |       +---auc-1_0.png
+|   |       +---auc-1d1bd70333_0.png
+|   |       +---auc-2_0.png
+|   |       +---auc-2c6c83a87f_0.png
+|   |       +---auc-3_0.png
+|   |       +---auc-35e52eb639_0.png
+|   |       +---auc-4_0.png
+|   |       +---auc-4109a08b08_0.png
+|   |       +---auc-6_0.png
+|   |       +---auc-6f87fe2eae_0.png
+|   |       +---auc-7_0.png
+|   |       +---auc-8_0.png
+|   |       +---auc-823a902e3b_0.png
+|   |       +---auc-9_0.png
+|   |       +---auc-963b34301a_0.png
+|   |       +---auc-9ab8365b56_0.png
+|   |       +---auc-afbbc34663_0.png
+|   |       +---food-32e09e0ba4_0.png
+|   |       +---food-d3bb3139ae_0.png
+|   |       +---food-d54a457c2d_0.png
+|   |       +---op-350118_0.png
+|   |       +---op-350322_0.png
+|   |       +---op-354082_0.png
+|   |       +---op-354739_0.png
+|   |       +---op-369563_0.png
+|   |       +---op-373440_0.png
+|   |       +---op-375329_0.png
+|   |       +---op-375350_0.png
+|   |       +---op-375359_0.png
+|   |       +---op-375373_0.png
+|   |       +---op-376962_0.png
+|   |       +---op-376977_0.png
+|   |       +---sc-000df84aff_0.png
+|   |       +---sc-10_0.png
+|   |       +---sc-123bf7b358_0.png
+|   |       +---sc-2_0.png
+|   |       +---sc-31859dab7b_0.png
+|   |       +---sc-33592c706e_0.png
+|   |       +---sc-38229eb45f_0.png
+|   |       +---sc-5_0.png
+|   |       +---sc-52ce6866a1_0.png
+|   |       +---sc-6_0.png
+|   |       +---sc-6620022eec_0.png
+|   |       +---sc-85275938a0_0.png
+|   |       +---sc-9_0.png
+|   |       +---sc-9ac550b8f7_0.png
+|   |       +---sc-b9a0c3fe97_0.png
+|   |       +---sc-bfb1c75d30_0.png
+|   |       \---sc-e6050c6dc2_0.png
+|   +---app.js
+|   +---config.json
+|   +---index.html
+|   +---sound.js
+|   \---theme.css
++---.env
+\---.gitignore

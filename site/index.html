@@ -28,6 +28,8 @@
       <button id="btn-daily" class="btn">Play daily</button>
       <button id="btn-replay-menu" class="btn alt" hidden>Replay daily</button>
       <button id="btn-unl" class="btn alt">Unlimited</button>
+      <button id="btn-how" class="btn alt" type="button">How to play</button>
+      <button id="btn-stats" class="btn alt" type="button">Stats</button>
     </div>
   </section>
 
@@ -43,12 +45,15 @@
     </div>
     <div class="stage">
       <div class="left" id="leftCol">
-        <div class="box photo">
-          <img id="photoBlur" alt="" aria-hidden="true">
-          <img id="photo" alt="Item to price" decoding="async">
+        <div id="photoStage" class="photo">
+          <div id="photoFrame" class="photo-frame box">
+            <img id="photoBlur" alt="" aria-hidden="true" hidden>
+            <img id="photo" alt="Item to price" decoding="async">
+          </div>
         </div>
-        <div class="meta"><span id="cat" class="cat"></span><span id="swipe" class="muted"></span></div>
+        <div class="meta"><span id="cat" class="cat"></span></div>
         <h2 id="itemTitle"></h2>
+        <div id="tags" class="tags"></div>
       </div>
 
       <div class="right">
@@ -152,8 +157,9 @@
     </div>
     <div class="dev-toolbar">
       <div id="devFilters" class="dev-filters"></div>
-      <input id="devSearch" class="dev-search" type="search" placeholder="Filter by title, ID, price, date, or tag..." aria-label="Filter items">
+      <input id="devSearch" class="dev-search" type="search" placeholder="Filter by title, key, price, or tag..." aria-label="Filter items">
     </div>
+    <div class="dev-fonts"><small class="muted">FONT</small><div id="devFonts" class="dev-filters"></div></div>
     <div id="devList" class="dev-list"></div>
   </div>
 </div>
@@ -174,9 +180,11 @@
     </div>
 
     <div id="devPrevStage" class="dev-prev-stage">
-      <div id="devIntendedFrame" class="box photo dev-intended-frame">
-        <img id="devPrevBlur" alt="" aria-hidden="true">
-        <img id="devPrevImg" alt="Full resolution preview">
+      <div id="devIntendedFrame" class="photo dev-intended-frame">
+        <div id="devPrevFrame" class="photo-frame box">
+          <img id="devPrevBlur" alt="" aria-hidden="true" hidden>
+          <img id="devPrevImg" alt="Full resolution preview">
+        </div>
       </div>
       <div id="devNativeFrame" class="dev-native-frame" hidden>
         <img id="devPrevNativeImg" alt="Native 1:1 full resolution preview">
@@ -190,6 +198,20 @@
         <button id="devPrevTestBtn" class="btn dev-close" type="button">TEST IN GAME</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY + STATS -->
+<div id="howOverlay" class="info-overlay" hidden>
+  <div class="box info-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="info-head"><h3 id="howTitle">HOW TO PLAY</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div id="howBody" class="info-body"></div>
+  </div>
+</div>
+<div id="statsOverlay" class="info-overlay" hidden>
+  <div class="box info-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <div class="info-head"><h3 id="statsTitle">YOUR STATS</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div id="statsBody" class="info-body"></div>
   </div>
 </div>
 

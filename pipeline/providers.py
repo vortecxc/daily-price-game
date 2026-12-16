@@ -4,6 +4,7 @@ import random
 import re
 from pathlib import Path
 import requests
+from specs import pull_size, selfcare_tags, auction_tags
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -118,34 +119,19 @@ def _pick(cands, seen):
 
 
 def _extract_product_tags(title):
-    """Extract clean size/spec subheadings from product title without adding retailer sources."""
-    clean_title = title.strip()
-    tags = []
-
-    # Extract trailing or parenthetical package volume / weight / count
-    size_m = re.search(
-        r"\s*(?:\(|-\s*)(\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|l|g|kg|lb|lbs|pack|ct|count))\s*\)?$",
-        clean_title,
-        re.I,
-    )
-    if size_m:
-        tags.append(size_m.group(1).strip())
-        clean_title = clean_title[: size_m.start()].strip()
-
-    # Extract SPF rating if present
+    """Pull size/volume (anywhere in the title), SPF and grading specs out as tags."""
+    clean_title, size = pull_size(title.strip())
+    tags = [size] if size else []
     spf_m = re.search(r"\b(SPF\s*\d+)\b", clean_title, re.I)
-    if spf_m and spf_m.group(1).upper() not in [t.upper() for t in tags]:
+    if spf_m:
         tags.append(spf_m.group(1).upper())
-
-    # Extract grading / edition specs for collectibles
     grade_m = re.search(r"\b((?:PSA|CGC|BGS)\s*\d+(?:\.\d+)?)\b", clean_title, re.I)
     if grade_m:
         tags.append(grade_m.group(1).upper())
-
     return clean_title, tags
 
 
-def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=()):
+def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), tagger=None):
     def fetch(seen):
         for _ in range(4):
             q = random.choice(queries)
@@ -165,7 +151,7 @@ def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=()):
                 if any(w in lower for w in exclude_words):
                     continue
 
-                clean_title, tags = _extract_product_tags(raw_title)
+                clean_title, tags = (tagger or _extract_product_tags)(raw_title)
                 item_id = _make_id(prefix, clean_title)
                 if item_id in seen:
                     continue
@@ -443,7 +429,7 @@ SELFCARE_EXCLUDE = (
     "holder", "stand", "case only", "bag only", "travel size", "mini ",
 )
 
-selfcare = _shopping_provider("sc", SELFCARE_QUERIES, 5.0, 850.0, SELFCARE_EXCLUDE)
+selfcare = _shopping_provider("sc", SELFCARE_QUERIES, 5.0, 850.0, SELFCARE_EXCLUDE, tagger=selfcare_tags)
 
 
 # ==============================================================================
@@ -504,9 +490,17 @@ def cars(seen):
                 continue
 
             tags = []
-            miles_m = re.search(r"\b([1-9][0-9,]{1,6})\s*(?:mi|miles)\b", blob, re.I)
-            if miles_m:
-                tags.append(f"{miles_m.group(1)} mi")
+            miles = None
+            m1 = re.search(r"\b([1-9][0-9,]{1,6})\s*(?:mi|miles)\b", blob, re.I)
+            m2 = re.search(r"\b(\d{1,3}(?:\.\d)?)\s*k[\s-]*(?:mi|miles?)\b", blob, re.I)
+            if m1:
+                miles = int(m1.group(1).replace(",", ""))
+            elif m2:
+                miles = int(float(m2.group(1)) * 1000)
+            if miles is not None:
+                tags.append(f"{miles:,} mi")
+            elif re.search(r"\bnew\b", blob, re.I) and not re.search(r"\bused\b", blob, re.I):
+                tags.append("New")
             drive_m = re.search(r"\b(AWD|4WD|RWD|FWD)\b", blob)
             if drive_m:
                 tags.append(drive_m.group(1))
@@ -565,7 +559,7 @@ AUCTION_EXCLUDE = (
     "display stand", "empty box", "box only", "sticker", "keychain", "wall art",
 )
 
-auction = _shopping_provider("auc", AUCTION_QUERIES, 120.0, 60_000.0, AUCTION_EXCLUDE)
+auction = _shopping_provider("auc", AUCTION_QUERIES, 120.0, 60_000.0, AUCTION_EXCLUDE, tagger=auction_tags)
 
 
 PROVIDERS = {
