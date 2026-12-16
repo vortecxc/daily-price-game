@@ -1,8 +1,8 @@
-name: Deploy TAG'D
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["latestv1"]
   workflow_dispatch:
 
 permissions:
@@ -26,17 +26,11 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-<<<<<<< Updated upstream
-          path: "site"
-=======
           path: '.'
->>>>>>> Stashed changes
 
       - name: Deploy to GitHub Pages
         id: deployment
