@@ -30,8 +30,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Use '.' for static HTML/JS/CSS in the root directory,
-          # or './dist' if a build script outputs to dist/
           path: '.'
 
       - name: Deploy to GitHub Pages
