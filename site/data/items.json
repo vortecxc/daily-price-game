@@ -36,8 +36,10 @@
       "126610LN"
     ],
     "url": null,
-    "image": "data/img/auc-10.jpg",
-    "category": "auction"
+    "image": "images/cutouts/auc-10_0.png",
+    "category": "auction",
+    "raw_image": "data/img/auc-10.jpg",
+    "cutout": true
   },
   "auc-1d1bd70333": {
     "id": "auc-1d1bd70333",
@@ -138,6 +140,20 @@
     "cutout": true,
     "raw_image": "data/img/auc-4109a08b08.jpg"
   },
+  "auc-5a8de8f356": {
+    "id": "auc-5a8de8f356",
+    "price": 149.0,
+    "currency": "USD",
+    "title": "1993 Magic The Gathering MTG Unlimited Earthquake PSA 9 MINT",
+    "tags": [
+      "PSA 9"
+    ],
+    "url": null,
+    "image": "images/cutouts/auc-5a8de8f356_0.png",
+    "category": "auction",
+    "raw_image": "data/img/auc-5a8de8f356.webp",
+    "cutout": true
+  },
   "auc-6": {
     "id": "auc-6",
     "price": 699.0,
@@ -177,19 +193,17 @@
     "cutout": true,
     "raw_image": "data/img/auc-7.jpg"
   },
-  "auc-71fff5189c": {
-    "id": "auc-71fff5189c",
-    "price": 129.99,
+  "auc-7a307da1f7": {
+    "id": "auc-7a307da1f7",
+    "price": 4125.95,
     "currency": "USD",
-    "title": "HP EliteBook 850",
-    "tags": [
-      "G7",
-      "Intel Core i5",
-      "8GB RAM"
-    ],
-    "url": null,
-    "image": "data/img/auc-71fff5189c.jpg",
-    "category": "auction"
+    "title": "GovMint 2026 Gold American Eagle NGC MS70 w/Brown Label",
+    "tags": [],
+    "url": "https://www.google.com/search?ibp=oshop&q=1+oz+american+gold+eagle+coin&prds=localAnnotatedOfferId:1,catalogid:11883597869454909523,gpcid:4438969983304249533,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "image": "images/cutouts/auc-7a307da1f7_0.png",
+    "category": "auction",
+    "raw_image": "data/img/auc-7a307da1f7.webp",
+    "cutout": true
   },
   "auc-8": {
     "id": "auc-8",
@@ -204,20 +218,6 @@
     "category": "auction",
     "cutout": true,
     "raw_image": "data/img/auc-8.jpg"
-  },
-  "auc-823a902e3b": {
-    "id": "auc-823a902e3b",
-    "price": 799.0,
-    "currency": "USD",
-    "title": "Future Retro XS Synthesizer",
-    "tags": [
-      "Analog"
-    ],
-    "url": null,
-    "image": "images/cutouts/auc-823a902e3b_0.png",
-    "category": "auction",
-    "cutout": true,
-    "raw_image": "data/img/auc-823a902e3b.jpg"
   },
   "auc-9": {
     "id": "auc-9",
@@ -337,20 +337,6 @@
     "image": "data/img/car-10.jpg",
     "category": "cars"
   },
-  "car-1bbdd293c4": {
-    "id": "car-1bbdd293c4",
-    "price": 37469.0,
-    "currency": "USD",
-    "title": "Ford Mustang",
-    "tags": [
-      "2018",
-      "GT",
-      "18,419 mi"
-    ],
-    "url": "https://www.carfax.com/Used-2018-Ford-Mustang-GT_x40852",
-    "image": "data/img/car-1bbdd293c4.jpg",
-    "category": "cars"
-  },
   "car-2": {
     "id": "car-2",
     "price": 38500.0,
@@ -365,6 +351,18 @@
     ],
     "url": null,
     "image": "data/img/car-2.jpg",
+    "category": "cars"
+  },
+  "car-2eb6b3b761": {
+    "id": "car-2eb6b3b761",
+    "price": 120000.0,
+    "currency": "USD",
+    "title": "2020 Audi RS6 Avant Was Worth",
+    "tags": [
+      "New"
+    ],
+    "url": "https://www.caranddriver.com/reviews/a29974320/2020-audi-rs6-avant-drive/",
+    "image": "data/img/car-2eb6b3b761.jpg",
     "category": "cars"
   },
   "car-3": {
@@ -466,20 +464,6 @@
     "image": "data/img/car-7.jpg",
     "category": "cars"
   },
-  "car-75d8c7e42f": {
-    "id": "car-75d8c7e42f",
-    "price": 124590.0,
-    "currency": "USD",
-    "title": "Porsche 911",
-    "tags": [
-      "2020",
-      "35,069 mi",
-      "Manual"
-    ],
-    "url": "https://www.edmunds.com/porsche/911/2020/",
-    "image": "data/img/car-75d8c7e42f.jpg",
-    "category": "cars"
-  },
   "car-8": {
     "id": "car-8",
     "price": 67900.0,
@@ -535,6 +519,18 @@
     ],
     "url": "https://www.edmunds.com/mazda/mx-5-miata/2021/",
     "image": "data/img/car-9da29cd114.jpg",
+    "category": "cars"
+  },
+  "car-a96f69b435": {
+    "id": "car-a96f69b435",
+    "price": 16908.0,
+    "currency": "USD",
+    "title": "2018 Toyota RAV4",
+    "tags": [
+      "New"
+    ],
+    "url": "https://www.cargurus.com/Cars/l-Used-2018-Toyota-RAV4-New-York-c26657_L22938",
+    "image": "data/img/car-a96f69b435.jpg",
     "category": "cars"
   },
   "car-dcbc8b444e": {
@@ -617,8 +613,10 @@
       "907 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/349537",
-    "image": "data/img/op-349537.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-349537_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-349537.jpg",
+    "cutout": true
   },
   "op-350118": {
     "id": "op-350118",
@@ -687,8 +685,10 @@
       "Greek Yogurt"
     ],
     "url": "https://prices.openfoodfacts.org/prices/373435",
-    "image": "data/img/op-373435.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-373435_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-373435.jpg",
+    "cutout": true
   },
   "op-373440": {
     "id": "op-373440",
@@ -713,8 +713,10 @@
       "315 mL"
     ],
     "url": "https://prices.openfoodfacts.org/prices/374602",
-    "image": "data/img/op-374602.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-374602_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-374602.jpg",
+    "cutout": true
   },
   "op-374614": {
     "id": "op-374614",
@@ -725,8 +727,10 @@
       "70 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/374614",
-    "image": "data/img/op-374614.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-374614_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-374614.jpg",
+    "cutout": true
   },
   "op-375329": {
     "id": "op-375329",
@@ -793,8 +797,10 @@
       "32 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375615",
-    "image": "data/img/op-375615.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-375615_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-375615.jpg",
+    "cutout": true
   },
   "op-375970": {
     "id": "op-375970",
@@ -805,8 +811,10 @@
       "30 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375970",
-    "image": "data/img/op-375970.jpg",
-    "category": "food"
+    "image": "images/cutouts/op-375970_0.png",
+    "category": "food",
+    "raw_image": "data/img/op-375970.jpg",
+    "cutout": true
   },
   "op-376962": {
     "id": "op-376962",
@@ -1163,19 +1171,6 @@
     "cutout": true,
     "raw_image": "data/img/sc-2.jpg"
   },
-  "sc-3": {
-    "id": "sc-3",
-    "price": 322.0,
-    "currency": "USD",
-    "title": "Le Labo Santal 33",
-    "tags": [
-      "100 mL",
-      "Eau de Parfum"
-    ],
-    "url": null,
-    "image": "data/img/sc-3.jpg",
-    "category": "selfcare"
-  },
   "sc-31859dab7b": {
     "id": "sc-31859dab7b",
     "price": 16.0,
@@ -1220,17 +1215,17 @@
     "cutout": true,
     "raw_image": "data/img/sc-38229eb45f.jpg"
   },
-  "sc-39b00b540f": {
-    "id": "sc-39b00b540f",
-    "price": 8.99,
+  "sc-4a6ca49e51": {
+    "id": "sc-4a6ca49e51",
+    "price": 19.96,
     "currency": "USD",
-    "title": "Revolution Battery Toothbrush",
-    "tags": [
-      "Brush Head Included"
-    ],
-    "url": "https://www.google.com/search?ibp=oshop&q=electric+toothbrush+sonic&prds=localAnnotatedOfferId:1,catalogid:7825685922555483439,gpcid:16120703920298070772,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
-    "image": "data/img/sc-39b00b540f.jpg",
-    "category": "selfcare"
+    "title": "Philips Sonicare 1100 Series Electric Toothbrush",
+    "tags": [],
+    "url": "https://www.google.com/search?ibp=oshop&q=electric+toothbrush+sonic&prds=localAnnotatedOfferId:1,catalogid:4544637217820748098,gpcid:11912188529071557678,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "image": "images/cutouts/sc-4a6ca49e51_0.png",
+    "category": "selfcare",
+    "raw_image": "data/img/sc-4a6ca49e51.webp",
+    "cutout": true
   },
   "sc-5": {
     "id": "sc-5",
@@ -1289,17 +1284,17 @@
     "cutout": true,
     "raw_image": "data/img/sc-6620022eec.jpg"
   },
-  "sc-7": {
-    "id": "sc-7",
-    "price": 249.99,
+  "sc-77700615b7": {
+    "id": "sc-77700615b7",
+    "price": 61.0,
     "currency": "USD",
-    "title": "Philips Sonicare DiamondClean Toothbrush",
-    "tags": [
-      "9000 Series"
-    ],
-    "url": null,
-    "image": "data/img/sc-7.jpg",
-    "category": "selfcare"
+    "title": "L'Artisan Parfumeur Hand & Body Wash Les Baies",
+    "tags": [],
+    "url": "https://www.google.com/search?ibp=oshop&q=luxury+body+wash+500ml+bottle&prds=localAnnotatedOfferId:1,catalogid:1503445706431788859,gpcid:12909078083422528437,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "image": "images/cutouts/sc-77700615b7_0.png",
+    "category": "selfcare",
+    "raw_image": "data/img/sc-77700615b7.webp",
+    "cutout": true
   },
   "sc-85275938a0": {
     "id": "sc-85275938a0",
@@ -1372,6 +1367,18 @@
     "category": "selfcare",
     "cutout": true,
     "raw_image": "data/img/sc-bfb1c75d30.jpg"
+  },
+  "sc-d5ca6a7afa": {
+    "id": "sc-d5ca6a7afa",
+    "price": 14.8,
+    "currency": "USD",
+    "title": "The Ordinary Ascorbyl Glucoside Solution 12%",
+    "tags": [],
+    "url": "https://www.google.com/search?ibp=oshop&q=vitamin+c+brightening+serum+30ml&prds=localAnnotatedOfferId:1,catalogid:722633405417572329,gpcid:10093081593311343114,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "image": "images/cutouts/sc-d5ca6a7afa_0.png",
+    "category": "selfcare",
+    "raw_image": "data/img/sc-d5ca6a7afa.webp",
+    "cutout": true
   },
   "sc-e6050c6dc2": {
     "id": "sc-e6050c6dc2",
