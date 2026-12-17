@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const sfx = (n, a) => { try { window.SFX && window.SFX[n] && window.SFX[n](a); } catch {} };
+const ana = (n, ...a) => { try { return window.Analytics && window.Analytics[n] && window.Analytics[n](...a); } catch {} };
 const DEG = 360;
 const START_VAL = 5;
 const MIN_POS = 0.00001;
@@ -26,7 +27,7 @@ let cum = 0, typing = false, busy = false, shownScore = 0;
 let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
-let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let activeDailyDate = "", isReplayRun = false, devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
@@ -571,6 +572,7 @@ function saveProgress(completed = false) {
     typing,
     typedText: $("#typed") ? $("#typed").value : "",
     view: currentView,
+    activeSec: ana("getRunActiveSec") || 0,
     completed
   };
   writeSaves(saves);
@@ -735,11 +737,12 @@ function hasTransparentBorder(img) {
   }
 }
 
-function getAiCutout(src) {
+function getAiCutout(src, itemMeta = null) {
   if (!src) return Promise.resolve(null);
   if (aiCutoutCache.has(src)) return aiCutoutCache.get(src);
 
   const job = (aiQueue = aiQueue.then(async () => {
+    const t0 = performance.now();
     try {
       if (!aiModulePromise) {
         aiModulePromise = import("https://esm.sh/@imgly/background-removal@1.7.0");
@@ -778,7 +781,10 @@ function getAiCutout(src) {
           if (y > y1) y1 = y;
         }
       }
-      if (kept < w * h * 0.08) return null;
+      if (kept < w * h * 0.08) {
+        ana("aiCutout", { item: itemMeta, success: false, durationMs: performance.now() - t0 });
+        return null;
+      }
 
       const pad = Math.max(14, Math.round(Math.max(x1 - x0, y1 - y0) * 0.06));
       const cx = Math.max(0, x0 - pad), cy = Math.max(0, y0 - pad);
@@ -787,8 +793,10 @@ function getAiCutout(src) {
       out.width = cw;
       out.height = ch;
       out.getContext("2d").drawImage(c, cx, cy, cw, ch, 0, 0, cw, ch);
+      ana("aiCutout", { item: itemMeta, success: true, durationMs: performance.now() - t0 });
       return out.toDataURL("image/png");
     } catch {
+      ana("aiCutout", { item: itemMeta, success: false, durationMs: performance.now() - t0 });
       return null;
     }
   }));
@@ -844,17 +852,19 @@ function makeFitter(img, frame, stage) {
     });
 
   return {
-    async load(src, category = "", forceCutout = null, fallbackSrcs = [], onFallback = null, alreadyFallback = false) {
+    async load(src, category = "", forceCutout = null, fallbackSrcs = [], onFallback = null, alreadyFallback = false, itemMeta = null, onResolved = null) {
       const id = ++reqId;
       frame.classList.remove("ready", "cutout");
 
       let resolvedUrl = src;
       let usedFallback = !!alreadyFallback;
+      let primaryFailed = false;
 
       let ok = await loadImgElement(resolvedUrl);
       if (id !== reqId) return;
 
       if (!ok || !img.naturalWidth) {
+        primaryFailed = true;
         brokenImages.add(resolvedUrl);
         const list = Array.isArray(fallbackSrcs) ? fallbackSrcs : (fallbackSrcs ? [fallbackSrcs] : []);
         for (const candidate of list) {
@@ -870,6 +880,14 @@ function makeFitter(img, frame, stage) {
             break;
           }
         }
+      }
+
+      if (primaryFailed) {
+        ana("imageError", itemMeta || { category }, {
+          context: onResolved ? "game" : "dev_preview",
+          failedUrl: src,
+          recoveredUrl: ok ? resolvedUrl : "",
+        });
       }
 
       if (!ok || !img.naturalWidth) return;
@@ -906,9 +924,12 @@ function makeFitter(img, frame, stage) {
         };
       };
       updateMetrics();
+      if (typeof onResolved === "function") {
+        onResolved({ hasCutout: !!isCutout, usedAiCutout: false, usedFallback });
+      }
 
       if (!isCutout && canCutout && AI_CUTOUT_CATS.has(category)) {
-        const aiUrl = await getAiCutout(resolvedUrl);
+        const aiUrl = await getAiCutout(resolvedUrl, itemMeta || { category });
         if (id !== reqId) return;
         if (aiUrl) {
           const aiOk = await loadImgElement(aiUrl);
@@ -920,6 +941,9 @@ function makeFitter(img, frame, stage) {
             frame.classList.add("cutout");
             fit();
             updateMetrics();
+            if (typeof onResolved === "function") {
+              onResolved({ hasCutout: true, usedAiCutout: true, usedFallback });
+            }
           }
         }
       }
@@ -937,7 +961,7 @@ function makeFitter(img, frame, stage) {
   };
 }
 
-function setPhoto(entry, category = "") {
+function setPhoto(entry, category = "", itemMeta = null) {
   if (!photoFitter || !entry) return;
   photoFitter.load(
     entry.url,
@@ -950,7 +974,9 @@ function setPhoto(entry, category = "") {
       entry.forceCut = false;
       entry.isFallback = true;
     },
-    entry.isFallback
+    entry.isFallback,
+    itemMeta,
+    (status) => ana("roundImageResolved", status)
   );
 }
 
@@ -1037,7 +1063,11 @@ function setCum(c, silent = false) {
 
   if (hitMax && !silent) {
     sfx("max");
+    ana("dialLimit", { hitMax: true });
     if (!reduce) $("#handle .handle-glow").animate([{ opacity: 0.95 }, { opacity: 0.25 }], 320);
+  }
+  if (hitMin && !silent) {
+    ana("dialLimit", { hitMin: true });
   }
 
   if (!silent) saveProgress(false);
@@ -1088,6 +1118,7 @@ function initWheel() {
     drag = true;
     dial.classList.add("dragging");
     dial.setPointerCapture(e.pointerId);
+    ana("dialInteract", "drag");
 
     const a = ang(e);
     const curMod = ((cum % 360) + 360) % 360;
@@ -1133,6 +1164,7 @@ function initWheel() {
     }
 
     const curTick = Math.round(cum / DOT_STEP);
+    if (ticks !== 0) ana("dialInteract", "wheel");
     setCum((curTick - ticks) * DOT_STEP);
   }, { passive: false });
 
@@ -1141,19 +1173,20 @@ function initWheel() {
     if (k) {
       e.preventDefault();
       touched();
+      ana("dialInteract", "key");
       const curTick = Math.round(cum / DOT_STEP);
       setCum((curTick + k * (e.shiftKey ? 4 : 1)) * DOT_STEP);
     }
   });
 
-  $("#toggleType").onclick = () => { setTyping(true); saveProgress(false); };
-  $("#toggleSlider").onclick = () => { setTyping(false); saveProgress(false); };
+  $("#toggleType").onclick = () => { setTyping(true); ana("toggleInput", true); saveProgress(false); };
+  $("#toggleSlider").onclick = () => { setTyping(false); ana("toggleInput", false); saveProgress(false); };
   $("#typed").addEventListener("input", (e) => { fmtTyped(e.target); saveProgress(false); });
   $("#typed").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { lock(); return; }
+    if (e.key === "Enter") { lock("enter_key"); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Backspace" || e.key === "Delete") sfx("type", "back");
-    else if (/^[0-9.]$/.test(e.key)) sfx("type", "char");
+    if (e.key === "Backspace" || e.key === "Delete") { sfx("type", "back"); ana("typeInteract", "back"); }
+    else if (/^[0-9.]$/.test(e.key)) { sfx("type", "char"); ana("typeInteract", "char"); }
   });
 }
 
@@ -1274,6 +1307,9 @@ function playGuessFeedback(effect) {
 
 function start_(m, forceFresh = false, customItems = null) {
   mode = m;
+  const existingDailySave = m === "daily" ? getValidSave("daily") : null;
+  const isReplay = Boolean(m === "daily" && forceFresh && !customItems && existingDailySave && existingDailySave.completed);
+  isReplayRun = isReplay;
   const saved = (forceFresh || customItems) ? null : getValidSave(m);
   const todayStr = getLocalDateStr();
   activeDailyDate = todayStr;
@@ -1296,13 +1332,26 @@ function start_(m, forceFresh = false, customItems = null) {
     }
   }
 
-  if (saved && !saved.completed) {
+  const isResume = Boolean(saved && !saved.completed);
+  if (isResume) {
     rnd = Math.min(saved.rnd, items.length - 1);
     res = saved.res.slice();
     shownScore = total();
     setOdometerStatic($("#liveScore"), shownScore);
     $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
     $("#modeTag").textContent = m === "daily" ? "DAILY" : "UNLIMITED";
+    ana("runStart", {
+      mode: m,
+      totalRounds: items.length,
+      startRound: rnd,
+      isResume: true,
+      isReplay: false,
+      priorRounds: res,
+      priorActiveSec: saved.activeSec || 0,
+      maxPtsPerRound: cfg.pointsPerRound,
+      dailyDate: m === "daily" ? todayStr : ""
+    });
+    ana("screenView", "game", { mode: m, is_resume: true, is_replay: false });
     show("game");
     showRound(saved);
   } else {
@@ -1311,6 +1360,18 @@ function start_(m, forceFresh = false, customItems = null) {
     setOdometerStatic($("#liveScore"), 0);
     $("#liveMax").textContent = `/${items.length * cfg.pointsPerRound}`;
     $("#modeTag").textContent = m === "daily" ? "DAILY" : m === "preview" ? "DEV PREVIEW" : "UNLIMITED";
+    ana("runStart", {
+      mode: m,
+      totalRounds: items.length,
+      startRound: 0,
+      isResume: false,
+      isReplay,
+      priorRounds: [],
+      priorActiveSec: 0,
+      maxPtsPerRound: cfg.pointsPerRound,
+      dailyDate: m === "daily" ? todayStr : ""
+    });
+    ana("screenView", "game", { mode: m, is_resume: false, is_replay: isReplay });
     show("game");
     showRound(null);
   }
@@ -1324,7 +1385,7 @@ function showRound(saved = null) {
   currentView = saved ? saved.view : "guess";
 
   const media = resolveItemMedia(it);
-  setPhoto(media[0], it.category);
+  setPhoto(media[0], it.category, it);
   $("#cat").textContent = c.label;
   $("#itemTitle").textContent = it.title || "";
   renderTags(it.tags);
@@ -1346,15 +1407,24 @@ function showRound(saved = null) {
     armLockBuffer();
   }
 
+  ana("roundShown", rnd, it, {
+    view: currentView,
+    inputMode: typing ? "typed" : "dial",
+    isResumedRound: Boolean(saved)
+  });
+
   pulse($("#leftCol")); pulse($(currentView === "reveal" ? "#revealView" : "#guessView"));
   render();
   saveProgress(false);
 }
 
-function lock() {
+function lock(submitMethod = "button") {
   if ($("#guessView").hidden || performance.now() < lockReadyAt || $("#lock").disabled) return;
+  const method = typeof submitMethod === "string" ? submitMethod : "button";
+  const inputMethod = typing ? "typed" : "dial";
   const it = normalizeItem(items[rnd], items[rnd].id), g = typing ? typedVal() : val();
   if (!(g > 0)) {
+    ana("guessInvalidZero", inputMethod);
     const w = typing ? $("#typeWrap") : $("#dial");
     w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
     return;
@@ -1362,6 +1432,7 @@ function lock() {
   const prevTotal = total();
   const pct = (Math.abs(g - it.price) / it.price) * 100;
   const pts = Math.max(0, score(g, it.price));
+  const verdict = getGuessVerdict(g, it.price);
   const media = resolveItemMedia(it);
   const entry = {
     id: it.id,
@@ -1377,6 +1448,19 @@ function lock() {
   };
   res.push(entry);
   const newTotal = total();
+
+  ana("guessLocked", {
+    roundIndex: rnd,
+    item: it,
+    guess: g,
+    actual: it.price,
+    pct,
+    pts,
+    maxPts: cfg.pointsPerRound,
+    inputMethod,
+    submitMethod: method,
+    verdictText: verdict.text
+  });
 
   sfx("lock"); setTimeout(() => sfx(pct <= 10 ? "good" : pct <= 35 ? "ok" : "bad"), 240);
 
@@ -1527,6 +1611,11 @@ function renderBreakdown(entries) {
       thumbEl.addEventListener("error", async () => {
         brokenImages.add(thumb);
         const found = await probeFirstValidUrl(fallbackThumbs);
+        ana("imageError", it || r, {
+          context: "breakdown",
+          failedUrl: thumb,
+          recoveredUrl: found || "",
+        });
         if (found) {
           resolvedFallbacks.set(thumb, found);
           thumbEl.src = found;
@@ -1548,6 +1637,12 @@ function renderBreakdown(entries) {
       });
       item.classList.toggle("open", willOpen);
       headBtn.setAttribute("aria-expanded", String(willOpen));
+      ana("ui", "breakdown_toggle", {
+        round: i + 1,
+        category: r.category,
+        item_id: r.id || "",
+        expanded: willOpen,
+      });
       sfx("click");
     };
 
@@ -1584,8 +1679,9 @@ function results(fromSaved = false) {
   $("#max").textContent = `/ ${max}`;
 
   const idx = Math.min(DIST.length - 1, Math.floor((t / max) * DIST.length)), sum = DIST.reduce((a, b) => a + b);
+  const topPct = Math.max(1, Math.round((100 * (DIST.slice(idx + 1).reduce((a, b) => a + b, 0) + DIST[idx] / 2)) / sum));
   $("#bars").innerHTML = DIST.map((v, i) => `<i class="${i === idx ? "me" : ""}" style="height:${(v / 15) * 100}%;animation-delay:${i * 40}ms"></i>`).join("");
-  $("#top").textContent = `YOU: TOP ${Math.max(1, Math.round((100 * (DIST.slice(idx + 1).reduce((a, b) => a + b, 0) + DIST[idx] / 2)) / sum))}%`;
+  $("#top").textContent = `YOU: TOP ${topPct}%`;
 
   const best = res.reduce((a, b) => (b.pct < a.pct ? b : a));
   $("#best").textContent = cfg.categories[best.category].short || best.category;
@@ -1603,6 +1699,30 @@ function results(fromSaved = false) {
   n = Math.max(n, 1);
   $("#streak").textContent = `${n} ${n === 1 ? "DAY" : "DAYS"}`;
 
+  const lifetime = getLifetimeStats();
+  if (!fromSaved) {
+    ana("runComplete", {
+      mode,
+      isReplay: isReplayRun,
+      score: t,
+      maxScore: max,
+      rounds: res,
+      streak: mode === "daily" ? n : lifetime.streak,
+      topPercentile: topPct,
+      bestCategory: best.category,
+      lifetime,
+    });
+  } else {
+    ana("dailyResultsRevisit", {
+      score: t,
+      maxScore: max,
+      streak: n,
+      topPercentile: topPct,
+      lifetime,
+    });
+  }
+  ana("screenView", "results", { mode, from_saved: fromSaved });
+
   $("#replayDaily").hidden = mode !== "daily";
   $("#again").textContent = mode === "unlimited" ? "Play again" : "Play unlimited";
 
@@ -1613,16 +1733,20 @@ function results(fromSaved = false) {
 
 function menu() {
   if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
+  if (ana("hasActiveRun")) ana("runAbandon", rnd, "menu");
   show("menu");
 
   const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
   const menuBtns = $(".menu-btns");
+  let dailyStatus = "new";
   if (savedDaily && !savedDaily.completed) {
+    dailyStatus = "resume";
     $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
     $("#btn-replay-menu").hidden = true;
     if (menuBtns) menuBtns.classList.remove("has-replay");
   } else if (savedDaily && savedDaily.completed) {
+    dailyStatus = "completed";
     $("#btn-daily").textContent = "Daily · Results";
     $("#btn-replay-menu").hidden = false;
     if (menuBtns) menuBtns.classList.add("has-replay");
@@ -1638,6 +1762,11 @@ function menu() {
   } else {
     $("#btn-unl").textContent = "Unlimited";
   }
+
+  ana("screenView", "menu", {
+    daily_status: dailyStatus,
+    has_unlimited_save: Boolean(savedUnl && !savedUnl.completed),
+  });
 }
 
 function updateHeaderDate() {
@@ -1679,6 +1808,7 @@ function renderDevFilters() {
     btn.onclick = () => {
       devFilterCat = cat;
       sfx("click");
+      ana("ui", "dev_filter", { category: cat });
       renderDevFilters();
       renderDevRows();
     };
@@ -1820,6 +1950,7 @@ function renderDevRows() {
 
     row.querySelector(".dev-test-btn").onclick = (e) => {
       e.stopPropagation();
+      ana("ui", "dev_test_in_game", { item_id: it.id || "", category: it.category || "" });
       closeDevPreview();
       closeDevModal();
       go(() => start_("preview", true, [it]));
@@ -1910,10 +2041,12 @@ function openDevPreview(it) {
   detailsEl.innerHTML = parts.join("");
 
   $("#devPreviewOverlay").hidden = false;
+  ana("modalOpen", "dev_preview", { item_id: it.id || "", category: it.category || "" });
   updateDevPreviewImage();
 }
 
 function closeDevPreview() {
+  if (!$("#devPreviewOverlay").hidden) ana("modalClose", "dev_preview");
   $("#devPreviewOverlay").hidden = true;
   devPrevItem = null;
 }
@@ -1921,6 +2054,7 @@ function closeDevPreview() {
 function openDevModal() {
   sfx("click");
   $("#devOverlay").hidden = false;
+  ana("modalOpen", "dev_inspector", { total_items: allItems.length });
   renderDevFilters();
   renderDevRows();
   $("#devSearch").focus();
@@ -1928,6 +2062,7 @@ function openDevModal() {
 
 function closeDevModal() {
   closeDevPreview();
+  if (!$("#devOverlay").hidden) ana("modalClose", "dev_inspector");
   $("#devOverlay").hidden = true;
 }
 
@@ -1948,11 +2083,13 @@ function initDevInspector() {
   $("#devPrevModeIntended").onclick = () => {
     sfx("click");
     devPrevMode = "intended";
+    ana("ui", "dev_preview_mode", { mode: "intended" });
     updateDevPreviewImage();
   };
   $("#devPrevModeNative").onclick = () => {
     sfx("click");
     devPrevMode = "native";
+    ana("ui", "dev_preview_mode", { mode: "native" });
     updateDevPreviewImage();
   };
   $("#devPrevCycleImg").onclick = () => {
@@ -1960,11 +2097,13 @@ function initDevInspector() {
     const media = resolveItemMedia(devPrevItem);
     sfx("click");
     devPrevImgIdx = (devPrevImgIdx + 1) % Math.max(1, media.length);
+    ana("ui", "dev_preview_photo", { item_id: devPrevItem.id || "", photo_index: devPrevImgIdx + 1 });
     updateDevPreviewImage();
   };
   $("#devPrevTestBtn").onclick = () => {
     if (!devPrevItem) return;
     const target = devPrevItem;
+    ana("ui", "dev_test_in_game", { item_id: target.id || "", category: target.category || "" });
     closeDevPreview();
     closeDevModal();
     go(() => start_("preview", true, [target]));
@@ -1987,6 +2126,42 @@ function recordGame(t, max) {
   const h = loadHistory();
   h.push({ t: Date.now(), date: getLocalDateStr(), mode, total: t, max, rounds: res.map((r) => ({ c: r.category, p: r.pts, pct: Math.round(r.pct) })) });
   try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-500))); } catch {}
+}
+
+function getLifetimeStats() {
+  const h = loadHistory();
+  let streak = 0;
+  try { streak = +localStorage.getItem("pcd-streak") || 0; } catch {}
+  if (!h.length) {
+    return {
+      games: 0,
+      dailyGames: 0,
+      unlimitedGames: 0,
+      avgScore: 0,
+      avgScorePct: 0,
+      avgPtsPerRound: 0,
+      bestScore: 0,
+      dailyAvg: null,
+      unlimitedAvg: null,
+      streak,
+    };
+  }
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const daily = h.filter((g) => g.mode === "daily");
+  const unl = h.filter((g) => g.mode === "unlimited");
+  const allRoundPts = h.flatMap((g) => (Array.isArray(g.rounds) ? g.rounds.map((r) => r.p || 0) : []));
+  return {
+    games: h.length,
+    dailyGames: daily.length,
+    unlimitedGames: unl.length,
+    avgScore: Math.round(avg(h.map((g) => g.total))),
+    avgScorePct: Math.round(avg(h.map((g) => (g.max > 0 ? (g.total / g.max) * 100 : 0)))),
+    avgPtsPerRound: allRoundPts.length ? Math.round(avg(allRoundPts) * 100) / 100 : 0,
+    bestScore: Math.max(...h.map((g) => g.total)),
+    dailyAvg: daily.length ? Math.round(avg(daily.map((g) => g.total))) : null,
+    unlimitedAvg: unl.length ? Math.round(avg(unl.map((g) => g.total))) : null,
+    streak,
+  };
 }
 
 function renderStats() {
@@ -2031,8 +2206,28 @@ function renderHow() {
     </ol>`;
 }
 
-function closeInfo() { document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true)); }
-function openInfo(id) { sfx("click"); closeInfo(); $(id).hidden = false; }
+function closeInfo() {
+  if (!$("#howOverlay").hidden) ana("modalClose", "how_to_play");
+  if (!$("#statsOverlay").hidden) ana("modalClose", "stats");
+  document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true));
+}
+function openInfo(id) {
+  sfx("click");
+  closeInfo();
+  $(id).hidden = false;
+  if (id === "#howOverlay") {
+    ana("modalOpen", "how_to_play");
+  } else if (id === "#statsOverlay") {
+    const lt = getLifetimeStats();
+    ana("modalOpen", "stats", {
+      lifetime_games: lt.games,
+      lifetime_avg_score: lt.avgScore,
+      lifetime_avg_score_pct: lt.avgScorePct,
+      lifetime_avg_pts_per_round: lt.avgPtsPerRound,
+      lifetime_best_score: lt.bestScore,
+    });
+  }
+}
 function initInfo() {
   renderHow();
   $("#btn-how").onclick = () => openInfo("#howOverlay");
@@ -2094,6 +2289,7 @@ async function initFonts() {
         const nextFont = saved || fallbackFont;
         applyFont(nextFont);
         sfx("click");
+        ana("ui", "dev_font_change", { font: nextFont || "default" });
         initFonts();
       };
       return b;
@@ -2128,7 +2324,25 @@ async function main() {
   initWheel();
   syncMuteUI();
 
-  $("#muteBtn").onclick = () => { if (window.SFX) { window.SFX.toggle(); syncMuteUI(); } };
+  const savedDailyInit = getValidSave("daily");
+  const savedUnlInit = getValidSave("unlimited");
+  ana("appLoaded", {
+    itemPoolSize: allItems.length,
+    categoriesCount: Object.keys(catPools).filter((c) => catPools[c].length > 0).length,
+    hasSavedDaily: Boolean(savedDailyInit && !savedDailyInit.completed),
+    hasSavedUnlimited: Boolean(savedUnlInit && !savedUnlInit.completed),
+    dailyCompletedToday: Boolean(savedDailyInit && savedDailyInit.completed),
+    reducedMotion: reduce,
+    lifetime: getLifetimeStats(),
+  });
+
+  $("#muteBtn").onclick = () => {
+    if (window.SFX) {
+      window.SFX.toggle();
+      syncMuteUI();
+      ana("ui", "mute_toggle", { muted: Boolean(window.SFX.muted) });
+    }
+  };
   $("#title").onclick = () => { if ($("#menu").hidden) go(menu); else pulse($("#menu")); };
   $("#btn-daily").onclick = () => go(() => start_("daily", false));
   $("#btn-replay-menu").onclick = () => go(() => start_("daily", true));
@@ -2136,9 +2350,16 @@ async function main() {
   $("#replayDaily").onclick = () => go(() => start_("daily", true));
   $("#again").onclick = () => go(() => start_("unlimited", true));
   $("#home").onclick = () => go(menu);
-  $("#scrollCue").onclick = () => $("#breakdownSection").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  $("#lock").onclick = lock;
-  $("#next").onclick = () => { sfx("next"); if (++rnd >= items.length) go(() => results(false)); else showRound(null); };
+  $("#scrollCue").onclick = () => {
+    ana("ui", "scroll_cue_click", { mode });
+    $("#breakdownSection").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+  $("#lock").onclick = () => lock("button");
+  $("#next").onclick = () => {
+    ana("roundNext", rnd, rnd + 1 >= items.length);
+    sfx("next");
+    if (++rnd >= items.length) go(() => results(false)); else showRound(null);
+  };
   document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.dev-tab,.dev-filter") && sfx("click"));
   tick(); setInterval(tick, 1000);
   menu();
