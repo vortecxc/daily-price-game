@@ -4,7 +4,6 @@ import random
 import re
 from pathlib import Path
 import requests
-from specs import pull_size, selfcare_tags, auction_tags
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -118,22 +117,157 @@ def _pick(cands, seen):
     raise LookupError("no fresh candidate found")
 
 
-def _extract_product_tags(title):
-    """Pull size/volume (anywhere in the title), SPF and grading specs out as tags."""
-    clean_title, size = pull_size(title.strip())
-    tags = [size] if size else []
-    spf_m = re.search(r"\b(SPF\s*\d+)\b", clean_title, re.I)
-    if spf_m:
-        tags.append(spf_m.group(1).upper())
-    grade_m = re.search(r"\b((?:PSA|CGC|BGS)\s*\d+(?:\.\d+)?)\b", clean_title, re.I)
-    if grade_m:
-        tags.append(grade_m.group(1).upper())
+# ==============================================================================
+# METRIC VOLUME / WEIGHT PARSING (mL & g)
+# ==============================================================================
+_UNIT_RE = re.compile(
+    r"(?:(?P<mult>\d+)\s*[x×]\s*)?"
+    r"(?P<num>\d+(?:\.\d+)?)\s*"
+    r"(?P<unit>fl\.?\s*oz|fluid\s*ounces?|ml|milliliters?|l|liters?|litres?|pints?|pt|quarts?|qt|gal|gallons?|kg|kilograms?|g|gr|grams?|oz|ounces?|lbs?|pounds?)\b",
+    re.I,
+)
+
+
+def _convert_to_ml_or_g(num: float, unit: str, mult: int = 1) -> str | None:
+    u = re.sub(r"[\s\.]+", "", unit.lower())
+    total = num * max(1, mult)
+    if total <= 0:
+        return None
+
+    if u in ("ml", "milliliter", "milliliters"):
+        val, out_unit = round(total), "mL"
+    elif u in ("l", "liter", "liters", "litre", "litres"):
+        val, out_unit = round(total * 1000), "mL"
+    elif u in ("floz", "fluidounce", "fluidounces"):
+        val, out_unit = round(total * 29.5735), "mL"
+    elif u in ("pint", "pints", "pt"):
+        val, out_unit = round(total * 473.176), "mL"
+    elif u in ("quart", "quarts", "qt"):
+        val, out_unit = round(total * 946.353), "mL"
+    elif u in ("gal", "gallon", "gallons"):
+        val, out_unit = round(total * 3785.41), "mL"
+    elif u in ("g", "gr", "gram", "grams"):
+        val, out_unit = round(total), "g"
+    elif u in ("kg", "kilogram", "kilograms"):
+        val, out_unit = round(total * 1000), "g"
+    elif u in ("oz", "ounce", "ounces"):
+        val, out_unit = round(total * 28.3495), "g"
+    elif u in ("lb", "lbs", "pound", "pounds"):
+        val, out_unit = round(total * 453.592), "g"
+    else:
+        return None
+
+    if val <= 0:
+        return None
+    return f"{val:,} {out_unit}"
+
+
+def _extract_metric_size(*texts, qty=None, unit=None) -> str | None:
+    if qty is not None and unit:
+        try:
+            converted = _convert_to_ml_or_g(float(qty), str(unit))
+            if converted:
+                return converted
+        except (TypeError, ValueError):
+            pass
+
+    for text in texts:
+        if not text:
+            continue
+        s = str(text)
+        # Prefer explicit metric (mL / g / L / kg) if both imperial and metric appear (e.g. "59 FL OZ (1.74 L)")
+        matches = list(_UNIT_RE.finditer(s))
+        if not matches:
+            continue
+        metric_first = sorted(
+            matches,
+            key=lambda m: 0 if re.sub(r"[\s\.]+", "", m.group("unit").lower()) in ("ml", "l", "g", "kg") else 1,
+        )
+        for m in metric_first:
+            mult = int(m.group("mult")) if m.group("mult") else 1
+            converted = _convert_to_ml_or_g(float(m.group("num")), m.group("unit"), mult)
+            if converted:
+                return converted
+    return None
+
+
+def _strip_trailing_size(title: str) -> str:
+    cleaned = re.sub(
+        r"\s*(?:\(|-\s*|,\s*)?(?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|ml|l|g|kg|oz|lbs?|pack|ct|count)\s*\)?$",
+        "",
+        title.strip(),
+        flags=re.I,
+    ).strip()
+    return cleaned or title.strip()
+
+
+def _food_tagger(title: str, snippet: str = ""):
+    size_tag = _extract_metric_size(title, snippet)
+    clean_title = _strip_trailing_size(title)
+    tags = [size_tag] if size_tag else []
     return clean_title, tags
 
 
-def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), tagger=None):
+def _selfcare_tagger(title: str, snippet: str = ""):
+    size_tag = _extract_metric_size(title, snippet)
+    clean_title = _strip_trailing_size(title)
+    tags = [size_tag] if size_tag else []
+    spf_m = re.search(r"\b(SPF\s*\d+)\b", f"{title} {snippet}", re.I)
+    if spf_m:
+        tags.append(spf_m.group(1).upper())
+    return clean_title, tags
+
+
+def _auction_tagger(title: str, snippet: str = ""):
+    """Extract only objective item specs/certifications; never store or department names."""
+    clean_title = title.strip()
+    blob = f"{clean_title} {snippet}"
+    tags = []
+
+    def add(tag):
+        if tag and not any(t.lower() == tag.lower() for t in tags):
+            tags.append(tag)
+
+    for pat in (
+        r"\b((?:PSA|CGC|BGS|SGC)\s*\d+(?:\.\d+)?)\b",
+        r"\b(PSA/DNA|JSA\s*COA|Beckett\s*COA)\b",
+    ):
+        m = re.search(pat, blob, re.I)
+        if m:
+            add(re.sub(r"\s+", " ", m.group(1)).upper())
+
+    if re.search(r"\b(?:signed|autographed)\b", clean_title, re.I):
+        add("Signed")
+
+    mm_m = re.search(r"\b(\d{2}\s*mm)\b", clean_title, re.I)
+    if mm_m:
+        add(mm_m.group(1).lower().replace(" ", ""))
+
+    if re.search(r"\bautomatic\b", clean_title, re.I):
+        add("Automatic")
+
+    inch_m = re.search(r"\b(\d{2}(?:\.\d+)?-inch)\b", clean_title, re.I)
+    if inch_m:
+        add(inch_m.group(1).lower())
+
+    chip_m = re.search(r"\b(M[1-9](?:\s+(?:Pro|Max|Ultra))?|Intel\s+Core\s+i[3579])\b", clean_title, re.I)
+    if chip_m:
+        add(chip_m.group(1))
+
+    ram_m = re.search(r"\b(\d+\s*GB\s*RAM)\b", clean_title, re.I)
+    if ram_m:
+        add(re.sub(r"\s+", " ", ram_m.group(1)).upper())
+
+    oz_m = re.search(r"\b((?:1/\d+|\d+(?:\.\d+)?)\s*oz)\b", clean_title, re.I)
+    if oz_m:
+        add(oz_m.group(1).lower())
+
+    return clean_title, tags
+
+
+def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), tagger=None, require_tags=False):
     def fetch(seen):
-        for _ in range(4):
+        for _ in range(5):
             q = random.choice(queries)
             data = _serper_post("shopping", {"q": q, "num": 10, "gl": "us", "hl": "en"})
             items = data.get("shopping") or []
@@ -141,6 +275,7 @@ def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), 
 
             for it in items:
                 raw_title = (it.get("title") or "").strip()
+                snippet = (it.get("snippet") or "").strip()
                 img_url = it.get("imageUrl") or ""
                 price = _parse_price_in_range(it.get("price"), min_price, max_price)
 
@@ -151,7 +286,10 @@ def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), 
                 if any(w in lower for w in exclude_words):
                     continue
 
-                clean_title, tags = (tagger or _extract_product_tags)(raw_title)
+                clean_title, tags = (tagger or _food_tagger)(raw_title, snippet)
+                if require_tags and not tags:
+                    continue
+
                 item_id = _make_id(prefix, clean_title)
                 if item_id in seen:
                     continue
@@ -175,7 +313,7 @@ def _shopping_provider(prefix, queries, min_price, max_price, exclude_words=(), 
 
 
 # ==============================================================================
-# 1. FOOD — Live grocery prices (Open Food Facts with Serper Shopping fallback)
+# 1. FOOD — Live grocery prices (every item tagged in mL or g)
 # ==============================================================================
 FOOD_TAGS = [
     "en:snacks",
@@ -206,21 +344,21 @@ GENERIC_FOOD_NAMES = {
 }
 
 FOOD_QUERIES = [
-    "breakfast cereal box grocery",
+    "breakfast cereal box 18 oz",
     "roasted coffee beans bag 12 oz",
-    "extra virgin olive oil bottle",
-    "hot sauce bottle gourmet",
-    "potato chips family size bag",
+    "extra virgin olive oil 500ml bottle",
+    "hot sauce bottle 5 oz",
+    "potato chips family size 13 oz bag",
     "peanut butter jar 16 oz",
-    "sparkling water 12 pack cans",
-    "maple syrup pure bottle",
+    "sparkling water 355ml 12 pack",
+    "maple syrup pure 12 fl oz bottle",
     "raw honey jar 16 oz",
-    "marinara pasta sauce jar",
-    "dark chocolate bar 3.5 oz",
-    "protein bars box 12 pack",
-    "matcha green tea tin",
-    "ramen noodles pack",
-    "oat milk carton",
+    "marinara pasta sauce 24 oz jar",
+    "dark chocolate bar 100g",
+    "ice cream pint 473ml",
+    "matcha green tea tin 30g",
+    "italian spaghetti pasta 500g",
+    "oat milk 52 fl oz carton",
 ]
 
 FOOD_EXCLUDE = (
@@ -228,7 +366,9 @@ FOOD_EXCLUDE = (
     "empty", "sticker", "shirt", "mug", "poster", "toy", "plush",
 )
 
-_food_shopping_fallback = _shopping_provider("food", FOOD_QUERIES, 1.5, 45.0, FOOD_EXCLUDE)
+_food_shopping_fallback = _shopping_provider(
+    "food", FOOD_QUERIES, 1.5, 45.0, FOOD_EXCLUDE, tagger=_food_tagger, require_tags=True
+)
 
 
 def _open_food_facts(seen):
@@ -259,14 +399,18 @@ def _open_food_facts(seen):
             continue
 
         base_title = f"{brand} {raw_name}" if brand and brand.lower() not in raw_name.lower() else raw_name
-        clean_title, tags = _extract_product_tags(base_title)
-        if len(clean_title) < 5:
+        size_tag = _extract_metric_size(
+            p.get("quantity"),
+            base_title,
+            qty=p.get("product_quantity"),
+            unit=p.get("product_quantity_unit"),
+        )
+        if not size_tag:
             continue
 
-        qty = p.get("product_quantity")
-        unit = p.get("product_quantity_unit")
-        if qty and unit and not tags:
-            tags.append(f"{qty} {unit}")
+        clean_title = _strip_trailing_size(base_title)
+        if len(clean_title) < 5:
+            continue
 
         cands.append({
             "id": f"op-{it['id']}",
@@ -274,7 +418,7 @@ def _open_food_facts(seen):
             "price": round(float(price), 2),
             "currency": it.get("currency") or "USD",
             "title": clean_title,
-            "tags": tags,
+            "tags": [size_tag],
             "url": f"https://prices.openfoodfacts.org/prices/{it['id']}",
         })
 
@@ -404,24 +548,24 @@ def property_(seen):
 # 3. SELF CARE — Live retail products via Serper Google Shopping
 # ==============================================================================
 SELFCARE_QUERIES = [
-    "skincare serum bottle",
-    "moisturizing face cream jar",
+    "skincare serum 30ml bottle",
+    "moisturizing face cream 50ml jar",
     "eau de parfum 100ml bottle",
     "electric toothbrush sonic",
     "hair dryer styling tool",
-    "luxury body wash bottle",
-    "facial sunscreen SPF 50",
-    "retinol night cream",
+    "luxury body wash 500ml bottle",
+    "facial sunscreen SPF 50 50ml",
+    "retinol night cream 50ml",
     "electric beard trimmer",
-    "shampoo and conditioner salon",
-    "hydrating facial cleanser",
+    "shampoo and conditioner salon 300ml",
+    "hydrating facial cleanser 150ml",
     "cologne eau de toilette 100ml",
-    "anti aging eye cream",
+    "anti aging eye cream 15ml",
     "hair straightener flat iron",
-    "body butter moisturizer jar",
-    "vitamin c brightening serum",
-    "exfoliating body scrub",
-    "luxury hand soap dispenser",
+    "body butter moisturizer 200ml jar",
+    "vitamin c brightening serum 30ml",
+    "exfoliating body scrub 250g",
+    "luxury hand soap 500ml dispenser",
 ]
 
 SELFCARE_EXCLUDE = (
@@ -429,7 +573,7 @@ SELFCARE_EXCLUDE = (
     "holder", "stand", "case only", "bag only", "travel size", "mini ",
 )
 
-selfcare = _shopping_provider("sc", SELFCARE_QUERIES, 5.0, 850.0, SELFCARE_EXCLUDE, tagger=selfcare_tags)
+selfcare = _shopping_provider("sc", SELFCARE_QUERIES, 5.0, 850.0, SELFCARE_EXCLUDE, tagger=_selfcare_tagger)
 
 
 # ==============================================================================
@@ -497,10 +641,12 @@ def cars(seen):
                 miles = int(m1.group(1).replace(",", ""))
             elif m2:
                 miles = int(float(m2.group(1)) * 1000)
+
             if miles is not None:
                 tags.append(f"{miles:,} mi")
-            elif re.search(r"\bnew\b", blob, re.I) and not re.search(r"\bused\b", blob, re.I):
+            else:
                 tags.append("New")
+
             drive_m = re.search(r"\b(AWD|4WD|RWD|FWD)\b", blob)
             if drive_m:
                 tags.append(drive_m.group(1))
@@ -559,7 +705,7 @@ AUCTION_EXCLUDE = (
     "display stand", "empty box", "box only", "sticker", "keychain", "wall art",
 )
 
-auction = _shopping_provider("auc", AUCTION_QUERIES, 120.0, 60_000.0, AUCTION_EXCLUDE, tagger=auction_tags)
+auction = _shopping_provider("auc", AUCTION_QUERIES, 120.0, 60_000.0, AUCTION_EXCLUDE, tagger=_auction_tagger)
 
 
 PROVIDERS = {

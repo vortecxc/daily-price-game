@@ -1,9 +1,9 @@
 {
   "title": "TAG'D",
-  "tagline": "Guess the price tag!",
+  "tagline": "Put a price on it.",
   "locale": "en-US",
   "pointsPerRound": 100,
-  "tolerance": 4,
+  "tolerance": 10,
   "categories": {
     "property": { "label": "Property",     "short": "HOME", "start": 0 },
     "food":     { "label": "Food item",    "short": "FOOD", "start": 0 },

@@ -7,6 +7,7 @@ const MIN_TURNS = 6;
 const MIN_CUM = -MIN_TURNS * DEG;
 const MAX_TURNS = 10;
 const MAX_CUM = MAX_TURNS * DEG;
+const MAX_GUESS = START_VAL * 10 ** MAX_TURNS;
 const TRACK_R = 96;
 const NUM_DOTS = 24;
 const DOT_STEP = 360 / NUM_DOTS;
@@ -15,7 +16,9 @@ const UNL_CAT_ORDER = ["property", "food", "selfcare", "cars", "auction"];
 const NO_CUTOUT_CATS = new Set(["property", "cars"]);
 const AI_CUTOUT_CATS = new Set(["food", "selfcare", "auction"]);
 const SAVE_KEY = "tagd-saves-v3";
+const DIAL_HINT_SESSION_KEY = "tagd-dial-hint-seen";
 const LOCK_BUFFER_MS = 650;
+const VERDICT_ERROR_PCT = { perfect: 2, tagged: 20, solid: 50, ballpark: 90, wayOff: 1500 };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cfg, itemsById = new Map(), allItems = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD";
@@ -24,9 +27,18 @@ let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
 let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
 const money = (n, c) => new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c, maximumFractionDigits: decs(n) }).format(n);
+const compactMoney = (n, c) => {
+  const abs = Math.abs(n);
+  if (abs < 1_000_000) return money(n, c);
+  const options = abs >= 1e15
+    ? { style: "currency", currency: c, notation: "scientific", maximumSignificantDigits: 3 }
+    : { style: "currency", currency: c, notation: "compact", compactDisplay: "short", maximumFractionDigits: 2 };
+  return new Intl.NumberFormat(cfg.locale, options).format(n);
+};
 const sym = (c) => (new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c }).formatToParts(1).find((p) => p.type === "currency") || { value: c }).value;
 const fmt = (v) => new Intl.NumberFormat("en-US", { maximumFractionDigits: decs(v) }).format(v);
 const total = () => res.reduce((s, r) => s + r.pts, 0);
@@ -197,21 +209,61 @@ function resolveItemMedia(it) {
   return out;
 }
 
-/* ---------- Title Normalization ---------- */
+/* ---------- Title & Spec Tag Normalization ---------- */
 const BLOCKED_SOURCE_TAGS = new Set([
   "grocery", "amazon", "walmart", "target", "kohl's", "kohls", "sephora", "ulta",
   "ulta beauty", "best buy", "ebay", "stockx", "goat", "poshmark", "mercari",
   "chrono24", "tcgplayer", "zillow", "redfin", "realtor", "realtor.com",
   "carmax", "cars.com", "autotrader", "bring a trailer", "nordstrom", "macy's",
   "macys", "cvs", "walgreens", "costco", "sam's club", "instacart", "wayfair",
-  "home depot", "lowe's", "lowes", "google", "google shopping", "open food facts"
+  "home depot", "lowe's", "lowes", "google", "google shopping", "open food facts",
+  "modern jewels & watches", "sports collectibles", "steel city collectibles",
+  "sweetwater", "zzounds", "topper fine jewelers", "silver state foundry",
+  "autographia", "onebioshop", "jones", "goop", "sprouts", "gusta",
+  "blue ridge honey company", "oral-b"
 ]);
 
 function isBlockedSourceTag(tag) {
   const low = String(tag || "").trim().toLowerCase();
   if (!low || BLOCKED_SOURCE_TAGS.has(low)) return true;
+  if (/^(?:ebay|walmart|amazon|target)\s*-\s*/i.test(low)) return true;
   if (/\.(com|org|net|io|co)\b/.test(low)) return true;
   return false;
+}
+
+function toMetricUnitTag(rawTag) {
+  const s = String(rawTag || "").trim();
+  const m = s.match(/^(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(fl\.?\s*oz|ml|l|g|kg|oz|lbs?)$/i);
+  if (!m) return null;
+  const mult = m[1] ? Math.max(1, parseInt(m[1], 10)) : 1;
+  const num = parseFloat(m[2]) * mult;
+  const unit = m[3].toLowerCase().replace(/[\s.]+/g, "");
+  if (unit === "ml") return `${Math.round(num).toLocaleString("en-US")} mL`;
+  if (unit === "l") return `${Math.round(num * 1000).toLocaleString("en-US")} mL`;
+  if (unit === "floz") return `${Math.round(num * 29.5735).toLocaleString("en-US")} mL`;
+  if (unit === "g") return `${Math.round(num).toLocaleString("en-US")} g`;
+  if (unit === "kg") return `${Math.round(num * 1000).toLocaleString("en-US")} g`;
+  if (unit === "oz") return `${Math.round(num * 28.3495).toLocaleString("en-US")} g`;
+  if (unit === "lb" || unit === "lbs") return `${Math.round(num * 453.592).toLocaleString("en-US")} g`;
+  return null;
+}
+
+function isAllowedAuctionTag(tag) {
+  const s = String(tag || "").trim();
+  return (
+    /^(?:PSA|CGC|BGS|SGC)\s*\d+(?:\.\d+)?$/i.test(s) ||
+    /^(?:PSA\/DNA|JSA\s*COA|Beckett\s*COA|Signed)$/i.test(s) ||
+    /^\d{2}mm$/i.test(s) ||
+    /^Automatic$/i.test(s) ||
+    /^\d{2}(?:\.\d+)?-inch$/i.test(s) ||
+    /^(?:M[1-9](?:\s+(?:Pro|Max|Ultra))?|Intel\s+Core\s+i[3579])$/i.test(s) ||
+    /^\d+\s*GB\s*RAM$/i.test(s) ||
+    /^(?:1\/\d+|\d+(?:\.\d+)?)\s*oz$/i.test(s) ||
+    /^(?:19|20)\d{2}$/.test(s) ||
+    /^#\d+$/.test(s) ||
+    /^(?:UCS|Holo|Analog|Chicago|Moonshine Gold|6th Pick Inscription|Nike|G7)$/i.test(s) ||
+    /^(?:\d{4,8}|[A-Z0-9]{5,12})$/i.test(s)
+  );
 }
 
 function normalizeItem(raw, keyId = "") {
@@ -220,13 +272,24 @@ function normalizeItem(raw, keyId = "") {
   const origTitle = String(raw.title || "").trim();
   let title = origTitle;
   const extractedTags = [];
+  const forcedTags = new Set();
 
-  const pushTag = (t) => {
-    const clean = String(t || "").replace(/\s+/g, " ").trim();
+  const canonicalTag = (t) =>
+    String(t || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\b(\d+(?:\.\d+)?)\s*Beds\b/i, "$1 Bed")
+      .replace(/\b(\d+(?:\.\d+)?)\s*Baths\b/i, "$1 Bath");
+
+  const pushTag = (t, forceKeep = false) => {
+    const clean = canonicalTag(t);
     if (!clean || isBlockedSourceTag(clean)) return;
-    if (!extractedTags.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+    if (cat === "auction" && !isAllowedAuctionTag(clean)) return;
+    const key = clean.toLowerCase().replace(/s$/, "");
+    if (!extractedTags.some((x) => x.toLowerCase().replace(/s$/, "") === key)) {
       extractedTags.push(clean);
     }
+    if (forceKeep) forcedTags.add(clean.toLowerCase());
   };
 
   if (cat === "property") {
@@ -251,27 +314,41 @@ function normalizeItem(raw, keyId = "") {
     if (!desc || /^home$/i.test(desc)) desc = "Single-Family Home";
     title = loc ? `${desc} - ${loc}` : desc;
   } else if (cat === "food" || cat === "selfcare") {
-    const sizeRe = /\s*(?:\(|-\s*)(\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|l|g|kg|lb|lbs|pack|ct|count))\s*\)?$/i;
+    const sizeRe = /\s*(?:\(|-\s*)((?:\d+\s*[x×]\s*)?\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|l|g|kg|lb|lbs|pack|ct|count))\s*\)?$/i;
     const sm = title.match(sizeRe);
     if (sm) {
-      pushTag(sm[1]);
+      const metric = toMetricUnitTag(sm[1]);
+      pushTag(metric || sm[1], true);
       title = title.slice(0, sm.index).trim();
     }
   } else if (cat === "cars") {
     const driveM = title.match(/\b(AWD|4WD|RWD|FWD)\b/);
     if (driveM) {
-      pushTag(driveM[1]);
+      pushTag(driveM[1], true);
       title = title.replace(new RegExp(`\\s*\\b${driveM[1]}\\b\\s*`, "g"), " ").trim();
     }
   }
 
-  for (const t of (raw.tags || [])) pushTag(t);
+  for (const t of (raw.tags || [])) {
+    if (cat === "food" || cat === "selfcare") {
+      const metric = toMetricUnitTag(t);
+      pushTag(metric || t, true);
+    } else {
+      pushTag(t, true);
+    }
+  }
+
+  if (cat === "cars") {
+    const hasMileage = extractedTags.some((t) => /\b(?:mi|miles|km)\b/i.test(t));
+    if (!hasMileage) {
+      pushTag("New", true);
+    }
+  }
 
   const titleLower = title.toLowerCase();
-  const fromRaw = new Set((raw.tags || []).map((x) => String(x).trim().toLowerCase()));
   const finalTags = extractedTags.filter((t) => {
     const tl = t.toLowerCase();
-    if (fromRaw.has(tl)) return true;
+    if (forcedTags.has(tl)) return true;
     if (titleLower.includes(tl)) return false;
     const stem = tl.replace(/s$/, "");
     return !(stem.length >= 4 && titleLower.includes(stem));
@@ -358,9 +435,7 @@ function getDailyItemsForDate(dateStr) {
 
 /* ---------- Human-readable guess offset formatter ---------- */
 function fmtMultiplier(m) {
-  if (m >= 1e9) return `${Math.round(m / 1e9)}B`;
-  if (m >= 1e6) return `${Math.round(m / 1e6)}M`;
-  if (m >= 1e3) return `${Math.round(m / 1e3)}K`;
+  if (m >= 999) return "999";
   if (m >= 10)  return `${Math.round(m)}`;
   return m.toFixed(1).replace(/\.0$/, "");
 }
@@ -912,10 +987,12 @@ function updateDots() {
 
 function render() {
   const t = fmt(val());
-  $("#num").textContent = t; $("#cur").textContent = sym(cur);
+  $("#num").textContent = t;
+  $("#cur").textContent = sym(cur);
+  if ($("#wheelCur")) $("#wheelCur").textContent = cur;
 
   const scale = Math.min(1, 6.8 / (t.length + 1.5));
-  $("#readout").style.fontSize = `calc(var(--d) * ${(0.13 * scale).toFixed(4)})`;
+  $("#readout").style.fontSize = `calc(var(--d) * ${(0.15 * scale).toFixed(4)})`;
 
   const rad = (cum * Math.PI) / 180;
   const hx = (TRACK_R * Math.sin(rad)).toFixed(2);
@@ -1069,7 +1146,8 @@ function initWheel() {
     }
   });
 
-  $("#toggleType").onclick = () => { setTyping(!typing); saveProgress(false); };
+  $("#toggleType").onclick = () => { setTyping(true); saveProgress(false); };
+  $("#toggleSlider").onclick = () => { setTyping(false); saveProgress(false); };
   $("#typed").addEventListener("input", (e) => { fmtTyped(e.target); saveProgress(false); });
   $("#typed").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { lock(); return; }
@@ -1084,12 +1162,16 @@ function fmtTyped(el) {
   const s = el.value.replace(/[^0-9.]/g, ""), i = s.indexOf(".");
   let ip = i < 0 ? s : s.slice(0, i), dp = i < 0 ? null : s.slice(i + 1).replace(/\./g, "").slice(0, 5);
   ip = ip.replace(/^0+(?=\d)/, ""); if (ip === "" && dp !== null) ip = "0";
+  if (Number(`${ip}${dp === null ? "" : `.${dp}`}`) > MAX_GUESS) {
+    ip = String(MAX_GUESS);
+    dp = null;
+  }
   const out = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (dp === null ? "" : "." + dp);
   el.value = out;
   let c = 0, p = 0; for (; p < out.length && c < before; p++) if (/[0-9.]/.test(out[p])) c++;
   el.setSelectionRange(p, p);
 }
-const typedVal = () => parseFloat($("#typed").value.replace(/,/g, "")) || 0;
+const typedVal = () => Math.min(MAX_GUESS, parseFloat($("#typed").value.replace(/,/g, "")) || 0);
 
 function setTyping(on, preserveVal = false) {
   if (on === typing) return;
@@ -1098,10 +1180,38 @@ function setTyping(on, preserveVal = false) {
     setCum(tv > 0 ? Math.max(MIN_CUM + DOT_STEP, Math.log10(tv / START_VAL) * DEG) : MIN_CUM, true);
   }
   typing = on;
-  $("#dial").hidden = on; $("#typeWrap").hidden = !on;
+  updateDialHint();
+  $("#wheelWrap").classList.toggle("is-typing", on);
+  $("#dialStage").inert = on;
+  $("#dialStage").setAttribute("aria-hidden", String(on));
+  $("#typeWrap").inert = !on;
+  $("#typeWrap").setAttribute("aria-hidden", String(!on));
   $("#typeSym").textContent = sym(cur);
-  $("#toggleType").textContent = on ? "Use the slider" : "Type an answer";
-  if (on && !preserveVal) { $("#typed").value = ""; $("#typed").focus(); }
+  $("#typedCur").textContent = cur;
+  if (on && !preserveVal) {
+    $("#typed").value = val() > 0 ? fmt(val()) : "";
+    $("#typed").focus();
+    $("#typed").select();
+  } else if (!on && !preserveVal) {
+    $("#toggleType").focus();
+  }
+}
+
+function updateDialHint() {
+  const helpText = $("#helpText");
+  if (typing || rnd !== 0 || currentView !== "guess" || dialHintShownThisSession) {
+    helpText.style.opacity = 0;
+    return;
+  }
+  dialHintShownThisSession = true;
+  try {
+    if (sessionStorage.getItem(DIAL_HINT_SESSION_KEY) === "1") {
+      helpText.style.opacity = 0;
+      return;
+    }
+    sessionStorage.setItem(DIAL_HINT_SESSION_KEY, "1");
+  } catch {}
+  helpText.style.opacity = 1;
 }
 
 /* ---------- Flow & Resume ---------- */
@@ -1116,20 +1226,50 @@ function armLockBuffer() {
   }, LOCK_BUFFER_MS);
 }
 
+function getGuessVerdict(g, actualPrice) {
+  const ratio = Math.max(g, actualPrice) / Math.min(g, actualPrice);
+  const within = (errorPct) => ratio <= 1 + errorPct / 100;
+  if (within(VERDICT_ERROR_PCT.perfect)) return { text: "PIXEL PERFECT!", effect: "perfect" };
+  if (within(VERDICT_ERROR_PCT.tagged)) return { text: "TAG'D IT", effect: "tagged" };
+  if (within(VERDICT_ERROR_PCT.solid)) return { text: "SOLID GUESS", effect: null };
+  if (within(VERDICT_ERROR_PCT.ballpark)) return { text: g > actualPrice ? "HIGHBALL" : "LOWBALL", effect: null };
+  if (within(VERDICT_ERROR_PCT.wayOff)) return { text: "WAY OFF", effect: "far" };
+  return { text: "Bro?", effect: "far" };
+}
+
 function populateReveal(r) {
-  const pct = r.pct, pts = r.pts, g = r.guess, actualPrice = r.price;
+  const pts = r.pts, g = r.guess, actualPrice = r.price;
+  const verdict = getGuessVerdict(g, actualPrice);
   const offInfo = formatOffset(g, actualPrice);
-  $("#verdict").textContent = pct <= 10 ? "SPOT ON!" : pct <= 35 ? "NICE ONE!" : pct <= 100 ? "NOT BAD" : "WAY OFF";
+  $("#verdict").textContent = verdict.text;
   $("#off").textContent = offInfo.detail;
   $("#pts").textContent = `+${pts}`;
   $("#ptsMax").textContent = `/ ${cfg.pointsPerRound} PTS`;
-  $("#youSaid").textContent = money(g, cur); $("#actual").textContent = money(actualPrice, cur);
+  $("#youSaid").textContent = compactMoney(g, cur); $("#actual").textContent = money(actualPrice, cur);
 
-  const lo = Math.min(g, actualPrice) / 2.5, hi = Math.max(g, actualPrice) * 2.5;
-  const pos = (v) => ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * 100;
+  const logLo = Math.log(Math.max(MIN_POS, Math.min(g, actualPrice))) - Math.log(2.5);
+  const logHi = Math.log(Math.max(MIN_POS, Math.max(g, actualPrice))) + Math.log(2.5);
+  const pos = (v) => ((Math.log(Math.max(MIN_POS, v)) - logLo) / (logHi - logLo)) * 100;
   $("#mYou").style.left = pos(g) + "%"; $("#mAct").style.left = pos(actualPrice) + "%";
   $("#seg").style.left = Math.min(pos(g), pos(actualPrice)) + "%"; $("#seg").style.width = Math.abs(pos(g) - pos(actualPrice)) + "%";
   $("#next").textContent = rnd === items.length - 1 ? "See results" : "Next item";
+  return verdict.effect;
+}
+
+function playGuessFeedback(effect) {
+  const burst = $("#sparkBurst");
+  burst.classList.remove("play", "tagged", "perfect");
+  if (reduce) return;
+  if (effect === "tagged" || effect === "perfect") {
+    void burst.offsetWidth;
+    burst.classList.add("play", effect);
+    sfx("sparkle");
+  } else if (effect === "far") {
+    const app = $(".app");
+    app.classList.remove("far-miss");
+    void app.offsetWidth;
+    app.classList.add("far-miss");
+  }
 }
 
 function start_(m, forceFresh = false, customItems = null) {
@@ -1191,7 +1331,6 @@ function showRound(saved = null) {
   $("#segs").innerHTML = items.map((_, i) => `<i class="${i < rnd ? "done" : i === rnd ? "now" : ""}"></i>`).join("");
   $("#count").textContent = `${rnd + 1}/${items.length}`;
 
-  $("#helpText").style.opacity = cum !== 0 ? 0 : 1;
   typing = !(saved && saved.typing);
   setTyping(!!(saved && saved.typing), true);
   if (saved && saved.typing) $("#typed").value = saved.typedText || "";
@@ -1241,9 +1380,10 @@ function lock() {
 
   sfx("lock"); setTimeout(() => sfx(pct <= 10 ? "good" : pct <= 35 ? "ok" : "bad"), 240);
 
-  populateReveal(entry);
+  const feedback = populateReveal(entry);
   currentView = "reveal";
   $("#guessView").hidden = true; $("#revealView").hidden = false; pulse($("#revealView"));
+  playGuessFeedback(feedback);
 
   saveProgress(false);
   flyPointsToScore(pts, prevTotal, newTotal);
@@ -1330,11 +1470,11 @@ function renderBreakdown(entries) {
 
     const diff = r.guess - r.price;
     const diffPrefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
-    const diffFormatted = `${diffPrefix}${money(Math.abs(diff), r.currency)}`;
+    const diffFormatted = `${diffPrefix}${compactMoney(Math.abs(diff), r.currency)}`;
 
-    const lo = Math.min(r.guess, r.price) / 2.5;
-    const hi = Math.max(r.guess, r.price) * 2.5;
-    const pos = (v) => ((Math.log(Math.max(1e-5, v)) - Math.log(Math.max(1e-5, lo))) / (Math.log(hi) - Math.log(lo))) * 100;
+    const logLo = Math.log(Math.max(MIN_POS, Math.min(r.guess, r.price))) - Math.log(2.5);
+    const logHi = Math.log(Math.max(MIN_POS, Math.max(r.guess, r.price))) + Math.log(2.5);
+    const pos = (v) => ((Math.log(Math.max(MIN_POS, v)) - logLo) / (logHi - logLo)) * 100;
     const pYou = pos(r.guess);
     const pAct = pos(r.price);
 
@@ -1349,7 +1489,7 @@ function renderBreakdown(entries) {
           <span class="cat">${c.label}</span>
         </div>
         <div class="rd-head-mid">
-          <span class="rd-kv"><small>YOU</small> <b>${money(r.guess, r.currency)}</b></span>
+          <span class="rd-kv"><small>YOU</small> <b>${compactMoney(r.guess, r.currency)}</b></span>
           <span class="rd-vs">VS</span>
           <span class="rd-kv actual"><small>ACTUAL</small> <b>${money(r.price, r.currency)}</b></span>
         </div>
@@ -1371,7 +1511,7 @@ function renderBreakdown(entries) {
                 <i class="bd-dot act" style="left:${pAct}%" title="Actual price"></i>
               </div>
               <div class="rd-stats-row">
-                <div class="rd-stat"><small>YOUR GUESS</small><b>${money(r.guess, r.currency)}</b></div>
+                <div class="rd-stat"><small>YOUR GUESS</small><b>${compactMoney(r.guess, r.currency)}</b></div>
                 <div class="rd-stat actual"><small>ACTUAL PRICE</small><b>${money(r.price, r.currency)}</b></div>
                 <div class="rd-stat"><small>DIFFERENCE</small><b>${diffFormatted} (${offInfo.detail})</b></div>
                 <div class="rd-stat gold"><small>SCORE</small><b>+${r.pts} / ${cfg.pointsPerRound} PTS</b></div>
@@ -1903,33 +2043,66 @@ function initInfo() {
 }
 
 /* ---------- Dev: font picker (fonts live in site/fonts, listed in fonts/fonts.json) ---------- */
+/* ---------- Dev: font picker (fonts live in site/fonts, listed in fonts/fonts.json) ---------- */
 const FONT_KEY = "tagd-font";
+const DEFAULT_FONT = "determination";
+
 function applyFont(name) {
   const root = document.documentElement.style;
-  if (name) root.setProperty("--font", `"${name}", "Space Grotesk", system-ui, sans-serif`); else root.removeProperty("--font");
-  try { name ? localStorage.setItem(FONT_KEY, name) : localStorage.removeItem(FONT_KEY); } catch {}
+  if (name) root.setProperty("--font", `"${name}", "Space Grotesk", system-ui, sans-serif`);
+  else root.removeProperty("--font");
+  try {
+    if (name && name.toLowerCase() !== DEFAULT_FONT) localStorage.setItem(FONT_KEY, name);
+    else localStorage.removeItem(FONT_KEY);
+  } catch {}
 }
+
 async function initFonts() {
   let list = [];
   try { list = await (await fetch("fonts/fonts.json")).json(); } catch {}
   const ok = [];
   await Promise.all(list.map(async (f) => {
-    try { const ff = new FontFace(f.name, `url("fonts/${encodeURI(f.file)}")`, { weight: "100 900" }); await ff.load(); document.fonts.add(ff); ok.push(f); } catch {}
+    try {
+      const ff = new FontFace(f.name, `url("fonts/${encodeURI(f.file)}")`, { weight: "100 900" });
+      await ff.load();
+      document.fonts.add(ff);
+      ok.push(f);
+    } catch {}
   }));
   ok.sort((a, b) => a.name.localeCompare(b.name));
-  let saved = ""; try { saved = localStorage.getItem(FONT_KEY) || ""; } catch {}
+
+  const defaultEntry = ok.find((f) => f.name.toLowerCase() === DEFAULT_FONT);
+  const fallbackFont = defaultEntry ? defaultEntry.name : "";
+
+  let saved = "";
+  try { saved = localStorage.getItem(FONT_KEY) || ""; } catch {}
   if (saved && !ok.some((f) => f.name === saved)) saved = "";
-  applyFont(saved);
+
+  const activeFont = saved || fallbackFont;
+  applyFont(activeFont);
+
   const draw = () => {
     const mk = (label, name) => {
+      const isActive = name ? activeFont === name : activeFont === fallbackFont;
       const b = document.createElement("button");
-      b.type = "button"; b.className = "dev-filter" + (saved === name ? " active" : ""); b.textContent = label;
+      b.type = "button";
+      b.className = "dev-filter" + (isActive ? " active" : "");
+      b.textContent = label;
       if (name) b.style.fontFamily = `"${name}"`;
-      b.onclick = () => { saved = name; applyFont(name); sfx("click"); draw(); };
+      b.onclick = () => {
+        saved = name;
+        const nextFont = saved || fallbackFont;
+        applyFont(nextFont);
+        sfx("click");
+        initFonts();
+      };
       return b;
     };
-    $("#devFonts").replaceChildren(mk("DEFAULT", ""), ...ok.map((f) => mk(f.name, f.name)),
-      ...(ok.length ? [] : [Object.assign(document.createElement("small"), { className: "muted", textContent: "Drop fonts into site/fonts and run pipeline/scan_fonts.py" })]));
+    $("#devFonts").replaceChildren(
+      mk("DEFAULT", ""),
+      ...ok.filter((f) => f.name.toLowerCase() !== DEFAULT_FONT).map((f) => mk(f.name, f.name)),
+      ...(ok.length ? [] : [Object.assign(document.createElement("small"), { className: "muted", textContent: "Drop fonts into site/fonts and run pipeline/scan_fonts.py" })])
+    );
   };
   draw();
 }
@@ -1941,7 +2114,9 @@ async function main() {
     fetch("data/items.json").then((r) => r.json())
   ]);
   document.title = cfg.title;
-  $("#title").textContent = cfg.title; $("#menuTitle").textContent = cfg.title; $("#tagline").textContent = cfg.tagline;
+  $("#title").setAttribute("aria-label", `${cfg.title} - Back to main menu`);
+  $("#menuTitle img").alt = cfg.title;
+  $("#tagline").textContent = cfg.tagline;
   activeDailyDate = getLocalDateStr();
   updateHeaderDate();
 

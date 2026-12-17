@@ -3,9 +3,11 @@
     "id": "auc-0948e771f0",
     "price": 334.95,
     "currency": "USD",
-    "title": "Damian Lillard Autographed Spalding Basketball with 6th Pick Inscription (JSA COA)",
+    "title": "Damian Lillard Spalding Basketball",
     "tags": [
-      "Steel City Collectibles"
+      "JSA COA",
+      "Signed",
+      "6th Pick Inscription"
     ],
     "url": null,
     "image": "images/cutouts/auc-0948e771f0_0.png",
@@ -18,6 +20,7 @@
     "price": 5400.0,
     "currency": "USD",
     "title": "Omega Speedmaster Professional Moonwatch",
+    "tags": [],
     "url": null,
     "image": "images/cutouts/auc-1_0.png",
     "category": "auction",
@@ -28,7 +31,10 @@
     "id": "auc-10",
     "price": 13200.0,
     "currency": "USD",
-    "title": "Rolex Submariner Date 126610LN",
+    "title": "Rolex Submariner Date",
+    "tags": [
+      "126610LN"
+    ],
     "url": null,
     "image": "data/img/auc-10.jpg",
     "category": "auction"
@@ -37,9 +43,10 @@
     "id": "auc-1d1bd70333",
     "price": 326.06,
     "currency": "USD",
-    "title": "CJ McCollum Signed Portland Trail Blazers Jersey (PSA/DNA)",
+    "title": "CJ McCollum Portland Trail Blazers Jersey",
     "tags": [
-      "Sports Collectibles"
+      "PSA/DNA",
+      "Signed"
     ],
     "url": null,
     "image": "images/cutouts/auc-1d1bd70333_0.png",
@@ -51,7 +58,11 @@
     "id": "auc-2",
     "price": 849.0,
     "currency": "USD",
-    "title": "LEGO Star Wars Millennium Falcon UCS (75192)",
+    "title": "LEGO Star Wars Millennium Falcon",
+    "tags": [
+      "UCS",
+      "75192"
+    ],
     "url": null,
     "image": "images/cutouts/auc-2_0.png",
     "category": "auction",
@@ -62,9 +73,10 @@
     "id": "auc-2c6c83a87f",
     "price": 4199.0,
     "currency": "USD",
-    "title": "Apple MacBook Pro 16-inch M5",
+    "title": "Apple MacBook Pro",
     "tags": [
-      "Walmart - Adorama Camera"
+      "16-inch",
+      "M5"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=macbook+pro+16+inch+M3+Max&prds=localAnnotatedOfferId:1,catalogid:2780319721482052520,gpcid:12414231401986353129,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-2c6c83a87f_0.png",
@@ -76,7 +88,12 @@
     "id": "auc-3",
     "price": 420.0,
     "currency": "USD",
-    "title": "1999 Pokémon Base Set Charizard Holo #4",
+    "title": "Pokémon Base Set Charizard",
+    "tags": [
+      "1999",
+      "Holo",
+      "#4"
+    ],
     "url": null,
     "image": "images/cutouts/auc-3_0.png",
     "category": "auction",
@@ -87,9 +104,9 @@
     "id": "auc-35e52eb639",
     "price": 53500.0,
     "currency": "USD",
-    "title": "Omega Speedmaster Moonwatch Professional (Moonshine Gold)",
+    "title": "Omega Speedmaster Moonwatch Professional",
     "tags": [
-      "Topper Fine Jewelers"
+      "Moonshine Gold"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=omega+speedmaster+automatic+watch&prds=localAnnotatedOfferId:1,catalogid:6307910956356984300,gpcid:7864291761864226760,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-35e52eb639_0.png",
@@ -102,6 +119,7 @@
     "price": 1699.0,
     "currency": "USD",
     "title": "Fender American Professional II Stratocaster",
+    "tags": [],
     "url": null,
     "image": "images/cutouts/auc-4_0.png",
     "category": "auction",
@@ -113,9 +131,7 @@
     "price": 279.99,
     "currency": "USD",
     "title": "Yamaha PAC012 Pacifica Electric Guitar",
-    "tags": [
-      "Sweetwater"
-    ],
+    "tags": [],
     "url": "https://www.google.com/search?ibp=oshop&q=gibson+les+paul+standard+electric+guitar&prds=localAnnotatedOfferId:1,catalogid:17843883276624176389,gpcid:14250521980867244774,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-4109a08b08_0.png",
     "category": "auction",
@@ -126,7 +142,8 @@
     "id": "auc-6",
     "price": 699.0,
     "currency": "USD",
-    "title": "Sony PlayStation 5 Pro Console",
+    "title": "Sony PlayStation 5 Pro",
+    "tags": [],
     "url": null,
     "image": "images/cutouts/auc-6_0.png",
     "category": "auction",
@@ -138,9 +155,7 @@
     "price": 5175.0,
     "currency": "USD",
     "title": "American Gold Eagle Coin Ring",
-    "tags": [
-      "Silver State Foundry"
-    ],
+    "tags": [],
     "url": "https://www.google.com/search?ibp=oshop&q=1+oz+american+gold+eagle+coin&prds=localAnnotatedOfferId:1,catalogid:10767695084880586158,gpcid:14237751303670754319,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-6f87fe2eae_0.png",
     "category": "auction",
@@ -151,7 +166,11 @@
     "id": "auc-7",
     "price": 1450.0,
     "currency": "USD",
-    "title": "Air Jordan 1 Retro High OG Chicago (2015)",
+    "title": "Air Jordan 1 Retro High OG",
+    "tags": [
+      "Chicago",
+      "2015"
+    ],
     "url": null,
     "image": "images/cutouts/auc-7_0.png",
     "category": "auction",
@@ -162,9 +181,11 @@
     "id": "auc-71fff5189c",
     "price": 129.99,
     "currency": "USD",
-    "title": "HP EliteBook 850 G7 Laptop (Intel Core i5, 8GB RAM)",
+    "title": "HP EliteBook 850",
     "tags": [
-      "eBay - techdealswarehouse"
+      "G7",
+      "Intel Core i5",
+      "8GB RAM"
     ],
     "url": null,
     "image": "data/img/auc-71fff5189c.jpg",
@@ -174,7 +195,10 @@
     "id": "auc-8",
     "price": 2750.0,
     "currency": "USD",
-    "title": "1 oz American Gold Eagle Bullion Coin",
+    "title": "American Gold Eagle Bullion Coin",
+    "tags": [
+      "1 oz"
+    ],
     "url": null,
     "image": "images/cutouts/auc-8_0.png",
     "category": "auction",
@@ -185,9 +209,9 @@
     "id": "auc-823a902e3b",
     "price": 799.0,
     "currency": "USD",
-    "title": "Future Retro XS Desktop Analog Synthesizer",
+    "title": "Future Retro XS Synthesizer",
     "tags": [
-      "Synthesizer"
+      "Analog"
     ],
     "url": null,
     "image": "images/cutouts/auc-823a902e3b_0.png",
@@ -199,7 +223,11 @@
     "id": "auc-9",
     "price": 3199.0,
     "currency": "USD",
-    "title": "Apple MacBook Pro 16-inch M3 Max",
+    "title": "Apple MacBook Pro",
+    "tags": [
+      "16-inch",
+      "M3 Max"
+    ],
     "url": null,
     "image": "images/cutouts/auc-9_0.png",
     "category": "auction",
@@ -211,9 +239,7 @@
     "price": 749.99,
     "currency": "USD",
     "title": "Yamaha Pacifica PAC612VIIX Electric Guitar",
-    "tags": [
-      "zZounds"
-    ],
+    "tags": [],
     "url": "https://www.google.com/search?ibp=oshop&q=gibson+les+paul+standard+electric+guitar&prds=localAnnotatedOfferId:1,catalogid:4106323600354195191,gpcid:5632337029870699014,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-963b34301a_0.png",
     "category": "auction",
@@ -224,9 +250,10 @@
     "id": "auc-9ab8365b56",
     "price": 3950.0,
     "currency": "USD",
-    "title": "TAG Heuer Carrera Automatic Chronograph 45mm Men's Watch",
+    "title": "TAG Heuer Carrera Chronograph",
     "tags": [
-      "Modern Jewels & Watches"
+      "45mm",
+      "Automatic"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=tag+heuer+carrera+watch&prds=localAnnotatedOfferId:1,catalogid:15761510041771430670,gpcid:1140029152745945738,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-9ab8365b56_0.png",
@@ -238,9 +265,12 @@
     "id": "auc-afbbc34663",
     "price": 2200.0,
     "currency": "USD",
-    "title": "JuJu Watkins Signed USC Trojans #12 Nike Jersey (PSA/DNA)",
+    "title": "JuJu Watkins USC Trojans Jersey",
     "tags": [
-      "Autographia"
+      "#12",
+      "Nike",
+      "PSA/DNA",
+      "Signed"
     ],
     "url": null,
     "image": "images/cutouts/auc-afbbc34663_0.png",
@@ -252,8 +282,13 @@
     "id": "car-0398e01c7d",
     "price": 18000.0,
     "currency": "USD",
-    "title": "1999 Chevrolet K2500 Suburban LT 7.4L",
-    "tags": [],
+    "title": "Chevrolet K2500 Suburban",
+    "tags": [
+      "1999",
+      "LT",
+      "7.4L",
+      "New"
+    ],
     "url": "https://bringatrailer.com/listing/1999-chevrolet-suburban-k2500-4/",
     "image": "data/img/car-0398e01c7d.jpg",
     "category": "cars"
@@ -262,8 +297,12 @@
     "id": "car-0a90ac74c1",
     "price": 39299.0,
     "currency": "USD",
-    "title": "2025 Tesla Model 3 Performance",
-    "tags": [],
+    "title": "Tesla Model 3",
+    "tags": [
+      "2025",
+      "Performance",
+      "New"
+    ],
     "url": "https://www.autotrader.com/cars-for-sale/2025/tesla/model-3/performance",
     "image": "data/img/car-0a90ac74c1.jpg",
     "category": "cars"
@@ -272,7 +311,13 @@
     "id": "car-1",
     "price": 19800.0,
     "currency": "USD",
-    "title": "2021 Honda Civic Sedan LX",
+    "title": "Honda Civic",
+    "tags": [
+      "2021",
+      "Sedan",
+      "LX",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-1.jpg",
     "category": "cars"
@@ -281,7 +326,13 @@
     "id": "car-10",
     "price": 64000.0,
     "currency": "USD",
-    "title": "2023 Rivian R1T Adventure Quad-Motor",
+    "title": "Rivian R1T",
+    "tags": [
+      "2023",
+      "Adventure",
+      "Quad-Motor",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-10.jpg",
     "category": "cars"
@@ -290,8 +341,10 @@
     "id": "car-1bbdd293c4",
     "price": 37469.0,
     "currency": "USD",
-    "title": "2018 Ford Mustang GT",
+    "title": "Ford Mustang",
     "tags": [
+      "2018",
+      "GT",
       "18,419 mi"
     ],
     "url": "https://www.carfax.com/Used-2018-Ford-Mustang-GT_x40852",
@@ -302,7 +355,14 @@
     "id": "car-2",
     "price": 38500.0,
     "currency": "USD",
-    "title": "2022 Ford F-150 XLT SuperCrew 4WD",
+    "title": "Ford F-150",
+    "tags": [
+      "2022",
+      "XLT",
+      "SuperCrew",
+      "New",
+      "4WD"
+    ],
     "url": null,
     "image": "data/img/car-2.jpg",
     "category": "cars"
@@ -311,7 +371,13 @@
     "id": "car-3",
     "price": 26400.0,
     "currency": "USD",
-    "title": "2020 Toyota RAV4 XLE AWD",
+    "title": "Toyota RAV4",
+    "tags": [
+      "2020",
+      "XLE",
+      "New",
+      "AWD"
+    ],
     "url": null,
     "image": "data/img/car-3.jpg",
     "category": "cars"
@@ -320,8 +386,12 @@
     "id": "car-3301b602e6",
     "price": 54990.0,
     "currency": "USD",
-    "title": "2019 BMW M3 Sedan",
-    "tags": [],
+    "title": "BMW M3",
+    "tags": [
+      "2019",
+      "Sedan",
+      "New"
+    ],
     "url": "https://www.carvana.com/cars/2018-2019-bmw-m3-sedan?srsltid=AY6E960MMT-cxXzJO_GiBdJ-e766rmtwb5h83Cs7cw6zPUKHFsd0W3Yp",
     "image": "data/img/car-3301b602e6.jpg",
     "category": "cars"
@@ -330,7 +400,12 @@
     "id": "car-4",
     "price": 34900.0,
     "currency": "USD",
-    "title": "2023 Tesla Model 3 Long Range",
+    "title": "Tesla Model 3",
+    "tags": [
+      "2023",
+      "Long Range",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-4.jpg",
     "category": "cars"
@@ -339,7 +414,12 @@
     "id": "car-5",
     "price": 108500.0,
     "currency": "USD",
-    "title": "2019 Porsche 911 Carrera S",
+    "title": "Porsche 911",
+    "tags": [
+      "2019",
+      "Carrera S",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-5.jpg",
     "category": "cars"
@@ -348,8 +428,9 @@
     "id": "car-5cef8a2814",
     "price": 26900.0,
     "currency": "USD",
-    "title": "2021 Ford F-150",
+    "title": "Ford F-150",
     "tags": [
+      "2021",
       "150 mi"
     ],
     "url": "https://www.facebook.com/NoelDanielsMotorCompany/posts/2021-ford-f-150-miles-103875price-26900/1844611871002803/",
@@ -360,7 +441,13 @@
     "id": "car-6",
     "price": 27900.0,
     "currency": "USD",
-    "title": "2018 Jeep Wrangler Unlimited Sahara",
+    "title": "Jeep Wrangler",
+    "tags": [
+      "2018",
+      "Unlimited",
+      "Sahara",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-6.jpg",
     "category": "cars"
@@ -369,7 +456,12 @@
     "id": "car-7",
     "price": 28500.0,
     "currency": "USD",
-    "title": "2022 Mazda MX-5 Miata Club",
+    "title": "Mazda MX-5 Miata",
+    "tags": [
+      "2022",
+      "Club",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-7.jpg",
     "category": "cars"
@@ -378,8 +470,9 @@
     "id": "car-75d8c7e42f",
     "price": 124590.0,
     "currency": "USD",
-    "title": "2020 Porsche 911",
+    "title": "Porsche 911",
     "tags": [
+      "2020",
       "35,069 mi",
       "Manual"
     ],
@@ -391,7 +484,12 @@
     "id": "car-8",
     "price": 67900.0,
     "currency": "USD",
-    "title": "2021 BMW M3 Competition",
+    "title": "BMW M3",
+    "tags": [
+      "2021",
+      "Competition",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-8.jpg",
     "category": "cars"
@@ -400,7 +498,13 @@
     "id": "car-9",
     "price": 16500.0,
     "currency": "USD",
-    "title": "2017 Subaru Outback 2.5i Limited",
+    "title": "Subaru Outback",
+    "tags": [
+      "2017",
+      "2.5i",
+      "Limited",
+      "New"
+    ],
     "url": null,
     "image": "data/img/car-9.jpg",
     "category": "cars"
@@ -409,8 +513,13 @@
     "id": "car-981b208f39",
     "price": 134000.0,
     "currency": "USD",
-    "title": "2022 Porsche 718 Cayman GT4 6-Speed",
-    "tags": [],
+    "title": "Porsche 718 Cayman",
+    "tags": [
+      "2022",
+      "GT4",
+      "6-Speed",
+      "New"
+    ],
     "url": "https://bringatrailer.com/listing/2022-porsche-718-cayman-gt4-39/",
     "image": "data/img/car-981b208f39.jpg",
     "category": "cars"
@@ -419,8 +528,9 @@
     "id": "car-9da29cd114",
     "price": 25075.0,
     "currency": "USD",
-    "title": "2021 Mazda MX-5 Miata",
+    "title": "Mazda MX-5 Miata",
     "tags": [
+      "2021",
       "15,055 mi"
     ],
     "url": "https://www.edmunds.com/mazda/mx-5-miata/2021/",
@@ -431,8 +541,10 @@
     "id": "car-dcbc8b444e",
     "price": 23901.0,
     "currency": "USD",
-    "title": "2022 Toyota Camry LE",
+    "title": "Toyota Camry",
     "tags": [
+      "2022",
+      "LE",
       "57 mi"
     ],
     "url": "https://www.jdpower.com/cars/2022/toyota/camry/sedan-4d-le-awd",
@@ -443,8 +555,12 @@
     "id": "car-e3017068f4",
     "price": 49998.0,
     "currency": "USD",
-    "title": "2024 Lexus RX 350 Premium Plus",
-    "tags": [],
+    "title": "Lexus RX 350",
+    "tags": [
+      "2024",
+      "Premium Plus",
+      "New"
+    ],
     "url": "https://www.carmax.com/car-financing",
     "image": "data/img/car-e3017068f4.jpg",
     "category": "cars"
@@ -453,9 +569,10 @@
     "id": "food-32e09e0ba4",
     "price": 44.47,
     "currency": "USD",
-    "title": "Gusta Slow-Dried Italian Durum Spaghetti (4 Pack)",
+    "title": "Gusta Italian Durum Spaghetti",
     "tags": [
-      "Gusta"
+      "2,000 g",
+      "Slow-Dried"
     ],
     "url": null,
     "image": "images/cutouts/food-32e09e0ba4_0.png",
@@ -467,9 +584,9 @@
     "id": "food-d3bb3139ae",
     "price": 10.75,
     "currency": "USD",
-    "title": "Mountain Wildflower Raw Honey (16 oz)",
+    "title": "Mountain Wildflower Raw Honey",
     "tags": [
-      "Blue Ridge Honey Company"
+      "454 g"
     ],
     "url": null,
     "image": "images/cutouts/food-d3bb3139ae_0.png",
@@ -483,7 +600,7 @@
     "currency": "USD",
     "title": "Planet Oat Unsweetened Oatmilk",
     "tags": [
-      "Sprouts"
+      "540 mL"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=milk+oat+carton&prds=localAnnotatedOfferId:1,catalogid:721876177314247774,gpcid:10987537049044999217,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/food-d54a457c2d_0.png",
@@ -495,7 +612,10 @@
     "id": "op-349537",
     "price": 9.49,
     "currency": "USD",
-    "title": "Velveeta Original Pasteurized Recipe Cheese Product",
+    "title": "Velveeta Original Cheese Product",
+    "tags": [
+      "907 g"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/349537",
     "image": "data/img/op-349537.jpg",
     "category": "food"
@@ -504,23 +624,16 @@
     "id": "op-350118",
     "price": 5.99,
     "currency": "USD",
-    "title": "Traditional Feta Cheese Chunk",
+    "title": "Traditional Feta Cheese",
+    "tags": [
+      "227 g",
+      "Chunk"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/350118",
     "image": "images/cutouts/op-350118_0.png",
     "category": "food",
     "cutout": true,
     "raw_image": "data/img/op-350118.jpg"
-  },
-  "op-350322": {
-    "id": "op-350322",
-    "price": 3.99,
-    "currency": "USD",
-    "title": "Vegetable Juice",
-    "url": "https://prices.openfoodfacts.org/prices/350322",
-    "image": "images/cutouts/op-350322_0.png",
-    "category": "food",
-    "cutout": true,
-    "raw_image": "data/img/op-350322.jpg"
   },
   "op-354082": {
     "id": "op-354082",
@@ -528,7 +641,6 @@
     "currency": "USD",
     "title": "Tête de Moine Swiss Cheese Rosettes",
     "tags": [
-      "Grocery",
       "99 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/354082",
@@ -542,6 +654,9 @@
     "price": 7.99,
     "currency": "USD",
     "title": "2% Milk",
+    "tags": [
+      "1,740 mL"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/354739",
     "image": "images/cutouts/op-354739_0.png",
     "category": "food",
@@ -553,11 +668,27 @@
     "price": 23.99,
     "currency": "USD",
     "title": "Rosé Wine",
+    "tags": [
+      "750 mL"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/369563",
     "image": "images/cutouts/op-369563_0.png",
     "category": "food",
     "cutout": true,
     "raw_image": "data/img/op-369563.jpg"
+  },
+  "op-373435": {
+    "id": "op-373435",
+    "price": 6.49,
+    "currency": "USD",
+    "title": "Yasso Cookies 'n Cream Frozen Yogurt",
+    "tags": [
+      "414 mL",
+      "Greek Yogurt"
+    ],
+    "url": "https://prices.openfoodfacts.org/prices/373435",
+    "image": "data/img/op-373435.jpg",
+    "category": "food"
   },
   "op-373440": {
     "id": "op-373440",
@@ -565,7 +696,7 @@
     "currency": "USD",
     "title": "Jeni's Double Dough Ice Cream",
     "tags": [
-      "Grocery"
+      "473 mL"
     ],
     "url": "https://prices.openfoodfacts.org/prices/373440",
     "image": "images/cutouts/op-373440_0.png",
@@ -578,6 +709,9 @@
     "price": 2.5,
     "currency": "USD",
     "title": "Mochi Bubble Milk Tea",
+    "tags": [
+      "315 mL"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/374602",
     "image": "data/img/op-374602.jpg",
     "category": "food"
@@ -587,6 +721,9 @@
     "price": 3.0,
     "currency": "USD",
     "title": "Crunchy Strawberry Pocky",
+    "tags": [
+      "70 g"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/374614",
     "image": "data/img/op-374614.jpg",
     "category": "food"
@@ -597,8 +734,7 @@
     "currency": "USD",
     "title": "Ben & Jerry's Chocolate Fudge Brownie Ice Cream",
     "tags": [
-      "Grocery",
-      "473 ml"
+      "473 mL"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375329",
     "image": "images/cutouts/op-375329_0.png",
@@ -612,7 +748,6 @@
     "currency": "USD",
     "title": "Chesapeake Dark Chocolate Pecan",
     "tags": [
-      "Grocery",
       "204 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375350",
@@ -626,6 +761,9 @@
     "price": 16.99,
     "currency": "USD",
     "title": "Cabernet Sauvignon",
+    "tags": [
+      "750 mL"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/375359",
     "image": "images/cutouts/op-375359_0.png",
     "category": "food",
@@ -636,7 +774,7 @@
     "id": "op-375373",
     "price": 4.5,
     "currency": "USD",
-    "title": "Pepperidge Farm Santa Cruz Oatmeal Raisin Cookie",
+    "title": "Pepperidge Farm Santa Cruz Oatmeal Raisin Cookies",
     "tags": [
       "243 g"
     ],
@@ -652,7 +790,6 @@
     "currency": "USD",
     "title": "Traditional Medicinals Throat Coat",
     "tags": [
-      "Grocery",
       "32 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375615",
@@ -664,7 +801,9 @@
     "price": 5.49,
     "currency": "USD",
     "title": "Stash Soothing Chamomile Tea",
-    "tags": [],
+    "tags": [
+      "30 g"
+    ],
     "url": "https://prices.openfoodfacts.org/prices/375970",
     "image": "data/img/op-375970.jpg",
     "category": "food"
@@ -675,7 +814,6 @@
     "currency": "USD",
     "title": "Heinz No Salt Ketchup",
     "tags": [
-      "Grocery",
       "396 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/376962",
@@ -690,7 +828,6 @@
     "currency": "USD",
     "title": "Huy Fong Sriracha Hot Chili Sauce",
     "tags": [
-      "Grocery",
       "566 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/376977",
@@ -703,7 +840,11 @@
     "id": "prop-10",
     "price": 1690000.0,
     "currency": "USD",
-    "title": "5 Bed, 4.5 Bath Contemporary Luxury Home - Scottsdale, AZ",
+    "title": "Contemporary Luxury Home - Scottsdale, AZ",
+    "tags": [
+      "5 Bed",
+      "4.5 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-10.jpg",
     "category": "property"
@@ -712,7 +853,11 @@
     "id": "prop-2",
     "price": 475000.0,
     "currency": "USD",
-    "title": "3 Bed, 2 Bath Suburban Ranch - Austin, TX",
+    "title": "Suburban Ranch - Austin, TX",
+    "tags": [
+      "3 Bed",
+      "2 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-2.jpg",
     "category": "property"
@@ -721,7 +866,11 @@
     "id": "prop-3",
     "price": 2450000.0,
     "currency": "USD",
-    "title": "5 Bed, 4 Bath Victorian Home - San Francisco, CA",
+    "title": "Victorian Home - San Francisco, CA",
+    "tags": [
+      "5 Bed",
+      "4 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-3.jpg",
     "category": "property"
@@ -730,10 +879,10 @@
     "id": "prop-31fd6a4e3b",
     "price": 275000.0,
     "currency": "USD",
-    "title": "3 Bed, 2.5 Bath Home (1196 sq ft) - Columbus, OH",
+    "title": "Home - Columbus, OH",
     "tags": [
-      "3 Beds",
-      "2.5 Baths",
+      "3 Bed",
+      "2.5 Bath",
       "1196 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/3033-Benchmark-Dr_Columbus_OH_43219_M41158-75614",
@@ -744,10 +893,10 @@
     "id": "prop-3a001c6a41",
     "price": 399900.0,
     "currency": "USD",
-    "title": "3 Bed, 2 Bath Home (1455 sq ft) - Salt Lake City, UT",
+    "title": "Home - Salt Lake City, UT",
     "tags": [
-      "3 Beds",
-      "2 Baths",
+      "3 Bed",
+      "2 Bath",
       "1455 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/915-W-300-S_Salt-Lake-City_UT_84104_M16318-67508",
@@ -758,10 +907,10 @@
     "id": "prop-3a823e4f84",
     "price": 769900.0,
     "currency": "USD",
-    "title": "5 Bed, 3.5 Bath Home (3600 sq ft) - Atlanta, GA",
+    "title": "Home - Atlanta, GA",
     "tags": [
-      "5 Beds",
-      "3.5 Baths",
+      "5 Bed",
+      "3.5 Bath",
       "3600 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/855-Flamingo-Dr-SW_Atlanta_GA_30311_M53760-96090",
@@ -772,7 +921,11 @@
     "id": "prop-4",
     "price": 389000.0,
     "currency": "USD",
-    "title": "4 Bed, 2.5 Bath Colonial House - Columbus, OH",
+    "title": "Colonial Home - Columbus, OH",
+    "tags": [
+      "4 Bed",
+      "2.5 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-4.jpg",
     "category": "property"
@@ -781,7 +934,11 @@
     "id": "prop-5",
     "price": 540000.0,
     "currency": "USD",
-    "title": "3 Bed, 2 Bath Brick Bungalow - Denver, CO",
+    "title": "Brick Bungalow - Denver, CO",
+    "tags": [
+      "3 Bed",
+      "2 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-5.jpg",
     "category": "property"
@@ -790,7 +947,11 @@
     "id": "prop-6",
     "price": 825000.0,
     "currency": "USD",
-    "title": "4 Bed, 3.5 Bath Modern Farmhouse - Nashville, TN",
+    "title": "Modern Farmhouse - Nashville, TN",
+    "tags": [
+      "4 Bed",
+      "3.5 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-6.jpg",
     "category": "property"
@@ -813,7 +974,11 @@
     "id": "prop-7",
     "price": 910000.0,
     "currency": "USD",
-    "title": "2 Bed, 2 Bath Mid-Century Modern Home - Palm Springs, CA",
+    "title": "Mid-Century Modern Home - Palm Springs, CA",
+    "tags": [
+      "2 Bed",
+      "2 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-7.jpg",
     "category": "property"
@@ -822,7 +987,11 @@
     "id": "prop-8",
     "price": 1150000.0,
     "currency": "USD",
-    "title": "4 Bed, 3 Bath Tudor Revival Home - Seattle, WA",
+    "title": "Tudor Revival Home - Seattle, WA",
+    "tags": [
+      "4 Bed",
+      "3 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-8.jpg",
     "category": "property"
@@ -831,10 +1000,10 @@
     "id": "prop-8b887b7b7e",
     "price": 169900.0,
     "currency": "USD",
-    "title": "2 Bed, 1.5 Bath Home (1080 sq ft) - Indianapolis, IN",
+    "title": "Home - Indianapolis, IN",
     "tags": [
-      "2 Beds",
-      "1.5 Baths",
+      "2 Bed",
+      "1.5 Bath",
       "1080 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/3189-Sandpiper-North-Dr_Indianapolis_IN_46268_M40770-50094",
@@ -845,7 +1014,11 @@
     "id": "prop-9",
     "price": 760000.0,
     "currency": "USD",
-    "title": "3 Bed, 2.5 Bath Spanish Mediterranean Villa - Tampa, FL",
+    "title": "Spanish Mediterranean Villa - Tampa, FL",
+    "tags": [
+      "3 Bed",
+      "2.5 Bath"
+    ],
     "url": null,
     "image": "data/img/prop-9.jpg",
     "category": "property"
@@ -854,10 +1027,10 @@
     "id": "prop-986a8b1a9f",
     "price": 475000.0,
     "currency": "USD",
-    "title": "3 Bed, 4 Bath Home - Atlanta, GA",
+    "title": "Home - Atlanta, GA",
     "tags": [
-      "3 Beds",
-      "4 Baths"
+      "3 Bed",
+      "4 Bath"
     ],
     "url": "https://www.zillow.com/homedetails/707-Banton-Dr-Atlanta-GA-30318/337629261_zpid/",
     "image": "data/img/prop-986a8b1a9f.jpg",
@@ -867,10 +1040,10 @@
     "id": "prop-9e17c16ea9",
     "price": 400000.0,
     "currency": "USD",
-    "title": "1 Bed, 1 Bath Home - Denver, CO",
+    "title": "Home - Denver, CO",
     "tags": [
-      "1 Beds",
-      "1 Baths"
+      "1 Bed",
+      "1 Bath"
     ],
     "url": "https://www.zillow.com/homedetails/2525-15th-St-UNIT-2D-Denver-CO-80211/54891621_zpid/",
     "image": "data/img/prop-9e17c16ea9.jpg",
@@ -894,10 +1067,10 @@
     "id": "prop-b0dba95869",
     "price": 1300000.0,
     "currency": "USD",
-    "title": "2 Bed, 2.5 Bath Home (1678 sq ft) - Portland, OR",
+    "title": "Home - Portland, OR",
     "tags": [
-      "2 Beds",
-      "2.5 Baths",
+      "2 Bed",
+      "2.5 Bath",
       "1678 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/10933-S-Riverside-Dr_Portland_OR_97219_M15705-24802",
@@ -922,10 +1095,10 @@
     "id": "prop-fb522d1403",
     "price": 257990.0,
     "currency": "USD",
-    "title": "4 Bed, 2.5 Bath Home (728 sq ft) - Indianapolis, IN",
+    "title": "Home - Indianapolis, IN",
     "tags": [
-      "4 Beds",
-      "2.5 Baths",
+      "4 Bed",
+      "2.5 Bath",
       "728 sq ft"
     ],
     "url": "https://www.redfin.com/neighborhood/191026/IN/Indianapolis/Five-Points",
@@ -936,9 +1109,10 @@
     "id": "sc-000df84aff",
     "price": 176.7,
     "currency": "USD",
-    "title": "Chanel Allure Homme Sport Eau de Toilette Spray",
+    "title": "Chanel Allure Homme Sport",
     "tags": [
-      "OneBioShop"
+      "100 mL",
+      "Eau de Toilette"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=cologne+eau+de+toilette+100ml&prds=localAnnotatedOfferId:1,catalogid:5661214350569183525,gpcid:7083861559863964971,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-000df84aff_0.png",
@@ -950,7 +1124,11 @@
     "id": "sc-10",
     "price": 365.0,
     "currency": "USD",
-    "title": "Baccarat Rouge 540 Eau de Parfum (70 ml)",
+    "title": "Baccarat Rouge 540",
+    "tags": [
+      "70 mL",
+      "Eau de Parfum"
+    ],
     "url": null,
     "image": "images/cutouts/sc-10_0.png",
     "category": "selfcare",
@@ -963,7 +1141,7 @@
     "currency": "USD",
     "title": "First Aid Beauty Ultra Repair Cream",
     "tags": [
-      "Sephora"
+      "57 g"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=moisturizing+face+cream+jar&prds=localAnnotatedOfferId:1,catalogid:3348785616945217549,gpcid:7950331375236040410,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-123bf7b358_0.png",
@@ -975,7 +1153,10 @@
     "id": "sc-2",
     "price": 390.0,
     "currency": "USD",
-    "title": "La Mer Crème de la Mer Moisturizing Cream (2 oz)",
+    "title": "La Mer Crème de la Mer",
+    "tags": [
+      "60 mL"
+    ],
     "url": null,
     "image": "images/cutouts/sc-2_0.png",
     "category": "selfcare",
@@ -986,7 +1167,11 @@
     "id": "sc-3",
     "price": 322.0,
     "currency": "USD",
-    "title": "Le Labo Santal 33 Eau de Parfum (100 ml)",
+    "title": "Le Labo Santal 33",
+    "tags": [
+      "100 mL",
+      "Eau de Parfum"
+    ],
     "url": null,
     "image": "data/img/sc-3.jpg",
     "category": "selfcare"
@@ -995,9 +1180,10 @@
     "id": "sc-31859dab7b",
     "price": 16.0,
     "currency": "USD",
-    "title": "The INKEY List Bio-Active Ceramide Lifting + Firming Eye Cream",
+    "title": "The INKEY List Bio-Active Ceramide Eye Cream",
     "tags": [
-      "Ulta Beauty"
+      "18 mL",
+      "Lifting + Firming"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=anti+aging+eye+cream&prds=localAnnotatedOfferId:1,catalogid:9136202092427148028,gpcid:13797846256684741782,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-31859dab7b_0.png",
@@ -1009,9 +1195,10 @@
     "id": "sc-33592c706e",
     "price": 23.0,
     "currency": "USD",
-    "title": "Sephora Collection Glow Super Brightening Serum",
+    "title": "Sephora Collection Glow Serum",
     "tags": [
-      "Kohl's"
+      "30 mL",
+      "Super Brightening"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=vitamin+c+brightening+serum&prds=localAnnotatedOfferId:1,catalogid:824744413525215508,gpcid:11449300850304501526,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-33592c706e_0.png",
@@ -1023,8 +1210,10 @@
     "id": "sc-38229eb45f",
     "price": 59.0,
     "currency": "USD",
-    "title": "Braun Beard and Stubble Trimmers 3",
-    "tags": [],
+    "title": "Braun Beard Trimmer",
+    "tags": [
+      "Series 3"
+    ],
     "url": "https://www.google.com/search?ibp=oshop&q=electric+beard+trimmer&prds=localAnnotatedOfferId:1,catalogid:8483976033530657086,gpcid:3798320611555626382,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-38229eb45f_0.png",
     "category": "selfcare",
@@ -1035,9 +1224,9 @@
     "id": "sc-39b00b540f",
     "price": 8.99,
     "currency": "USD",
-    "title": "Revolution Battery Toothbrush with Brush Head",
+    "title": "Revolution Battery Toothbrush",
     "tags": [
-      "Oral-B"
+      "Brush Head Included"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=electric+toothbrush+sonic&prds=localAnnotatedOfferId:1,catalogid:7825685922555483439,gpcid:16120703920298070772,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "data/img/sc-39b00b540f.jpg",
@@ -1047,7 +1236,10 @@
     "id": "sc-5",
     "price": 43.0,
     "currency": "USD",
-    "title": "Aesop Resurrection Aromatique Hand Wash (500 ml)",
+    "title": "Aesop Resurrection Aromatique Hand Wash",
+    "tags": [
+      "500 mL"
+    ],
     "url": null,
     "image": "images/cutouts/sc-5_0.png",
     "category": "selfcare",
@@ -1059,7 +1251,9 @@
     "price": 13.47,
     "currency": "USD",
     "title": "Vanicream Daily Facial Moisturizer",
-    "tags": [],
+    "tags": [
+      "89 mL"
+    ],
     "url": "https://www.google.com/search?ibp=oshop&q=night+retinol+cream&prds=localAnnotatedOfferId:1,catalogid:18176186154798547618,gpcid:3886718081281041730,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-52ce6866a1_0.png",
     "category": "selfcare",
@@ -1070,7 +1264,10 @@
     "id": "sc-6",
     "price": 30.0,
     "currency": "USD",
-    "title": "Olaplex No. 3 Hair Perfector (3.3 oz)",
+    "title": "Olaplex No. 3 Hair Perfector",
+    "tags": [
+      "100 mL"
+    ],
     "url": null,
     "image": "images/cutouts/sc-6_0.png",
     "category": "selfcare",
@@ -1081,9 +1278,10 @@
     "id": "sc-6620022eec",
     "price": 116.0,
     "currency": "USD",
-    "title": "Glossier You Eau de Parfum",
+    "title": "Glossier You",
     "tags": [
-      "Sephora"
+      "50 mL",
+      "Eau de Parfum"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=eau+de+parfum+100ml+bottle&prds=localAnnotatedOfferId:1,catalogid:3892875597265459599,gpcid:13690325614801731024,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-6620022eec_0.png",
@@ -1095,7 +1293,10 @@
     "id": "sc-7",
     "price": 249.99,
     "currency": "USD",
-    "title": "Philips Sonicare DiamondClean 9000 Toothbrush",
+    "title": "Philips Sonicare DiamondClean Toothbrush",
+    "tags": [
+      "9000 Series"
+    ],
     "url": null,
     "image": "data/img/sc-7.jpg",
     "category": "selfcare"
@@ -1104,9 +1305,10 @@
     "id": "sc-85275938a0",
     "price": 52.0,
     "currency": "USD",
-    "title": "Philosophy Hope in a Jar Smooth-Glow Multi-Tasking Moisturizer",
+    "title": "Philosophy Hope in a Jar Moisturizer",
     "tags": [
-      "Macy's"
+      "60 mL",
+      "Smooth-Glow"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=moisturizing+face+cream+jar&prds=localAnnotatedOfferId:1,catalogid:7100095272673873339,gpcid:11221684809078994022,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-85275938a0_0.png",
@@ -1118,7 +1320,10 @@
     "id": "sc-9",
     "price": 48.0,
     "currency": "USD",
-    "title": "Sol de Janeiro Brazilian Bum Bum Cream (240 ml)",
+    "title": "Sol de Janeiro Brazilian Bum Bum Cream",
+    "tags": [
+      "240 mL"
+    ],
     "url": null,
     "image": "images/cutouts/sc-9_0.png",
     "category": "selfcare",
@@ -1129,9 +1334,10 @@
     "id": "sc-9ac550b8f7",
     "price": 44.0,
     "currency": "USD",
-    "title": "Road Beauty Body Lotion Lightweight Daily Moisturizing Lotion",
+    "title": "Road Beauty Body Lotion",
     "tags": [
-      "Jones"
+      "200 mL",
+      "Lightweight"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=body+butter+moisturizer+jar&prds=localAnnotatedOfferId:1,catalogid:411750088198471911,gpcid:5357110259367661512,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-9ac550b8f7_0.png",
@@ -1145,7 +1351,7 @@
     "currency": "USD",
     "title": "Augustinus Bader The Rich Eye Cream",
     "tags": [
-      "goop"
+      "15 mL"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=anti+aging+eye+cream&prds=localAnnotatedOfferId:1,catalogid:2707389409594016351,gpcid:11715366473640930731,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-b9a0c3fe97_0.png",
@@ -1158,7 +1364,9 @@
     "price": 7.97,
     "currency": "USD",
     "title": "Daise Exfoliating Body Scrub",
-    "tags": [],
+    "tags": [
+      "280 g"
+    ],
     "url": "https://www.google.com/search?ibp=oshop&q=exfoliating+body+scrub&prds=localAnnotatedOfferId:1,catalogid:17812342118405689961,gpcid:827781550839399924,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-bfb1c75d30_0.png",
     "category": "selfcare",
@@ -1169,9 +1377,10 @@
     "id": "sc-e6050c6dc2",
     "price": 26.39,
     "currency": "USD",
-    "title": "Foxtale Oil Balance Matte Sunscreen SPF 50",
+    "title": "Foxtale Oil Balance Matte Sunscreen",
     "tags": [
-      "eBay - rbfashionhub"
+      "50 mL",
+      "SPF 50"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=facial+sunscreen+SPF+50&prds=localAnnotatedOfferId:1,catalogid:7502547791403139669,gpcid:17919646798745468287,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-e6050c6dc2_0.png",
