@@ -27,7 +27,7 @@ let cum = 0, typing = false, busy = false, shownScore = 0;
 let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
-let activeDailyDate = "", isReplayRun = false, devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
@@ -59,8 +59,15 @@ function go(fn) {
   const w = $("#wipe");
   w.style.transition = "transform .3s cubic-bezier(.7,0,.3,1)"; w.style.transform = "translateX(0)";
   setTimeout(() => {
-    fn(); w.style.transform = "translateX(101%)";
-    setTimeout(() => { w.style.transition = "none"; w.style.transform = "translateX(-101%)"; busy = false; }, 320);
+    try {
+      fn();
+    } catch (err) {
+      console.error("Screen transition error:", err);
+      ana("track", "js_error", { message: String(err?.message || err || "transition_error").slice(0, 120), source: "go" });
+    } finally {
+      w.style.transform = "translateX(101%)";
+      setTimeout(() => { w.style.transition = "none"; w.style.transform = "translateX(-101%)"; busy = false; }, 320);
+    }
   }, 320);
 }
 
@@ -543,7 +550,9 @@ function writeSaves(saves) {
 function getValidSave(m) {
   const saves = loadSaves();
   const s = saves[m];
-  if (!s) return null;
+  if (!s || typeof s !== "object") return null;
+  if (!Array.isArray(s.res) || !Number.isFinite(s.rnd) || s.rnd < 0) return null;
+  if (s.completed && !s.res.length) return null;
   if (m === "daily") {
     const todayKey = getLocalDateStr();
     if (s.puzzleKey !== todayKey) return null;
@@ -1307,9 +1316,6 @@ function playGuessFeedback(effect) {
 
 function start_(m, forceFresh = false, customItems = null) {
   mode = m;
-  const existingDailySave = m === "daily" ? getValidSave("daily") : null;
-  const isReplay = Boolean(m === "daily" && forceFresh && !customItems && existingDailySave && existingDailySave.completed);
-  isReplayRun = isReplay;
   const saved = (forceFresh || customItems) ? null : getValidSave(m);
   const todayStr = getLocalDateStr();
   activeDailyDate = todayStr;
@@ -1345,13 +1351,12 @@ function start_(m, forceFresh = false, customItems = null) {
       totalRounds: items.length,
       startRound: rnd,
       isResume: true,
-      isReplay: false,
       priorRounds: res,
       priorActiveSec: saved.activeSec || 0,
       maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: true, is_replay: false });
+    ana("screenView", "game", { mode: m, is_resume: true });
     show("game");
     showRound(saved);
   } else {
@@ -1365,22 +1370,22 @@ function start_(m, forceFresh = false, customItems = null) {
       totalRounds: items.length,
       startRound: 0,
       isResume: false,
-      isReplay,
       priorRounds: [],
       priorActiveSec: 0,
       maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: false, is_replay: isReplay });
+    ana("screenView", "game", { mode: m, is_resume: false });
     show("game");
     showRound(null);
   }
 }
 
 function showRound(saved = null) {
-  const it = normalizeItem(items[rnd], items[rnd].id), c = cfg.categories[it.category];
+  rnd = Math.max(0, Math.min(rnd, items.length - 1));
+  const it = normalizeItem(items[rnd], items[rnd].id), c = cfg.categories[it.category] || { label: it.category || "Item" };
   cur = it.currency || "USD";
-  cum = saved ? saved.cum : 0;
+  cum = saved && Number.isFinite(saved.cum) ? saved.cum : 0;
   lastDot = Math.round(cum / DOT_STEP);
   currentView = saved ? saved.view : "guess";
 
@@ -1678,13 +1683,13 @@ function results(fromSaved = false) {
   $("#scoreLabel").textContent = mode === "daily" ? "TODAY'S SCORE" : mode === "preview" ? "PREVIEW SCORE" : "YOUR SCORE";
   $("#max").textContent = `/ ${max}`;
 
-  const idx = Math.min(DIST.length - 1, Math.floor((t / max) * DIST.length)), sum = DIST.reduce((a, b) => a + b);
+  const idx = max > 0 ? Math.min(DIST.length - 1, Math.floor((t / max) * DIST.length)) : 0, sum = DIST.reduce((a, b) => a + b);
   const topPct = Math.max(1, Math.round((100 * (DIST.slice(idx + 1).reduce((a, b) => a + b, 0) + DIST[idx] / 2)) / sum));
   $("#bars").innerHTML = DIST.map((v, i) => `<i class="${i === idx ? "me" : ""}" style="height:${(v / 15) * 100}%;animation-delay:${i * 40}ms"></i>`).join("");
   $("#top").textContent = `YOU: TOP ${topPct}%`;
 
-  const best = res.reduce((a, b) => (b.pct < a.pct ? b : a));
-  $("#best").textContent = cfg.categories[best.category].short || best.category;
+  const best = res.length ? res.reduce((a, b) => (b.pct < a.pct ? b : a)) : null;
+  $("#best").textContent = best ? (cfg.categories[best.category]?.short || best.category) : "-";
 
   let n = 0;
   try {
@@ -1703,13 +1708,12 @@ function results(fromSaved = false) {
   if (!fromSaved) {
     ana("runComplete", {
       mode,
-      isReplay: isReplayRun,
       score: t,
       maxScore: max,
       rounds: res,
       streak: mode === "daily" ? n : lifetime.streak,
       topPercentile: topPct,
-      bestCategory: best.category,
+      bestCategory: best?.category || null,
       lifetime,
     });
   } else {
@@ -1723,7 +1727,6 @@ function results(fromSaved = false) {
   }
   ana("screenView", "results", { mode, from_saved: fromSaved });
 
-  $("#replayDaily").hidden = mode !== "daily";
   $("#again").textContent = mode === "unlimited" ? "Play again" : "Play unlimited";
 
   animateFinalScore($("#total"), t, max, !fromSaved, () => {
@@ -1738,22 +1741,15 @@ function menu() {
 
   const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
-  const menuBtns = $(".menu-btns");
   let dailyStatus = "new";
   if (savedDaily && !savedDaily.completed) {
     dailyStatus = "resume";
     $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
-    $("#btn-replay-menu").hidden = true;
-    if (menuBtns) menuBtns.classList.remove("has-replay");
   } else if (savedDaily && savedDaily.completed) {
     dailyStatus = "completed";
     $("#btn-daily").textContent = "Daily · Results";
-    $("#btn-replay-menu").hidden = false;
-    if (menuBtns) menuBtns.classList.add("has-replay");
   } else {
     $("#btn-daily").textContent = "Play daily";
-    $("#btn-replay-menu").hidden = true;
-    if (menuBtns) menuBtns.classList.remove("has-replay");
   }
 
   const savedUnl = getValidSave("unlimited");
@@ -2345,9 +2341,7 @@ async function main() {
   };
   $("#title").onclick = () => { if ($("#menu").hidden) go(menu); else pulse($("#menu")); };
   $("#btn-daily").onclick = () => go(() => start_("daily", false));
-  $("#btn-replay-menu").onclick = () => go(() => start_("daily", true));
   $("#btn-unl").onclick = () => go(() => start_("unlimited", false));
-  $("#replayDaily").onclick = () => go(() => start_("daily", true));
   $("#again").onclick = () => go(() => start_("unlimited", true));
   $("#home").onclick = () => go(menu);
   $("#scrollCue").onclick = () => {

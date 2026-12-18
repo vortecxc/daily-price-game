@@ -26,7 +26,6 @@
 
   /* Active run state */
   let currentMode = null;
-  let currentIsReplay = false;
   let currentTotalRounds = 0;
   let currentDailyDate = "";
   let currentRoundIndex = -1;
@@ -393,7 +392,6 @@
       totalRounds,
       startRound = 0,
       isResume = false,
-      isReplay = false,
       priorRounds = [],
       priorActiveSec = 0,
       maxPtsPerRound = 100,
@@ -405,7 +403,6 @@
 
       const now = Date.now();
       currentMode = mode;
-      currentIsReplay = Boolean(isReplay);
       currentTotalRounds = totalRounds || 0;
       currentDailyDate = dailyDate || "";
       currentRoundIndex = startRound;
@@ -434,7 +431,7 @@
       if (mode === "daily") sessionDailyGames += 1;
       else if (mode === "unlimited") sessionUnlimitedGames += 1;
 
-      const eventName = isResume ? "game_resume" : isReplay ? "game_replay" : "game_start";
+      const eventName = isResume ? "game_resume" : "game_start";
       track(eventName, {
         mode,
         total_rounds: totalRounds,
@@ -443,7 +440,6 @@
         prior_score: currentRunScore,
         prior_active_sec: Math.round(runPriorActiveMs / 1000),
         is_resume: isResume,
-        is_replay: isReplay,
         ...(dailyDate ? { daily_date: dailyDate } : {}),
       });
     },
@@ -459,7 +455,6 @@
 
       track("game_abandon", {
         mode: currentMode,
-        is_replay: currentIsReplay,
         round: roundIndex + 1,
         total_rounds: currentTotalRounds,
         rounds_completed: currentRunRoundsPlayed,
@@ -617,7 +612,6 @@
 
       track("guess_locked", {
         mode: currentMode || "unknown",
-        is_replay: currentIsReplay,
         round: roundIndex + 1,
         total_rounds: currentTotalRounds,
         item_id: item.id || "",
@@ -670,7 +664,6 @@
 
     runComplete({
       mode,
-      isReplay = false,
       score,
       maxScore,
       rounds = [],
@@ -741,7 +734,6 @@
 
       track("game_complete", {
         mode,
-        is_replay: Boolean(isReplay),
         rounds_count: count,
         score,
         max_score: maxScore,
