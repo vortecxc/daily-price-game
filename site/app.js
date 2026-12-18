@@ -27,7 +27,7 @@ let cum = 0, typing = false, busy = false, shownScore = 0;
 let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
-let activeDailyDate = "", isReplayRun = false, devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
@@ -1307,9 +1307,6 @@ function playGuessFeedback(effect) {
 
 function start_(m, forceFresh = false, customItems = null) {
   mode = m;
-  const existingDailySave = m === "daily" ? getValidSave("daily") : null;
-  const isReplay = Boolean(m === "daily" && forceFresh && !customItems && existingDailySave && existingDailySave.completed);
-  isReplayRun = isReplay;
   const saved = (forceFresh || customItems) ? null : getValidSave(m);
   const todayStr = getLocalDateStr();
   activeDailyDate = todayStr;
@@ -1345,13 +1342,12 @@ function start_(m, forceFresh = false, customItems = null) {
       totalRounds: items.length,
       startRound: rnd,
       isResume: true,
-      isReplay: false,
       priorRounds: res,
       priorActiveSec: saved.activeSec || 0,
       maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: true, is_replay: false });
+    ana("screenView", "game", { mode: m, is_resume: true });
     show("game");
     showRound(saved);
   } else {
@@ -1365,13 +1361,12 @@ function start_(m, forceFresh = false, customItems = null) {
       totalRounds: items.length,
       startRound: 0,
       isResume: false,
-      isReplay,
       priorRounds: [],
       priorActiveSec: 0,
       maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: false, is_replay: isReplay });
+    ana("screenView", "game", { mode: m, is_resume: false });
     show("game");
     showRound(null);
   }
@@ -1703,7 +1698,6 @@ function results(fromSaved = false) {
   if (!fromSaved) {
     ana("runComplete", {
       mode,
-      isReplay: isReplayRun,
       score: t,
       maxScore: max,
       rounds: res,
@@ -1723,7 +1717,6 @@ function results(fromSaved = false) {
   }
   ana("screenView", "results", { mode, from_saved: fromSaved });
 
-  $("#replayDaily").hidden = mode !== "daily";
   $("#again").textContent = mode === "unlimited" ? "Play again" : "Play unlimited";
 
   animateFinalScore($("#total"), t, max, !fromSaved, () => {
@@ -1738,22 +1731,15 @@ function menu() {
 
   const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
-  const menuBtns = $(".menu-btns");
   let dailyStatus = "new";
   if (savedDaily && !savedDaily.completed) {
     dailyStatus = "resume";
     $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
-    $("#btn-replay-menu").hidden = true;
-    if (menuBtns) menuBtns.classList.remove("has-replay");
   } else if (savedDaily && savedDaily.completed) {
     dailyStatus = "completed";
     $("#btn-daily").textContent = "Daily · Results";
-    $("#btn-replay-menu").hidden = false;
-    if (menuBtns) menuBtns.classList.add("has-replay");
   } else {
     $("#btn-daily").textContent = "Play daily";
-    $("#btn-replay-menu").hidden = true;
-    if (menuBtns) menuBtns.classList.remove("has-replay");
   }
 
   const savedUnl = getValidSave("unlimited");
@@ -2345,9 +2331,7 @@ async function main() {
   };
   $("#title").onclick = () => { if ($("#menu").hidden) go(menu); else pulse($("#menu")); };
   $("#btn-daily").onclick = () => go(() => start_("daily", false));
-  $("#btn-replay-menu").onclick = () => go(() => start_("daily", true));
   $("#btn-unl").onclick = () => go(() => start_("unlimited", false));
-  $("#replayDaily").onclick = () => go(() => start_("daily", true));
   $("#again").onclick = () => go(() => start_("unlimited", true));
   $("#home").onclick = () => go(menu);
   $("#scrollCue").onclick = () => {
