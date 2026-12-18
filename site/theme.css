@@ -129,7 +129,7 @@ body.on-results .app {
   justify-content: center;
   text-align: center;
 }
-.menu-btns #btn-daily,
+.menu-btns:not(.has-replay) #btn-daily,
 .menu-btns #btn-unl {
   grid-column: 1 / -1;
 }
