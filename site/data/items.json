@@ -176,6 +176,25 @@
     "img_v": "0f32a65d",
     "set": "2026-12-28"
   },
+  "auc-3aa7d6b112": {
+    "id": "auc-3aa7d6b112",
+    "price": 4612.6,
+    "currency": "USD",
+    "title": "Steiff Teddy Bear",
+    "tags": [
+      "1920",
+      "16-inch",
+      "Golden blonde",
+      "Antique"
+    ],
+    "url": "https://auctiondaily.com/news/4-trends-in-fine-teddy-bear-collecting-during-lockdown/",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/auc-3aa7d6b112_0.png",
+    "raw_image": "data/img/auc-3aa7d6b112.jpg",
+    "cutout": true,
+    "img_v": "38d4c60d"
+  },
   "auc-4": {
     "id": "auc-4",
     "price": 1699.0,
@@ -318,22 +337,6 @@
     "raw_image": "data/img/auc-7a307da1f7.jpg",
     "cutout": true,
     "img_v": "74b400f6"
-  },
-  "auc-8": {
-    "id": "auc-8",
-    "price": 3855.99,
-    "currency": "USD",
-    "title": "American Gold Eagle Bullion Coin",
-    "tags": [
-      "1 oz"
-    ],
-    "url": "https://www.apmex.com/product/1/1-oz-american-gold-eagle-coin-bu-random-year",
-    "image": "images/cutouts/auc-8_0.png",
-    "category": "auction",
-    "cutout": true,
-    "raw_image": "data/img/auc-8.jpg",
-    "verified_at": "2026-12-25",
-    "img_v": "78e8e6e5"
   },
   "auc-9": {
     "id": "auc-9",
@@ -1480,6 +1483,23 @@
     "image": "data/img/prop-13bb5cb45b.jpg",
     "img_v": "30c6e0b5"
   },
+  "prop-2cec0c66e8": {
+    "id": "prop-2cec0c66e8",
+    "price": 929000.0,
+    "currency": "USD",
+    "title": "Brownstone - Jersey City, NJ",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "1,956 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/50-Kensington-Ave-Jersey-City-NJ-07304/38912787_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-2cec0c66e8.jpg",
+    "img_v": "cc11ec29",
+    "set": "2026-12-27"
+  },
   "prop-31fd6a4e3b": {
     "id": "prop-31fd6a4e3b",
     "price": 275000.0,
@@ -1527,6 +1547,24 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-49c6b8b1ef.jpg",
     "img_v": "fe9172e4"
+  },
+  "prop-4e9c4cc4b7": {
+    "id": "prop-4e9c4cc4b7",
+    "price": 2695000.0,
+    "currency": "USD",
+    "title": "Colonial Revival - Charleston, SC",
+    "tags": [
+      "4 Bed",
+      "3.5 Bath",
+      "3,150 sq ft",
+      "1918 Built"
+    ],
+    "url": "https://www.redfin.com/SC/Charleston/9-Colonial-St-29401/home/68704608",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-4e9c4cc4b7.jpg",
+    "img_v": "07a25533",
+    "set": "2026-12-26"
   },
   "prop-550ba55c39": {
     "id": "prop-550ba55c39",
@@ -1646,23 +1684,6 @@
     "image": "data/img/prop-73e958f018.jpg",
     "img_v": "29d0c53f"
   },
-  "prop-825b5d127d": {
-    "id": "prop-825b5d127d",
-    "price": 350000.0,
-    "currency": "USD",
-    "title": "Modified A-Frame Cabin - Big Bear Lake, CA",
-    "tags": [
-      "2 Bed",
-      "1 Bath",
-      "896 sq ft"
-    ],
-    "url": "https://www.zillow.com/homedetails/42575-Cedar-Ave-Big-Bear-Lake-CA-92315/17619850_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "set": "2026-12-27",
-    "image": "data/img/prop-825b5d127d.jpg",
-    "img_v": "fbb559a3"
-  },
   "prop-86c1324ed3": {
     "id": "prop-86c1324ed3",
     "price": 2200000.0,
@@ -1695,6 +1716,23 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "cbd20bf8"
+  },
+  "prop-8f56209c58": {
+    "id": "prop-8f56209c58",
+    "price": 1699000.0,
+    "currency": "USD",
+    "title": "Contemporary Waterfront - Sarasota, FL",
+    "tags": [
+      "4 Bed",
+      "4 Bath",
+      "3,340 sq ft"
+    ],
+    "url": "https://www.teamhearon.com/property-search/detail/240/TB8565925/2468-waterfront-circle-sarasota-fl-34240/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-8f56209c58.jpg",
+    "img_v": "2d541bd7",
+    "set": "2026-12-29"
   },
   "prop-9ecfe1324e": {
     "id": "prop-9ecfe1324e",
@@ -1748,24 +1786,6 @@
     "image": "data/img/prop-a10cbf2b85.jpg",
     "img_v": "b7fdc572"
   },
-  "prop-a1bcddd350": {
-    "id": "prop-a1bcddd350",
-    "price": 214900.0,
-    "currency": "USD",
-    "title": "Row House - Baltimore, MD",
-    "tags": [
-      "2 Bed",
-      "1.5 Bath",
-      "1,410 sq ft",
-      "1920"
-    ],
-    "url": "https://www.coldwellbankerhomes.com/md/baltimore/1012-w-41-street-st/pid_74120075/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "set": "2026-12-29",
-    "image": "data/img/prop-a1bcddd350.jpg",
-    "img_v": "aec1880c"
-  },
   "prop-a87334a7e7": {
     "id": "prop-a87334a7e7",
     "price": 180000.0,
@@ -1781,24 +1801,6 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "56c3abb8"
-  },
-  "prop-c1015d84a8": {
-    "id": "prop-c1015d84a8",
-    "price": 11500000.0,
-    "currency": "USD",
-    "title": "Desert Contemporary - Paradise Valley, AZ",
-    "tags": [
-      "6 Bed",
-      "8 Bath",
-      "8,009 sq ft",
-      "2024 Built"
-    ],
-    "url": "https://www.zillow.com/homedetails/8020-N-64th-Pl-Paradise-Valley-AZ-85253/7860165_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "set": "2026-12-26",
-    "image": "data/img/prop-c1015d84a8.jpg",
-    "img_v": "2a0c2af1"
   },
   "prop-cc84ac8e0c": {
     "id": "prop-cc84ac8e0c",

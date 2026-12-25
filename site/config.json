@@ -4,7 +4,7 @@
   "locale": "en-US",
   "pointsPerRound": 100,
   "tolerance": 10,
-  "collectUrl": "",
+  "collectUrl": "https://tagd-data.amanmisra2010.workers.dev",
   "categories": {
     "property": { "label": "Properties",   "short": "PROPERTIES", "start": 0 },
     "food":     { "label": "Food item",    "short": "FOOD", "start": 0 },

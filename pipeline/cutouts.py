@@ -93,11 +93,25 @@ def review(photo: Image.Image, cut: Image.Image, title: str, hints: list[str]) -
         text_part(
             f"A background was removed from a product photo of: {title}. Left: original. Right: the result on magenta. It will float on a game page at about 400px, so ignore flaws nobody would notice there. "
             "Reject it if part of the product is missing or was cut off by the photo's frame, if leftover background, "
-            "surface, props, hands or an obvious halo remains, or if holes were punched in the product. "
+            "surface, props, hands or an obvious halo remains, or if holes were punched in the product. Also reject it if a watermark, badge, sticker or text was "
+            "added over the photo; lettering printed on the product or its packaging is fine. "
             f"Give the problem in a few words, or an empty string.{note}"
         ),
         image_part(_side_by_side(photo, _on_magenta(cut)), 1024),
     ], Verdict)
+
+
+def _edges(photo: Image.Image) -> list[dict]:
+    """Close-ups of the top and bottom edges, where small watermarks usually sit."""
+    w, h = photo.size
+    cw, ch = w // 2, h // 5
+    parts = []
+    for y in (0, h - ch):  # top, then bottom: left half above right half
+        sheet = Image.new("RGB", (cw, 2 * ch + 8), (255, 0, 255))
+        sheet.paste(photo.crop((0, y, cw, y + ch)), (0, 0))
+        sheet.paste(photo.crop((w - cw, y, w, y + ch)), (0, ch + 8))
+        parts.append(image_part(sheet.resize((1000, max(1, sheet.height * 1000 // cw)), Image.LANCZOS), 1000))
+    return parts
 
 
 def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, kind: str) -> Verdict:
@@ -105,12 +119,15 @@ def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, 
     return ask_json([
         text_part(
             f"This photo will represent the following in a price-guessing game: {title} ({', '.join(tags)}), priced ${price:,.0f}. "
-            f"{kind} Also reject it if a watermark or text runs across the picture, if a dealer or agent added a frame, banner, "
-            "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. A tiny "
-            "photo credit or listing-service mark in a corner is fine, and so are plain studio backdrops, plates, signs and lettering that are really there. "
+            f"{kind} Also reject it if anything was added on top of the photo, however small or faint: a watermark, copyright line, year, website, photographer's name, or listing-service or company logo (such as MLS, REALTORS, Hive), even part of one cut off "
+            "at an edge. The other two images are close-ups of the photo's top and bottom edges (left half above right half, split by a "
+            "pink line): search them, and the left and right sides, for small letters or digits. Reject it too if a dealer or agent added a frame, banner, "
+            "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. Plain "
+            "studio backdrops are fine, and so are plates, house numbers, signs and lettering that are physically in the scene. "
             "Give the problem in a few words, or an empty string."
         ),
         image_part(photo, 1024),
+        *_edges(photo),
     ], Verdict)
 
 
