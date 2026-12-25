@@ -1,16 +1,25 @@
 window.SFX = (() => {
   let ctx = null;
-  let muted = false;
+  let master = null;
   let lastTick = 0;
   let lastNumTick = 0;
   let lastSlotTick = 0;
-  try { muted = localStorage.getItem("tagd-muted") === "1"; } catch {}
+
+  const isMuted = () => window.Settings.get("muted") || window.Settings.get("volume") === 0;
+  // Squared, because loudness is not heard in a straight line: 50 should sound like about half.
+  const level = () => (isMuted() ? 0 : (window.Settings.get("volume") / 100) ** 2);
+  window.Settings.onChange((k) => { if (master && (k === "volume" || k === "muted")) master.gain.value = level(); });
 
   function ensure() {
-    if (muted) return null;
+    if (isMuted()) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
+      if (AC) {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = level();
+        master.connect(ctx.destination);
+      }
     }
     if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
     return ctx;
@@ -32,7 +41,7 @@ window.SFX = (() => {
     gain.gain.linearRampToValueAtTime(vol, t0 + atk);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(master);
     osc.start(t0);
     osc.stop(t0 + dur + 0.01);
   }
@@ -66,18 +75,13 @@ window.SFX = (() => {
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(master);
     src.start(t0);
   }
 
   return {
-    get muted() { return muted; },
-    toggle() {
-      muted = !muted;
-      try { localStorage.setItem("tagd-muted", muted ? "1" : "0"); } catch {}
-      if (!muted) tone(520, 780, 0.07, "triangle", 0.08);
-      return muted;
-    },
+    get muted() { return isMuted(); },
+    sample() { tone(520, 780, 0.07, "triangle", 0.08); },
     tick(price = 5) {
       const c = ensure();
       if (!c || c.currentTime - lastTick < 0.055) return;

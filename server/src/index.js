@@ -1,0 +1,70 @@
+import { collect } from "./collect.js";
+import { rows } from "./rows.js";
+import dashboard from "./dashboard.html";
+import figures from "./figures.client.js"; // as text: it runs in the dashboard page
+
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+
+const isLocal = (host) => host === "localhost" || host === "127.0.0.1";
+
+async function limited(limiter, request) {
+  return !(await limiter.limit({ key: request.headers.get("cf-connecting-ip") || "local" })).success;
+}
+
+async function samePassword(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([a, b].map((s) => crypto.subtle.digest("SHA-256", enc.encode(s))));
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+
+async function admin(request, env, url) {
+  if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) {
+    return new Response("Set ADMIN_PASSWORD (12 characters or more) to open the dashboard.", { status: 503 });
+  }
+  if (await limited(env.ADMIN_LIMITER, request)) return new Response("Too many requests. Wait a minute.", { status: 429 });
+  let given = "";
+  const auth = request.headers.get("authorization") || "";
+  if (auth.startsWith("Basic ")) {
+    try { given = atob(auth.slice(6)).split(":").slice(1).join(":"); } catch {}
+  }
+  if (!(await samePassword(given, env.ADMIN_PASSWORD))) {
+    return new Response("Password needed", { status: 401, headers: { "www-authenticate": 'Basic realm="TAGD data", charset="UTF-8"' } });
+  }
+  if (request.method !== "GET") return json({ error: "read only" }, 405);
+  if (url.pathname === "/admin/api/rows") {
+    const out = await rows(env.DB, url.searchParams);
+    return out ? json(out) : json({ error: "unknown table" }, 400);
+  }
+  if (url.pathname !== "/admin") return json({ error: "not found" }, 404);
+  const nonce = crypto.randomUUID();
+  return new Response(dashboard.replace("__NONCE__", nonce).replace("/*__FIGURES__*/", () => figures), {
+    headers: {
+      "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer",
+      "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    },
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
+    if (url.pathname !== "/api/collect") return json({ error: "not found" }, 404);
+
+    const origin = request.headers.get("origin") || "";
+    let originHost = "";
+    try { originHost = new URL(origin).hostname; } catch {}
+    const test = isLocal(url.hostname) && isLocal(originHost);
+    if (!test && !env.ALLOWED_ORIGINS.split(",").includes(origin)) return json({ error: "origin not allowed" }, 403);
+
+    const cors = { "access-control-allow-origin": origin, vary: "Origin" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST" } });
+    if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
+    // The address is used for this check only and is never stored.
+    if (await limited(env.LIMITER, request)) return json({ error: "slow down" }, 429, cors);
+
+    const { status, body } = await collect(request, env.DB, test ? "test" : "live");
+    return json(body, status, cors);
+  },
+};

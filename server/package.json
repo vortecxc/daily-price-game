@@ -1,0 +1,11 @@
+{
+  "name": "tagd-data",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply tagd --local && wrangler dev --assets ../site",
+    "test": "node test.mjs",
+    "deploy": "wrangler d1 migrations apply tagd --remote && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.174.0" }
+}

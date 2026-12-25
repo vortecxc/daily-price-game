@@ -8,7 +8,6 @@ const MIN_TURNS = 6;
 const MIN_CUM = -MIN_TURNS * DEG;
 const MAX_TURNS = 10;
 const MAX_CUM = MAX_TURNS * DEG;
-const MAX_GUESS = START_VAL * 10 ** MAX_TURNS;
 const TRACK_R = 96;
 const NUM_DOTS = 24;
 const DOT_STEP = 360 / NUM_DOTS;
@@ -17,21 +16,30 @@ const UNL_CAT_ORDER = ["property", "food", "selfcare", "cars", "auction"];
 const NO_CUTOUT_CATS = new Set(["property", "cars"]);
 const AI_CUTOUT_CATS = new Set(["food", "selfcare", "auction"]);
 const SAVE_KEY = "tagd-saves-v3";
+const UNL_KEY = "tagd-unlimited-history-v1";
 const DIAL_HINT_SESSION_KEY = "tagd-dial-hint-seen";
 const LOCK_BUFFER_MS = 650;
 const VERDICT_ERROR_PCT = { perfect: 2, tagged: 20, solid: 50, ballpark: 90, wayOff: 1500 };
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const systemReduce = matchMedia("(prefers-reduced-motion: reduce)");
+let reduce = false;
+function syncMotion() {
+  reduce = systemReduce.matches || Settings.get("reduceMotion");
+  document.documentElement.classList.toggle("reduce-motion", reduce);
+}
+syncMotion();
+systemReduce.addEventListener("change", syncMotion);
 
-let cfg, itemsById = new Map(), allItems = [], items = [], rnd = 0, res = [], mode = "daily", cur = "USD";
+let cfg, itemsById = new Map(), allItems = [], items = [], rnd = 0, res = [], mode = "daily";
 let cum = 0, typing = false, busy = false, shownScore = 0;
 let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
-let catPools = {}, catDecks = {}, currentView = "guess", breakdownTimer = null;
-let activeDailyDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let catPools = {}, basePools = {}, dailySets = {}, currentView = "guess", breakdownTimer = null;
+let activeDailyDate = "", runDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
-const money = (n, c) => new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c, maximumFractionDigits: decs(n) }).format(n);
+const NO_CENTS = new Set(["JPY", "KRW"]);
+const money = (n, c) => new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c, maximumFractionDigits: NO_CENTS.has(c) && n >= 1 ? 0 : decs(n) }).format(n);
 const compactMoney = (n, c) => {
   const abs = Math.abs(n);
   if (abs < 1_000_000) return money(n, c);
@@ -41,6 +49,16 @@ const compactMoney = (n, c) => {
   return new Intl.NumberFormat(cfg.locale, options).format(n);
 };
 const sym = (c) => (new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c }).formatToParts(1).find((p) => p.type === "currency") || { value: c }).value;
+
+/* Every stored price and guess is in US dollars. `cur` is only the currency shown on screen and used by the dial. */
+let rates = { USD: 1 }, ratesDate = "", cur = "USD";
+const fromUsd = (n, c = cur) => n * rates[c];
+const toUsd = (n, c = cur) => n / rates[c];
+const showCompact = (usd) => compactMoney(fromUsd(usd), cur);
+// The dial starts near $5 in every currency, moved by whole powers of ten so it stays a round number.
+const startVal = (c = cur) => START_VAL * 10 ** Math.round(Math.log10(rates[c]));
+const maxGuess = () => startVal() * 10 ** MAX_TURNS;
+
 const fmt = (v) => new Intl.NumberFormat("en-US", { maximumFractionDigits: decs(v) }).format(v);
 const total = () => res.reduce((s, r) => s + r.pts, 0);
 const score = (g, a) => Math.round(cfg.pointsPerRound * Math.max(0, 1 - Math.abs(Math.log(g / a)) / Math.log(cfg.tolerance)));
@@ -63,7 +81,7 @@ function go(fn) {
       fn();
     } catch (err) {
       console.error("Screen transition error:", err);
-      ana("track", "js_error", { message: String(err?.message || err || "transition_error").slice(0, 120), source: "go" });
+      ana("error", err?.message || err, "go");
     } finally {
       w.style.transform = "translateX(101%)";
       setTimeout(() => { w.style.transition = "none"; w.style.transform = "translateX(-101%)"; busy = false; }, 320);
@@ -292,7 +310,7 @@ function normalizeItem(raw, keyId = "") {
   const pushTag = (t, forceKeep = false) => {
     const clean = canonicalTag(t);
     if (!clean || isBlockedSourceTag(clean)) return;
-    if (cat === "auction" && !isAllowedAuctionTag(clean)) return;
+    if (cat === "auction" && !raw.verified_at && !isAllowedAuctionTag(clean)) return;
     const key = clean.toLowerCase().replace(/s$/, "");
     if (!extractedTags.some((x) => x.toLowerCase().replace(/s$/, "") === key)) {
       extractedTags.push(clean);
@@ -348,7 +366,8 @@ function normalizeItem(raw, keyId = "") {
 
   if (cat === "cars") {
     const hasMileage = extractedTags.some((t) => /\b(?:mi|miles|km)\b/i.test(t));
-    if (!hasMileage) {
+    const isUsed = extractedTags.some((t) => /^used$/i.test(t));
+    if (!hasMileage && !isUsed) {
       pushTag("New", true);
     }
   }
@@ -418,12 +437,17 @@ function seededShuffle(arr, seedStr) {
 }
 
 function getDailyItemsForDate(dateStr) {
+  // The set prepared for this date (pipeline/daily.py). Only a complete one is ever used.
+  const set = dailySets[dateStr];
+  if (set && UNL_CAT_ORDER.every((cat) => set[cat])) return UNL_CAT_ORDER.map((cat) => set[cat]);
+
+  // No set: draw from the original items. That list never grows, so a date always gives the same five.
   const dayIdx = getDayIndex(dateStr);
   const roundItems = [];
   const fallbackPool = allItems;
 
   for (const cat of UNL_CAT_ORDER) {
-    const pool = catPools[cat] || [];
+    const pool = basePools[cat] || [];
     if (!pool.length) {
       if (fallbackPool.length) {
         const rand = mulberry32(hashSeed(`tagd-daily-fb:${dateStr}:${cat}`));
@@ -477,19 +501,20 @@ function formatOffset(guess, actual) {
 }
 
 /* ---------- Persistent run progress & category-ordered unlimited pool ---------- */
-function shuffleArray(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+/* Image files keep their name when they are replaced, so the version makes browsers fetch the new one. */
+function withImageVersion(raw) {
+  if (!raw || !raw.img_v) return raw;
+  const tag = (u) => (u && !/^(?:https?:|data:)|\?/i.test(u) ? `${u}?v=${raw.img_v}` : u);
+  return { ...raw, image: tag(raw.image), raw_image: tag(raw.raw_image) };
 }
 
 function buildCategoryPools(rawData) {
   itemsById = new Map();
   catPools = {};
+  basePools = {};
+  dailySets = {};
   allItems = [];
+  const today = getLocalDateStr();
   for (const cat of UNL_CAT_ORDER) catPools[cat] = [];
 
   const entries = Array.isArray(rawData)
@@ -497,41 +522,79 @@ function buildCategoryPools(rawData) {
     : Object.entries(rawData || {});
 
   for (const [keyId, rawIt] of entries) {
-    const it = normalizeItem(rawIt, keyId);
+    const it = normalizeItem(withImageVersion(rawIt), keyId);
     if (!it.id || itemsById.has(it.id)) continue;
     itemsById.set(it.id, it);
+    allItems.push(it);
+    if (it.set) (dailySets[it.set] = dailySets[it.set] || {})[it.category] = it;
+    else (basePools[it.category] = basePools[it.category] || []).push(it);
+    // Unlimited gets a daily item the day after, so it never gives away today's puzzle or a coming one ("waiting" sorts after any date).
+    if (it.set && it.set >= today) continue;
     if (!catPools[it.category]) catPools[it.category] = [];
     catPools[it.category].push(it);
-    allItems.push(it);
   }
 
   allItems.sort((a, b) => a.id.localeCompare(b.id));
-  catDecks = {};
-  for (const cat of Object.keys(catPools)) {
-    catPools[cat].sort((a, b) => a.id.localeCompare(b.id));
-    catDecks[cat] = shuffleArray(catPools[cat]);
+  for (const pool of [...Object.values(catPools), ...Object.values(basePools)]) pool.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/* Unlimited remembers, per browser, which items were dealt and which combinations were played:
+   every item in a category comes up once before any repeats, and no combination is dealt twice. */
+let unlHistory = null;
+
+function loadUnlHistory() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(UNL_KEY)); } catch {}
+  raw = raw || unlHistory || {};
+  const dealt = {};
+  for (const cat of UNL_CAT_ORDER) {
+    const list = raw.dealt && raw.dealt[cat];
+    dealt[cat] = Array.isArray(list) ? list.filter((id) => itemsById.has(id)) : [];
   }
+  return { dealt, combos: new Set(Array.isArray(raw.combos) ? raw.combos : []) };
+}
+
+function saveUnlHistory(h) {
+  unlHistory = { dealt: h.dealt, combos: [...h.combos].slice(-20000) };
+  try { localStorage.setItem(UNL_KEY, JSON.stringify(unlHistory)); } catch {}
 }
 
 function drawUnlimitedRound() {
-  const roundItems = [];
-  const fallbackPool = allItems;
+  const h = loadUnlHistory();
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const pools = UNL_CAT_ORDER.map((cat) => (catPools[cat] || []).length ? catPools[cat] : allItems);
+  if (pools.some((p) => !p.length)) return [];
 
-  for (const cat of UNL_CAT_ORDER) {
-    const pool = catPools[cat] || [];
-    if (!pool.length) {
-      if (fallbackPool.length) {
-        roundItems.push(fallbackPool[Math.floor(Math.random() * fallbackPool.length)]);
-      }
-      continue;
+  const fresh = UNL_CAT_ORDER.map((cat, i) => {
+    const left = pools[i].filter((it) => !h.dealt[cat].includes(it.id));
+    if (left.length) return left;
+    const last = h.dealt[cat].slice(-1)[0];
+    h.dealt[cat] = [];
+    return pools[i].length > 1 ? pools[i].filter((it) => it.id !== last) : pools[i];
+  });
+
+  const comboKey = (round) => hashSeed(round.map((it) => it.id).join("|")).toString(36);
+  const tryDraw = (from) => {
+    for (let n = 0; n < 300; n++) {
+      const round = from.map(pick);
+      if (!h.combos.has(comboKey(round))) return round;
     }
-    if (!catDecks[cat] || !catDecks[cat].length) {
-      catDecks[cat] = shuffleArray(pool);
-    }
-    roundItems.push(catDecks[cat].pop());
+    return null;
+  };
+
+  // Late in a cycle few items are left, so look through the whole pool before giving up on a new combination.
+  let round = tryDraw(fresh) || tryDraw(pools);
+  if (!round) {
+    h.combos.clear();
+    round = fresh.map(pick);
   }
-
-  return roundItems;
+  h.combos.add(comboKey(round));
+  round.forEach((it, i) => {
+    const list = h.dealt[UNL_CAT_ORDER[i]];
+    if (!list.includes(it.id)) list.push(it.id);
+  });
+  saveUnlHistory(h);
+  return round;
 }
 
 function loadSaves() {
@@ -558,7 +621,10 @@ function getValidSave(m) {
     if (s.puzzleKey !== todayKey) return null;
     return s;
   }
-  return Array.isArray(s.items) && s.items.length ? s : null;
+  if (!Array.isArray(s.items) || !s.items.length) return null;
+  // Use today's copy of each item; a run whose remaining items were removed from the game can't be resumed.
+  if (s.items.slice(s.rnd).some((it) => !it || !itemsById.has(it.id))) return null;
+  return { ...s, items: s.items.map((it) => (it && itemsById.get(it.id)) || it) };
 }
 
 function saveProgress(completed = false) {
@@ -571,17 +637,17 @@ function saveProgress(completed = false) {
     return;
   }
 
-  const todayKey = getLocalDateStr();
   saves[mode] = {
-    puzzleKey: mode === "daily" ? todayKey : "unlimited",
+    puzzleKey: mode === "daily" ? runDate : "unlimited", // the day it was started, even if it is now past midnight
     items: mode === "unlimited" ? items.map((it) => normalizeItem(it, it.id)) : undefined,
-    rnd,
+    rnd: Math.min(rnd, items.length - 1),
     res: res.slice(),
     cum,
+    cur,
     typing,
     typedText: $("#typed") ? $("#typed").value : "",
     view: currentView,
-    activeSec: ana("getRunActiveSec") || 0,
+    run: ana("snapshot"),
     completed
   };
   writeSaves(saves);
@@ -985,7 +1051,7 @@ function setPhoto(entry, category = "", itemMeta = null) {
     },
     entry.isFallback,
     itemMeta,
-    (status) => ana("roundImageResolved", status)
+    () => ana("imageReady")
   );
 }
 
@@ -1001,8 +1067,8 @@ function renderTags(tags) {
 const lim = () => [MIN_CUM, MAX_CUM];
 const val = () => {
   if (cum <= MIN_CUM + 1) return 0;
-  if (cum >= MAX_CUM) return START_VAL * 10 ** MAX_TURNS;
-  const raw = START_VAL * 10 ** (cum / DEG);
+  if (cum >= MAX_CUM) return maxGuess();
+  const raw = startVal() * 10 ** (cum / DEG);
   if (raw >= 50) return Math.round(raw);
   if (raw >= 1) return Math.round(raw * 100) / 100;
   if (raw >= 0.01) return Math.round(raw * 1000) / 1000;
@@ -1023,10 +1089,11 @@ function updateDots() {
 function render() {
   const t = fmt(val());
   $("#num").textContent = t;
-  $("#cur").textContent = sym(cur);
+  const symbol = sym(cur);
+  $("#cur").textContent = symbol;
   if ($("#wheelCur")) $("#wheelCur").textContent = cur;
 
-  const scale = Math.min(1, 6.8 / (t.length + 1.5));
+  const scale = Math.min(1, 6.8 / (t.length + 0.5 + symbol.length));
   $("#readout").style.fontSize = `calc(var(--d) * ${(0.15 * scale).toFixed(4)})`;
 
   const rad = (cum * Math.PI) / 180;
@@ -1062,7 +1129,7 @@ function setCum(c, silent = false) {
   const curDot = Math.round(cum / DOT_STEP);
   if (curDot !== lastDot) {
     lastDot = curDot;
-    if (!silent && !hitMax && !hitMin) sfx("tick", newVal);
+    if (!silent && !hitMax && !hitMin) sfx("tick", toUsd(newVal));
   }
 
   if (newVal !== prevVal && !silent && !hitMax) {
@@ -1072,13 +1139,8 @@ function setCum(c, silent = false) {
 
   if (hitMax && !silent) {
     sfx("max");
-    ana("dialLimit", { hitMax: true });
     if (!reduce) $("#handle .handle-glow").animate([{ opacity: 0.95 }, { opacity: 0.25 }], 320);
   }
-  if (hitMin && !silent) {
-    ana("dialLimit", { hitMin: true });
-  }
-
   if (!silent) saveProgress(false);
 }
 
@@ -1127,7 +1189,7 @@ function initWheel() {
     drag = true;
     dial.classList.add("dragging");
     dial.setPointerCapture(e.pointerId);
-    ana("dialInteract", "drag");
+    ana("dialInteract");
 
     const a = ang(e);
     const curMod = ((cum % 360) + 360) % 360;
@@ -1173,7 +1235,7 @@ function initWheel() {
     }
 
     const curTick = Math.round(cum / DOT_STEP);
-    if (ticks !== 0) ana("dialInteract", "wheel");
+    if (ticks !== 0) ana("dialInteract");
     setCum((curTick - ticks) * DOT_STEP);
   }, { passive: false });
 
@@ -1182,20 +1244,20 @@ function initWheel() {
     if (k) {
       e.preventDefault();
       touched();
-      ana("dialInteract", "key");
+      ana("dialInteract");
       const curTick = Math.round(cum / DOT_STEP);
       setCum((curTick + k * (e.shiftKey ? 4 : 1)) * DOT_STEP);
     }
   });
 
-  $("#toggleType").onclick = () => { setTyping(true); ana("toggleInput", true); saveProgress(false); };
-  $("#toggleSlider").onclick = () => { setTyping(false); ana("toggleInput", false); saveProgress(false); };
-  $("#typed").addEventListener("input", (e) => { fmtTyped(e.target); saveProgress(false); });
+  $("#toggleType").onclick = () => { setTyping(true); ana("ui", "input_switched", { to: "typed", round: rnd + 1 }); saveProgress(false); };
+  $("#toggleSlider").onclick = () => { setTyping(false); ana("ui", "input_switched", { to: "dial", round: rnd + 1 }); saveProgress(false); };
+  $("#typed").addEventListener("input", (e) => { fmtTyped(e.target); ana("typeInteract"); saveProgress(false); });
   $("#typed").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { lock("enter_key"); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Backspace" || e.key === "Delete") { sfx("type", "back"); ana("typeInteract", "back"); }
-    else if (/^[0-9.]$/.test(e.key)) { sfx("type", "char"); ana("typeInteract", "char"); }
+    if (e.key === "Backspace" || e.key === "Delete") sfx("type", "back");
+    else if (/^[0-9.]$/.test(e.key)) sfx("type", "char");
   });
 }
 
@@ -1204,8 +1266,8 @@ function fmtTyped(el) {
   const s = el.value.replace(/[^0-9.]/g, ""), i = s.indexOf(".");
   let ip = i < 0 ? s : s.slice(0, i), dp = i < 0 ? null : s.slice(i + 1).replace(/\./g, "").slice(0, 5);
   ip = ip.replace(/^0+(?=\d)/, ""); if (ip === "" && dp !== null) ip = "0";
-  if (Number(`${ip}${dp === null ? "" : `.${dp}`}`) > MAX_GUESS) {
-    ip = String(MAX_GUESS);
+  if (Number(`${ip}${dp === null ? "" : `.${dp}`}`) > maxGuess()) {
+    ip = String(maxGuess());
     dp = null;
   }
   const out = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (dp === null ? "" : "." + dp);
@@ -1213,13 +1275,13 @@ function fmtTyped(el) {
   let c = 0, p = 0; for (; p < out.length && c < before; p++) if (/[0-9.]/.test(out[p])) c++;
   el.setSelectionRange(p, p);
 }
-const typedVal = () => Math.min(MAX_GUESS, parseFloat($("#typed").value.replace(/,/g, "")) || 0);
+const typedVal = () => Math.min(maxGuess(), parseFloat($("#typed").value.replace(/,/g, "")) || 0);
 
 function setTyping(on, preserveVal = false) {
   if (on === typing) return;
   if (!on && !preserveVal && $("#typed").value.trim() !== "") {
     const tv = typedVal();
-    setCum(tv > 0 ? Math.max(MIN_CUM + DOT_STEP, Math.log10(tv / START_VAL) * DEG) : MIN_CUM, true);
+    setCum(tv > 0 ? Math.max(MIN_CUM + DOT_STEP, Math.log10(tv / startVal()) * DEG) : MIN_CUM, true);
   }
   typing = on;
   updateDialHint();
@@ -1237,6 +1299,35 @@ function setTyping(on, preserveVal = false) {
   } else if (!on && !preserveVal) {
     $("#toggleType").focus();
   }
+}
+
+/* Carry the current guess over when the shown currency changes. */
+function convertGuess(state, from, to) {
+  if (from === to || !rates[from] || !rates[to]) return state;
+  const swap = (v) => fromUsd(toUsd(v, from), to);
+  const cumNow = state.cum <= MIN_CUM + 1 ? MIN_CUM
+    : Math.max(MIN_CUM + DOT_STEP, Math.min(MAX_CUM, Math.log10(swap(startVal(from) * 10 ** (state.cum / DEG)) / startVal(to)) * DEG));
+  const typed = parseFloat(String(state.typedText || "").replace(/,/g, ""));
+  return { ...state, cum: cumNow, typedText: typed > 0 ? fmt(swap(typed)) : state.typedText };
+}
+
+function setCurrency(next) {
+  if (!rates[next]) next = "USD";
+  if (next === cur) return;
+  const g = convertGuess({ cum, typedText: $("#typed").value }, cur, next);
+  cur = next;
+  cum = g.cum;
+  ana("player", { currency: cur });
+  lastDot = Math.round(cum / DOT_STEP);
+  $("#typed").value = g.typedText;
+  $("#typeSym").textContent = sym(cur);
+  $("#typedCur").textContent = cur;
+  render();
+  if (!$("#game").hidden) {
+    if (currentView === "reveal" && res[rnd]) populateReveal(res[rnd]);
+    saveProgress(false);
+  }
+  if (!$("#results").hidden) renderBreakdown(res);
 }
 
 function updateDialHint() {
@@ -1287,7 +1378,9 @@ function populateReveal(r) {
   $("#off").textContent = offInfo.detail;
   $("#pts").textContent = `+${pts}`;
   $("#ptsMax").textContent = `/ ${cfg.pointsPerRound} PTS`;
-  $("#youSaid").textContent = compactMoney(g, cur); $("#actual").textContent = money(actualPrice, cur);
+  $("#youSaid").textContent = showCompact(g); $("#actual").textContent = showCompact(actualPrice);
+  $("#actualUsd").hidden = cur === "USD";
+  $("#actualUsd").textContent = `${compactMoney(actualPrice, "USD")} USD`;
 
   const logLo = Math.log(Math.max(MIN_POS, Math.min(g, actualPrice))) - Math.log(2.5);
   const logHi = Math.log(Math.max(MIN_POS, Math.max(g, actualPrice))) + Math.log(2.5);
@@ -1318,7 +1411,7 @@ function start_(m, forceFresh = false, customItems = null) {
   mode = m;
   const saved = (forceFresh || customItems) ? null : getValidSave(m);
   const todayStr = getLocalDateStr();
-  activeDailyDate = todayStr;
+  activeDailyDate = runDate = todayStr;
 
   if (customItems) {
     items = customItems.map((it) => normalizeItem(it, it.id));
@@ -1349,14 +1442,11 @@ function start_(m, forceFresh = false, customItems = null) {
     ana("runStart", {
       mode: m,
       totalRounds: items.length,
-      startRound: rnd,
       isResume: true,
+      prior: saved.run,
       priorRounds: res,
-      priorActiveSec: saved.activeSec || 0,
-      maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: true });
     show("game");
     showRound(saved);
   } else {
@@ -1368,14 +1458,8 @@ function start_(m, forceFresh = false, customItems = null) {
     ana("runStart", {
       mode: m,
       totalRounds: items.length,
-      startRound: 0,
-      isResume: false,
-      priorRounds: [],
-      priorActiveSec: 0,
-      maxPtsPerRound: cfg.pointsPerRound,
       dailyDate: m === "daily" ? todayStr : ""
     });
-    ana("screenView", "game", { mode: m, is_resume: false });
     show("game");
     showRound(null);
   }
@@ -1384,7 +1468,7 @@ function start_(m, forceFresh = false, customItems = null) {
 function showRound(saved = null) {
   rnd = Math.max(0, Math.min(rnd, items.length - 1));
   const it = normalizeItem(items[rnd], items[rnd].id), c = cfg.categories[it.category] || { label: it.category || "Item" };
-  cur = it.currency || "USD";
+  if (saved) saved = convertGuess(saved, saved.cur || "USD", cur);
   cum = saved && Number.isFinite(saved.cum) ? saved.cum : 0;
   lastDot = Math.round(cum / DOT_STEP);
   currentView = saved ? saved.view : "guess";
@@ -1397,9 +1481,12 @@ function showRound(saved = null) {
   $("#segs").innerHTML = items.map((_, i) => `<i class="${i < rnd ? "done" : i === rnd ? "now" : ""}"></i>`).join("");
   $("#count").textContent = `${rnd + 1}/${items.length}`;
 
-  typing = !(saved && saved.typing);
-  setTyping(!!(saved && saved.typing), true);
-  if (saved && saved.typing) $("#typed").value = saved.typedText || "";
+  const startTyping = Boolean(saved && saved.typing);
+  typing = !startTyping;
+  setTyping(startTyping, true);
+  $("#typed").value = startTyping && saved ? saved.typedText || "" : "";
+  // Not on touch screens, where focusing would cover the photo with the keyboard.
+  if (startTyping && !saved && matchMedia("(pointer: fine)").matches) $("#typed").focus({ preventScroll: true });
 
   if (currentView === "reveal" && res[rnd]) {
     populateReveal(res[rnd]);
@@ -1412,11 +1499,7 @@ function showRound(saved = null) {
     armLockBuffer();
   }
 
-  ana("roundShown", rnd, it, {
-    view: currentView,
-    inputMode: typing ? "typed" : "dial",
-    isResumedRound: Boolean(saved)
-  });
+  ana("roundShown", { prior: saved && saved.run && saved.run.round });
 
   pulse($("#leftCol")); pulse($(currentView === "reveal" ? "#revealView" : "#guessView"));
   render();
@@ -1427,9 +1510,9 @@ function lock(submitMethod = "button") {
   if ($("#guessView").hidden || performance.now() < lockReadyAt || $("#lock").disabled) return;
   const method = typeof submitMethod === "string" ? submitMethod : "button";
   const inputMethod = typing ? "typed" : "dial";
-  const it = normalizeItem(items[rnd], items[rnd].id), g = typing ? typedVal() : val();
+  const it = normalizeItem(items[rnd], items[rnd].id), g = toUsd(typing ? typedVal() : val());
   if (!(g > 0)) {
-    ana("guessInvalidZero", inputMethod);
+    ana("ui", "guess_zero", { input: inputMethod, round: rnd + 1 });
     const w = typing ? $("#typeWrap") : $("#dial");
     w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
     return;
@@ -1437,7 +1520,6 @@ function lock(submitMethod = "button") {
   const prevTotal = total();
   const pct = (Math.abs(g - it.price) / it.price) * 100;
   const pts = Math.max(0, score(g, it.price));
-  const verdict = getGuessVerdict(g, it.price);
   const media = resolveItemMedia(it);
   const entry = {
     id: it.id,
@@ -1447,7 +1529,7 @@ function lock(submitMethod = "button") {
     fallbackImages: media[0]?.fallbackUrls || [],
     guess: g,
     price: it.price,
-    currency: cur,
+    currency: "USD",
     pts,
     pct
   };
@@ -1458,13 +1540,10 @@ function lock(submitMethod = "button") {
     roundIndex: rnd,
     item: it,
     guess: g,
-    actual: it.price,
-    pct,
     pts,
-    maxPts: cfg.pointsPerRound,
     inputMethod,
     submitMethod: method,
-    verdictText: verdict.text
+    currency: cur
   });
 
   sfx("lock"); setTimeout(() => sfx(pct <= 10 ? "good" : pct <= 35 ? "ok" : "bad"), 240);
@@ -1559,7 +1638,7 @@ function renderBreakdown(entries) {
 
     const diff = r.guess - r.price;
     const diffPrefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
-    const diffFormatted = `${diffPrefix}${compactMoney(Math.abs(diff), r.currency)}`;
+    const diffFormatted = `${diffPrefix}${showCompact(Math.abs(diff))}`;
 
     const logLo = Math.log(Math.max(MIN_POS, Math.min(r.guess, r.price))) - Math.log(2.5);
     const logHi = Math.log(Math.max(MIN_POS, Math.max(r.guess, r.price))) + Math.log(2.5);
@@ -1578,9 +1657,9 @@ function renderBreakdown(entries) {
           <span class="cat">${c.label}</span>
         </div>
         <div class="rd-head-mid">
-          <span class="rd-kv"><small>YOU</small> <b>${compactMoney(r.guess, r.currency)}</b></span>
+          <span class="rd-kv"><small>YOU</small> <b>${showCompact(r.guess)}</b></span>
           <span class="rd-vs">VS</span>
-          <span class="rd-kv actual"><small>ACTUAL</small> <b>${money(r.price, r.currency)}</b></span>
+          <span class="rd-kv actual"><small>ACTUAL</small> <b>${showCompact(r.price)}</b></span>
         </div>
         <div class="rd-head-right">
           <span class="pill bd-pill ${offInfo.tone}">${offInfo.short}</span>
@@ -1600,8 +1679,8 @@ function renderBreakdown(entries) {
                 <i class="bd-dot act" style="left:${pAct}%" title="Actual price"></i>
               </div>
               <div class="rd-stats-row">
-                <div class="rd-stat"><small>YOUR GUESS</small><b>${compactMoney(r.guess, r.currency)}</b></div>
-                <div class="rd-stat actual"><small>ACTUAL PRICE</small><b>${money(r.price, r.currency)}</b></div>
+                <div class="rd-stat"><small>YOUR GUESS</small><b>${showCompact(r.guess)}</b></div>
+                <div class="rd-stat actual"><small>ACTUAL PRICE</small><b>${showCompact(r.price)}</b></div>
                 <div class="rd-stat"><small>DIFFERENCE</small><b>${diffFormatted} (${offInfo.detail})</b></div>
                 <div class="rd-stat gold"><small>SCORE</small><b>+${r.pts} / ${cfg.pointsPerRound} PTS</b></div>
               </div>
@@ -1691,17 +1770,8 @@ function results(fromSaved = false) {
   const best = res.length ? res.reduce((a, b) => (b.pct < a.pct ? b : a)) : null;
   $("#best").textContent = best ? (cfg.categories[best.category]?.short || best.category) : "-";
 
-  let n = 0;
-  try {
-    n = +localStorage.getItem("pcd-streak") || 0;
-    const todayId = getLocalDateStr();
-    const lastStreakId = localStorage.getItem("pcd-streak-id");
-    if (!fromSaved && mode === "daily" && lastStreakId !== todayId) {
-      localStorage.setItem("pcd-streak", ++n);
-      localStorage.setItem("pcd-streak-id", todayId);
-    }
-  } catch {}
-  n = Math.max(n, 1);
+  if (!fromSaved && mode === "daily") extendStreak(runDate);
+  const n = currentStreak();
   $("#streak").textContent = `${n} ${n === 1 ? "DAY" : "DAYS"}`;
 
   const lifetime = getLifetimeStats();
@@ -1710,22 +1780,11 @@ function results(fromSaved = false) {
       mode,
       score: t,
       maxScore: max,
-      rounds: res,
-      streak: mode === "daily" ? n : lifetime.streak,
-      topPercentile: topPct,
-      bestCategory: best?.category || null,
       lifetime,
     });
   } else {
-    ana("dailyResultsRevisit", {
-      score: t,
-      maxScore: max,
-      streak: n,
-      topPercentile: topPct,
-      lifetime,
-    });
+    ana("ui", "results_revisited", { score: t });
   }
-  ana("screenView", "results", { mode, from_saved: fromSaved });
 
   $("#again").textContent = mode === "unlimited" ? "Play again" : "Play unlimited";
 
@@ -1736,17 +1795,14 @@ function results(fromSaved = false) {
 
 function menu() {
   if (breakdownTimer) { clearTimeout(breakdownTimer); breakdownTimer = null; }
-  if (ana("hasActiveRun")) ana("runAbandon", rnd, "menu");
+  if (ana("hasActiveRun")) { saveProgress(false); ana("runAbandon"); }
   show("menu");
 
   const todayItems = getDailyItemsForDate(getLocalDateStr());
   const savedDaily = getValidSave("daily");
-  let dailyStatus = "new";
   if (savedDaily && !savedDaily.completed) {
-    dailyStatus = "resume";
     $("#btn-daily").textContent = `Daily · Resume (${savedDaily.rnd + 1}/${todayItems.length})`;
   } else if (savedDaily && savedDaily.completed) {
-    dailyStatus = "completed";
     $("#btn-daily").textContent = "Daily · Results";
   } else {
     $("#btn-daily").textContent = "Play daily";
@@ -1758,11 +1814,6 @@ function menu() {
   } else {
     $("#btn-unl").textContent = "Unlimited";
   }
-
-  ana("screenView", "menu", {
-    daily_status: dailyStatus,
-    has_unlimited_save: Boolean(savedUnl && !savedUnl.completed),
-  });
 }
 
 function updateHeaderDate() {
@@ -1783,10 +1834,153 @@ function tick() {
   }
 }
 
-function syncMuteUI() {
-  const m = window.SFX && window.SFX.muted;
-  $("#muteBtn").textContent = m ? "SFX OFF" : "SFX ON";
-  $("#muteBtn").classList.toggle("muted", !!m);
+/* ---------- Settings ---------- */
+const CURRENCIES = {
+  USD: "US dollar", CAD: "Canadian dollar", EUR: "Euro", GBP: "British pound", AUD: "Australian dollar",
+  NZD: "New Zealand dollar", JPY: "Japanese yen", INR: "Indian rupee", CHF: "Swiss franc", SEK: "Swedish krona",
+  NOK: "Norwegian krone", DKK: "Danish krone", PLN: "Polish zloty", MXN: "Mexican peso", BRL: "Brazilian real",
+  SGD: "Singapore dollar", HKD: "Hong Kong dollar", KRW: "South Korean won", ZAR: "South African rand"
+};
+
+function loadRates(raw) {
+  for (const [code, rate] of Object.entries((raw && raw.rates) || {})) {
+    if (CURRENCIES[code] && Number.isFinite(rate) && rate > 0) rates[code] = rate;
+  }
+  rates.USD = 1;
+  ratesDate = (raw && raw.date) || "";
+  cur = rates[Settings.get("currency")] ? Settings.get("currency") : "USD";
+}
+
+function syncSettingsUI() {
+  const volume = Settings.get("volume"), quiet = Settings.get("muted") || volume === 0;
+  $("#setVolume").value = volume;
+  $("#setVolume").style.setProperty("--fill", volume / 100);
+  $("#setVolumeOut").textContent = `${volume}%`;
+  $("#setMute").classList.toggle("muted-on", quiet);
+  $("#setMute").title = quiet ? "Unmute" : "Mute";
+  $("#setMute").setAttribute("aria-label", quiet ? "Unmute" : "Mute");
+  $("#setCurrencyText").textContent = `${cur} · ${CURRENCIES[cur]}`;
+  $("#setThemeRow").hidden = !(window.Winter && Winter.inSeason());
+  document.querySelectorAll("[data-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === Settings.get("theme"))));
+  $("#setMotion").checked = reduce;
+  $("#setMotion").disabled = systemReduce.matches;
+}
+
+/* The currency menu. Focus stays on the button; the arrow keys move a highlight through the list. */
+function initCurrencyMenu(codes) {
+  const button = $("#setCurrency"), list = $("#currencyList"), overlay = $("#settingsOverlay");
+  let at = 0, typedKeys = "", typedAt = 0, closedByPress = false;
+
+  const options = codes.map((code, i) => {
+    const o = document.createElement("div");
+    o.id = `cur-${code}`;
+    o.className = "pick-option";
+    o.setAttribute("role", "option");
+    const c = document.createElement("b");
+    c.textContent = code;
+    o.append(c, CURRENCIES[code]);
+    o.onpointermove = () => { if (at !== i) highlight(i, false); };
+    o.onclick = () => choose(i);
+    return o;
+  });
+  list.replaceChildren(...options);
+
+  function highlight(i, scroll = true) {
+    at = Math.max(0, Math.min(options.length - 1, i));
+    options.forEach((o, n) => o.classList.toggle("on", n === at));
+    button.setAttribute("aria-activedescendant", options[at].id);
+    if (scroll) options[at].scrollIntoView({ block: "nearest" });
+  }
+  function open() {
+    list.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    options.forEach((o, n) => o.setAttribute("aria-selected", String(codes[n] === cur)));
+    // Opens towards the roomier side and always stays on screen.
+    const r = button.getBoundingClientRect(), gap = 4, edge = 10;
+    const below = window.innerHeight - r.bottom - gap - edge, above = r.top - gap - edge;
+    const down = below >= 220 || below >= above;
+    list.style.maxHeight = `${Math.min(330, down ? below : above)}px`;
+    list.style.top = down ? `${r.bottom + gap}px` : "auto";
+    list.style.bottom = down ? "auto" : `${window.innerHeight - r.top + gap}px`;
+    list.style.left = `${r.left}px`;
+    list.style.width = `${r.width}px`;
+    highlight(codes.indexOf(cur));
+  }
+  function close() {
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.removeAttribute("aria-activedescendant");
+  }
+  function choose(i) {
+    close();
+    button.focus({ preventScroll: true });
+    Settings.set("currency", codes[i]);
+    sfx("click");
+  }
+
+  button.onclick = () => (list.hidden ? open() : close());
+  button.onblur = close;
+  list.onmousedown = (e) => e.preventDefault(); // keeps focus on the button, also while dragging the scrollbar
+  button.onkeydown = (e) => {
+    const shown = !list.hidden;
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 6, PageUp: -6, Home: -999, End: 999 }[e.key];
+    if (step) {
+      e.preventDefault();
+      if (shown) highlight(at + step);
+      else open();
+    } else if (shown && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      choose(at);
+    } else if (shown && e.key === "Escape") {
+      e.stopPropagation(); // closes the list, not the whole panel
+      close();
+    } else if (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!shown) open();
+      typedKeys = (Date.now() - typedAt < 900 ? typedKeys : "") + e.key.toLowerCase();
+      typedAt = Date.now();
+      const hit = codes.findIndex((c) => c.toLowerCase().startsWith(typedKeys) || CURRENCIES[c].toLowerCase().startsWith(typedKeys));
+      if (hit >= 0) highlight(hit);
+    }
+  };
+  // A press outside the panel while the list is open closes only the list.
+  overlay.addEventListener("pointerdown", (e) => { closedByPress = !list.hidden && e.target === overlay; }, true);
+  overlay.addEventListener("click", (e) => {
+    if (closedByPress && e.target === overlay) e.stopImmediatePropagation();
+    closedByPress = false;
+  }, true);
+  window.addEventListener("resize", close);
+  $("#settingsOverlay .info-body").addEventListener("scroll", close);
+}
+
+function initSettings() {
+  const usable = Object.keys(CURRENCIES).filter((c) => rates[c]);
+  initCurrencyMenu(usable);
+  $("#setCurrency").disabled = usable.length < 2;
+  if (usable.length < 2) $("#setCurrency").title = "Exchange rates are unavailable right now";
+
+  $("#settingsBtn").onclick = () => { syncSettingsUI(); openInfo("#settingsOverlay"); };
+  $("#setVolume").oninput = (e) => {
+    const volume = +e.target.value; // read first: each change redraws the slider
+    Settings.set("muted", false);
+    Settings.set("volume", volume);
+  };
+  $("#setVolume").onchange = () => sfx("sample");
+  $("#setMute").onclick = () => {
+    const quiet = Settings.get("muted") || Settings.get("volume") === 0;
+    if (quiet && Settings.get("volume") === 0) Settings.set("volume", 50);
+    Settings.set("muted", !quiet);
+    sfx("sample");
+  };
+  document.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { Settings.set("theme", b.dataset.theme); sfx("click"); }));
+  $("#setMotion").onchange = (e) => Settings.set("reduceMotion", e.target.checked);
+
+  Settings.onChange((k, value) => {
+    if (k === "currency") setCurrency(value);
+    if (k === "reduceMotion") syncMotion();
+    syncSettingsUI();
+    if (k !== "volume") ana("ui", "setting_changed", { setting: k, value: String(value) });
+  });
+  $("#setVolume").addEventListener("change", (e) => ana("ui", "setting_changed", { setting: "volume", value: e.target.value }));
 }
 
 /* ---------- Dev Mode Row Database Inspector & Full-Res Preview ---------- */
@@ -1795,7 +1989,7 @@ function renderDevFilters() {
   const cats = ["all", ...UNL_CAT_ORDER, ...Object.keys(catPools).filter((c) => !UNL_CAT_ORDER.includes(c))];
 
   wrap.replaceChildren(...cats.map((cat) => {
-    const count = cat === "all" ? allItems.length : (catPools[cat] || []).length;
+    const count = cat === "all" ? allItems.length : allItems.filter((it) => it.category === cat).length;
     const label = cat === "all" ? "ALL" : (cfg.categories[cat]?.label || cat).toUpperCase();
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1804,7 +1998,6 @@ function renderDevFilters() {
     btn.onclick = () => {
       devFilterCat = cat;
       sfx("click");
-      ana("ui", "dev_filter", { category: cat });
       renderDevFilters();
       renderDevRows();
     };
@@ -1826,6 +2019,7 @@ function renderDevRows() {
       it.rawTitle,
       String(it.price),
       it.currency,
+      it.set,
       it.image,
       it.raw_image,
       ...(it.images || []),
@@ -1867,6 +2061,7 @@ function renderDevRows() {
           <span class="dev-badge-cat">${c.label}</span>
           <span class="dev-badge-id">KEY: ${it.id || "—"}</span>
           <span class="dev-badge-id">PHOTOS: ${media.length}</span>
+          ${it.set ? `<span class="dev-badge-id">DAILY: ${it.set}</span>` : ""}
         </div>
         <h4 class="dev-row-title"></h4>
         ${it.rawTitle && it.rawTitle !== it.title ? `<p class="dev-row-raw"></p>` : ""}
@@ -1946,7 +2141,6 @@ function renderDevRows() {
 
     row.querySelector(".dev-test-btn").onclick = (e) => {
       e.stopPropagation();
-      ana("ui", "dev_test_in_game", { item_id: it.id || "", category: it.category || "" });
       closeDevPreview();
       closeDevModal();
       go(() => start_("preview", true, [it]));
@@ -2037,7 +2231,7 @@ function openDevPreview(it) {
   detailsEl.innerHTML = parts.join("");
 
   $("#devPreviewOverlay").hidden = false;
-  ana("modalOpen", "dev_preview", { item_id: it.id || "", category: it.category || "" });
+  ana("modalOpen", "dev_preview");
   updateDevPreviewImage();
 }
 
@@ -2050,7 +2244,7 @@ function closeDevPreview() {
 function openDevModal() {
   sfx("click");
   $("#devOverlay").hidden = false;
-  ana("modalOpen", "dev_inspector", { total_items: allItems.length });
+  ana("modalOpen", "dev_inspector");
   renderDevFilters();
   renderDevRows();
   $("#devSearch").focus();
@@ -2063,6 +2257,7 @@ function closeDevModal() {
 }
 
 function initDevInspector() {
+  $("#devTab").hidden = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   $("#devTabCount").textContent = String(allItems.length);
   $("#devTab").onclick = openDevModal;
   $("#devClose").onclick = () => { sfx("click"); closeDevModal(); };
@@ -2079,13 +2274,11 @@ function initDevInspector() {
   $("#devPrevModeIntended").onclick = () => {
     sfx("click");
     devPrevMode = "intended";
-    ana("ui", "dev_preview_mode", { mode: "intended" });
     updateDevPreviewImage();
   };
   $("#devPrevModeNative").onclick = () => {
     sfx("click");
     devPrevMode = "native";
-    ana("ui", "dev_preview_mode", { mode: "native" });
     updateDevPreviewImage();
   };
   $("#devPrevCycleImg").onclick = () => {
@@ -2093,13 +2286,11 @@ function initDevInspector() {
     const media = resolveItemMedia(devPrevItem);
     sfx("click");
     devPrevImgIdx = (devPrevImgIdx + 1) % Math.max(1, media.length);
-    ana("ui", "dev_preview_photo", { item_id: devPrevItem.id || "", photo_index: devPrevImgIdx + 1 });
     updateDevPreviewImage();
   };
   $("#devPrevTestBtn").onclick = () => {
     if (!devPrevItem) return;
     const target = devPrevItem;
-    ana("ui", "dev_test_in_game", { item_id: target.id || "", category: target.category || "" });
     closeDevPreview();
     closeDevModal();
     go(() => start_("preview", true, [target]));
@@ -2120,14 +2311,42 @@ function loadHistory() {
 }
 function recordGame(t, max) {
   const h = loadHistory();
-  h.push({ t: Date.now(), date: getLocalDateStr(), mode, total: t, max, rounds: res.map((r) => ({ c: r.category, p: r.pts, pct: Math.round(r.pct) })) });
+  h.push({ t: Date.now(), date: mode === "daily" ? runDate : getLocalDateStr(), mode, total: t, max, rounds: res.map((r) => ({ c: r.category, p: r.pts, pct: Math.round(r.pct) })) });
   try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-500))); } catch {}
+}
+
+/* Streak: daily puzzles finished on consecutive days. It ends once a whole day passes without one. */
+function loadStreak() {
+  try { return { n: +localStorage.getItem("pcd-streak") || 0, last: localStorage.getItem("pcd-streak-id") || "" }; } catch { return { n: 0, last: "" }; }
+}
+function saveStreak(n, last) {
+  try { localStorage.setItem("pcd-streak", n); localStorage.setItem("pcd-streak-id", last); } catch {}
+}
+function currentStreak(today = getLocalDateStr()) {
+  const { n, last } = loadStreak();
+  return last && getDayIndex(today) - getDayIndex(last) <= 1 ? n : 0;
+}
+function extendStreak(today) {
+  if (loadStreak().last !== today) saveStreak(currentStreak(today) + 1, today);
+}
+/* Streaks used to keep growing across missed days. Correct a saved one, once, where the history shows a gap. */
+function repairStreak() {
+  try {
+    if (localStorage.getItem("tagd-streak-fixed")) return;
+    localStorage.setItem("tagd-streak-fixed", "1");
+  } catch { return; }
+  const { n, last } = loadStreak();
+  const days = new Set(loadHistory().filter((g) => g.mode === "daily" && g.date).map((g) => getDayIndex(g.date)));
+  if (!last || !days.has(getDayIndex(last))) return;
+  let run = 0;
+  while (days.has(getDayIndex(last) - run)) run++;
+  const reachedStart = getDayIndex(last) - run < Math.min(...days);
+  if (!reachedStart && run < n) saveStreak(run, last);
 }
 
 function getLifetimeStats() {
   const h = loadHistory();
-  let streak = 0;
-  try { streak = +localStorage.getItem("pcd-streak") || 0; } catch {}
+  const streak = currentStreak();
   if (!h.length) {
     return {
       games: 0,
@@ -2193,35 +2412,36 @@ function renderHow() {
   const labels = UNL_CAT_ORDER.map((c) => cfg.categories[c]?.label || c).join(", ");
   $("#howBody").innerHTML = `
     <ol class="how-list">
-      <li><b>Five items, five categories.</b> ${labels}. Your goal is to guess each real price tag.</li>
-      <li><b>Spin the slider.</b> Drag the handle, use your scroll wheel, or press the arrow keys. It never ends: every full turn multiplies the price by 10. Prefer numbers? Tap <i>Type an answer</i>.</li>
-      <li><b>Use the specs.</b> The tags under the title are clues: beds and baths, size or volume, mileage, brand, grade.</li>
+      <li><b>Five items, five categories.</b> Properties, Food, Selfcare products, Cars, and Auction items.</li>
+      <li><b>Guess the price.</b> Drag the handle, use your scroll wheel, or type in your answer.</li>
       <li><b>Lock in.</b> You see the real price and your points. Each round is worth up to ${cfg.pointsPerRound}, so a full game is ${cfg.pointsPerRound * 5}.</li>
       <li><b>Scoring is about how many times off you are, not dollars.</b> A $4 snack and a $400,000 house are judged fairly. Missing by ${cfg.tolerance}x or more scores zero.</li>
       <li><b>Daily and Unlimited.</b> The daily puzzle is the same for everyone and resets at midnight. Unlimited deals fresh random items any time. Both count toward your stats.</li>
+      <li><b>Your currency.</b> Open Settings (the gear, top right) to play in another currency. Scoring is the same in all of them.</li>
+      ${Collect.configured ? "<li><b>Data.</b> The game records anonymous scores and guess times to improve the puzzles. No names or emails.</li>" : ""}
     </ol>`;
 }
 
+let infoOpener = null;
 function closeInfo() {
   if (!$("#howOverlay").hidden) ana("modalClose", "how_to_play");
   if (!$("#statsOverlay").hidden) ana("modalClose", "stats");
+  if (!$("#settingsOverlay").hidden) ana("modalClose", "settings");
+  if (infoOpener) { infoOpener.focus({ preventScroll: true }); infoOpener = null; }
   document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true));
 }
 function openInfo(id) {
   sfx("click");
   closeInfo();
   $(id).hidden = false;
+  infoOpener = document.activeElement;
+  $(id).querySelector("[data-close-info]").focus({ preventScroll: true });
   if (id === "#howOverlay") {
     ana("modalOpen", "how_to_play");
+  } else if (id === "#settingsOverlay") {
+    ana("modalOpen", "settings");
   } else if (id === "#statsOverlay") {
-    const lt = getLifetimeStats();
-    ana("modalOpen", "stats", {
-      lifetime_games: lt.games,
-      lifetime_avg_score: lt.avgScore,
-      lifetime_avg_score_pct: lt.avgScorePct,
-      lifetime_avg_pts_per_round: lt.avgPtsPerRound,
-      lifetime_best_score: lt.bestScore,
-    });
+    ana("modalOpen", "stats");
   }
 }
 function initInfo() {
@@ -2285,7 +2505,6 @@ async function initFonts() {
         const nextFont = saved || fallbackFont;
         applyFont(nextFont);
         sfx("click");
-        ana("ui", "dev_font_change", { font: nextFont || "default" });
         initFonts();
       };
       return b;
@@ -2301,9 +2520,11 @@ async function initFonts() {
 
 async function main() {
   let rawItems;
-  [cfg, rawItems] = await Promise.all([
-    fetch("config.json").then((r) => r.json()),
-    fetch("data/items.json").then((r) => r.json())
+  let rawRates;
+  [cfg, rawItems, rawRates] = await Promise.all([
+    fetch("config.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("data/items.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("data/rates.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null)
   ]);
   document.title = cfg.title;
   $("#title").setAttribute("aria-label", `${cfg.title} - Back to main menu`);
@@ -2312,33 +2533,31 @@ async function main() {
   activeDailyDate = getLocalDateStr();
   updateHeaderDate();
 
+  // On this computer, plays are only recorded when the page comes from the local test server.
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  Collect.start(local ? (location.port === "8787" ? location.origin : "") : cfg.collectUrl);
+
+  loadRates(rawRates);
   buildCategoryPools(rawItems);
   initDevInspector();
   photoFitter = makeFitter($("#photo"), $("#photoFrame"), $("#photoStage"));
   initInfo();
+  initSettings();
   initFonts();
   initWheel();
-  syncMuteUI();
+  repairStreak();
 
   const savedDailyInit = getValidSave("daily");
   const savedUnlInit = getValidSave("unlimited");
   ana("appLoaded", {
-    itemPoolSize: allItems.length,
-    categoriesCount: Object.keys(catPools).filter((c) => catPools[c].length > 0).length,
-    hasSavedDaily: Boolean(savedDailyInit && !savedDailyInit.completed),
-    hasSavedUnlimited: Boolean(savedUnlInit && !savedUnlInit.completed),
-    dailyCompletedToday: Boolean(savedDailyInit && savedDailyInit.completed),
-    reducedMotion: reduce,
+    currency: cur,
+    items: allItems.length,
+    daily: !savedDailyInit ? "new" : savedDailyInit.completed ? "completed" : "saved",
+    unlimited_saved: Boolean(savedUnlInit),
+    reduced_motion: reduce,
     lifetime: getLifetimeStats(),
   });
 
-  $("#muteBtn").onclick = () => {
-    if (window.SFX) {
-      window.SFX.toggle();
-      syncMuteUI();
-      ana("ui", "mute_toggle", { muted: Boolean(window.SFX.muted) });
-    }
-  };
   $("#title").onclick = () => { if ($("#menu").hidden) go(menu); else pulse($("#menu")); };
   $("#btn-daily").onclick = () => go(() => start_("daily", false));
   $("#btn-unl").onclick = () => go(() => start_("unlimited", false));
@@ -2350,11 +2569,16 @@ async function main() {
   };
   $("#lock").onclick = () => lock("button");
   $("#next").onclick = () => {
-    ana("roundNext", rnd, rnd + 1 >= items.length);
+    ana("roundNext", rnd);
     sfx("next");
     if (++rnd >= items.length) go(() => results(false)); else showRound(null);
   };
-  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.dev-tab,.dev-filter") && sfx("click"));
+  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.icon-btn,.dev-tab,.dev-filter") && sfx("click"));
+  // Keep the thinking time of a round left open. A tab closed in the background must not overwrite a newer save from another tab.
+  const saveOpenRun = () => { if (ana("hasActiveRun")) saveProgress(false); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveOpenRun(); });
+  window.addEventListener("pagehide", () => { if (!document.hidden) saveOpenRun(); });
+
   tick(); setInterval(tick, 1000);
   menu();
 }

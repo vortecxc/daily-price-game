@@ -1,2 +1,10 @@
-requests
-python-dotenv
+beautifulsoup4==4.15.0
+google-genai==2.33.0
+numpy==2.2.6
+onnxruntime==1.23.2
+pillow==12.3.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+rembg==2.0.69
+requests==2.34.2
+scipy==1.15.3

@@ -13,19 +13,25 @@
     "image": "images/cutouts/auc-0948e771f0_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-0948e771f0.jpg"
+    "raw_image": "data/img/auc-0948e771f0.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "f6ae96fe"
   },
   "auc-1": {
     "id": "auc-1",
-    "price": 5400.0,
+    "price": 9000.0,
     "currency": "USD",
     "title": "Omega Speedmaster Professional Moonwatch",
-    "tags": [],
-    "url": null,
+    "tags": [
+      "310.30.42.50.01.002"
+    ],
+    "url": "https://www.omegawatches.com/en-us/watch-omega-speedmaster-moonwatch-professional-co-axial-master-chronometer-chronograph-42-mm-31030425001002",
     "image": "images/cutouts/auc-1_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-1.png",
     "cutout": true,
-    "raw_image": "data/img/auc-1.jpg"
+    "img_v": "7ad367a1"
   },
   "auc-10": {
     "id": "auc-10",
@@ -38,8 +44,10 @@
     "url": null,
     "image": "images/cutouts/auc-10_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
     "raw_image": "data/img/auc-10.jpg",
-    "cutout": true
+    "cutout": true,
+    "img_v": "d34e04a0"
   },
   "auc-1d1bd70333": {
     "id": "auc-1d1bd70333",
@@ -54,53 +62,83 @@
     "image": "images/cutouts/auc-1d1bd70333_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-1d1bd70333.jpg"
+    "raw_image": "data/img/auc-1d1bd70333.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "d3aa6816"
   },
   "auc-2": {
     "id": "auc-2",
-    "price": 849.0,
+    "price": 849.99,
     "currency": "USD",
     "title": "LEGO Star Wars Millennium Falcon",
     "tags": [
       "UCS",
       "75192"
     ],
-    "url": null,
+    "url": "https://www.lego.com/en-us/product/millennium-falcon-75192",
     "image": "images/cutouts/auc-2_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-2.jpg"
+    "raw_image": "data/img/auc-2.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "b3e9d61a"
   },
   "auc-2c6c83a87f": {
     "id": "auc-2c6c83a87f",
-    "price": 4199.0,
+    "price": 2999.0,
     "currency": "USD",
     "title": "Apple MacBook Pro",
     "tags": [
       "16-inch",
-      "M5"
+      "M5 Pro"
     ],
-    "url": "https://www.google.com/search?ibp=oshop&q=macbook+pro+16+inch+M3+Max&prds=localAnnotatedOfferId:1,catalogid:2780319721482052520,gpcid:12414231401986353129,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "url": "https://www.apple.com/shop/buy-mac/macbook-pro/16-inch-m5-pro",
     "image": "images/cutouts/auc-2c6c83a87f_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-2c6c83a87f.jpg",
     "cutout": true,
-    "raw_image": "data/img/auc-2c6c83a87f.jpg"
+    "img_v": "c5311ee3"
   },
   "auc-3": {
     "id": "auc-3",
-    "price": 420.0,
+    "price": 319.96,
     "currency": "USD",
     "title": "Pokémon Base Set Charizard",
     "tags": [
       "1999",
       "Holo",
-      "#4"
+      "#4",
+      "Unlimited",
+      "Ungraded"
     ],
-    "url": null,
+    "url": "https://www.pricecharting.com/game/pokemon-base-set/charizard-4",
     "image": "images/cutouts/auc-3_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-3.jpg",
     "cutout": true,
-    "raw_image": "data/img/auc-3.jpg"
+    "img_v": "74f77a92"
+  },
+  "auc-30cb438af5": {
+    "id": "auc-30cb438af5",
+    "price": 21000.0,
+    "currency": "USD",
+    "title": "Serrated Tyrannosaurus rex Fossil Tooth",
+    "tags": [
+      "Tyrannosaurus rex",
+      "Lance Formation",
+      "3.47 inch",
+      "Fossil tooth"
+    ],
+    "url": "https://www.fossilera.com/fossils/serrated-3-47-fossil-tyrannosaurus-t-rex-tooth-wyoming",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-26",
+    "image": "images/cutouts/auc-30cb438af5_0.png",
+    "raw_image": "data/img/auc-30cb438af5.jpg",
+    "cutout": true,
+    "img_v": "94f0e58a"
   },
   "auc-35e52eb639": {
     "id": "auc-35e52eb639",
@@ -114,7 +152,29 @@
     "image": "images/cutouts/auc-35e52eb639_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-35e52eb639.jpg"
+    "raw_image": "data/img/auc-35e52eb639.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "2493f570"
+  },
+  "auc-3730e0cffd": {
+    "id": "auc-3730e0cffd",
+    "price": 6950.0,
+    "currency": "USD",
+    "title": "Tiffany & Co. 3-Piece Sterling Silver Tea Set",
+    "tags": [
+      "Tiffany & Co.",
+      "Sterling Silver",
+      "3-piece set",
+      "Early 20th century"
+    ],
+    "url": "https://www.1stdibs.com/jewelry/silver-flatware-silverplate/coffee-tea-sets/antique-crested-tiffany-co-sterling-silver-tea-coffee-set/id-j_21167702/",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/auc-3730e0cffd_0.png",
+    "raw_image": "data/img/auc-3730e0cffd.jpg",
+    "cutout": true,
+    "img_v": "0f32a65d",
+    "set": "2026-12-28"
   },
   "auc-4": {
     "id": "auc-4",
@@ -126,7 +186,8 @@
     "image": "images/cutouts/auc-4_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-4.jpg"
+    "raw_image": "data/img/auc-4.jpg",
+    "img_v": "9bb94ab2"
   },
   "auc-4109a08b08": {
     "id": "auc-4109a08b08",
@@ -138,7 +199,28 @@
     "image": "images/cutouts/auc-4109a08b08_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-4109a08b08.jpg"
+    "raw_image": "data/img/auc-4109a08b08.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "af768703"
+  },
+  "auc-42bf1ae031": {
+    "id": "auc-42bf1ae031",
+    "price": 97630.0,
+    "currency": "USD",
+    "title": "Banksy Girl with Balloon Print",
+    "tags": [
+      "2004",
+      "Screenprint",
+      "Unsigned",
+      "70 x 50 cm"
+    ],
+    "url": "https://banksyexplained.com/girl-with-balloon-value",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "data/img/auc-42bf1ae031.jpg",
+    "full_photo": true,
+    "img_v": "f7a33a39",
+    "cutout": false
   },
   "auc-5a8de8f356": {
     "id": "auc-5a8de8f356",
@@ -151,12 +233,14 @@
     "url": null,
     "image": "images/cutouts/auc-5a8de8f356_0.png",
     "category": "auction",
-    "raw_image": "data/img/auc-5a8de8f356.webp",
-    "cutout": true
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-5a8de8f356.jpg",
+    "cutout": true,
+    "img_v": "65d1011e"
   },
   "auc-6": {
     "id": "auc-6",
-    "price": 699.0,
+    "price": 899.99,
     "currency": "USD",
     "title": "Sony PlayStation 5 Pro",
     "tags": [],
@@ -164,7 +248,9 @@
     "image": "images/cutouts/auc-6_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-6.jpg"
+    "raw_image": "data/img/auc-6.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "9ebb5b5f"
   },
   "auc-6f87fe2eae": {
     "id": "auc-6f87fe2eae",
@@ -175,53 +261,83 @@
     "url": "https://www.google.com/search?ibp=oshop&q=1+oz+american+gold+eagle+coin&prds=localAnnotatedOfferId:1,catalogid:10767695084880586158,gpcid:14237751303670754319,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/auc-6f87fe2eae_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-6f87fe2eae.jpg",
     "cutout": true,
-    "raw_image": "data/img/auc-6f87fe2eae.jpg"
+    "img_v": "5cfddbfa"
   },
   "auc-7": {
     "id": "auc-7",
-    "price": 1450.0,
+    "price": 552.0,
     "currency": "USD",
     "title": "Air Jordan 1 Retro High OG",
     "tags": [
       "Chicago",
       "2015"
     ],
-    "url": null,
+    "url": "https://stockx.com/jordan-1-retro-chicago-2015",
     "image": "images/cutouts/auc-7_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-7.jpg"
+    "raw_image": "data/img/auc-7.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "102f274b"
+  },
+  "auc-78e9445933": {
+    "id": "auc-78e9445933",
+    "price": 375000.0,
+    "currency": "USD",
+    "title": "Gibson Les Paul Standard Sunburst Electric Guitar",
+    "tags": [
+      "1959",
+      "Electric Guitar",
+      "Sunburst",
+      "Vintage"
+    ],
+    "url": "https://jimmywallaceguitars.com/products/copy-of-template-gibson-15",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/auc-78e9445933_0.png",
+    "raw_image": "data/img/auc-78e9445933.jpg",
+    "cutout": true,
+    "img_v": "c6423237"
   },
   "auc-7a307da1f7": {
     "id": "auc-7a307da1f7",
     "price": 4125.95,
     "currency": "USD",
-    "title": "GovMint 2026 Gold American Eagle NGC MS70 w/Brown Label",
-    "tags": [],
-    "url": "https://www.google.com/search?ibp=oshop&q=1+oz+american+gold+eagle+coin&prds=localAnnotatedOfferId:1,catalogid:11883597869454909523,gpcid:4438969983304249533,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "title": "2026 Gold American Eagle NGC MS70",
+    "tags": [
+      "1 oz",
+      "Brown Label"
+    ],
+    "url": "https://www.govmint.com/us-coins/gold-eagle/2026-gold-eagles",
     "image": "images/cutouts/auc-7a307da1f7_0.png",
     "category": "auction",
-    "raw_image": "data/img/auc-7a307da1f7.webp",
-    "cutout": true
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-7a307da1f7.jpg",
+    "cutout": true,
+    "img_v": "74b400f6"
   },
   "auc-8": {
     "id": "auc-8",
-    "price": 2750.0,
+    "price": 3855.99,
     "currency": "USD",
     "title": "American Gold Eagle Bullion Coin",
     "tags": [
       "1 oz"
     ],
-    "url": null,
+    "url": "https://www.apmex.com/product/1/1-oz-american-gold-eagle-coin-bu-random-year",
     "image": "images/cutouts/auc-8_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-8.jpg"
+    "raw_image": "data/img/auc-8.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "78e8e6e5"
   },
   "auc-9": {
     "id": "auc-9",
-    "price": 3199.0,
+    "price": 3499.0,
     "currency": "USD",
     "title": "Apple MacBook Pro",
     "tags": [
@@ -232,7 +348,9 @@
     "image": "images/cutouts/auc-9_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-9.jpg"
+    "raw_image": "data/img/auc-9.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "84fc0748"
   },
   "auc-963b34301a": {
     "id": "auc-963b34301a",
@@ -244,13 +362,34 @@
     "image": "images/cutouts/auc-963b34301a_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-963b34301a.jpg"
+    "raw_image": "data/img/auc-963b34301a.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "1a1cd858"
+  },
+  "auc-99943de413": {
+    "id": "auc-99943de413",
+    "price": 30000.0,
+    "currency": "USD",
+    "title": "Harry Potter and the Philosopher's Stone First Edition Leather Bound Book",
+    "tags": [
+      "1997",
+      "First Edition",
+      "Leather Bound",
+      "J.K. Rowling"
+    ],
+    "url": "https://moons-rare-books.myshopify.com/products/harry-potter-and-the-philosophers-stone-leather",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/auc-99943de413_0.png",
+    "raw_image": "data/img/auc-99943de413.jpg",
+    "cutout": true,
+    "img_v": "f6bd187b"
   },
   "auc-9ab8365b56": {
     "id": "auc-9ab8365b56",
     "price": 3950.0,
     "currency": "USD",
-    "title": "TAG Heuer Carrera Chronograph",
+    "title": "TAG Heuer Carrera Chronograph GMT",
     "tags": [
       "45mm",
       "Automatic"
@@ -259,7 +398,28 @@
     "image": "images/cutouts/auc-9ab8365b56_0.png",
     "category": "auction",
     "cutout": true,
-    "raw_image": "data/img/auc-9ab8365b56.jpg"
+    "raw_image": "data/img/auc-9ab8365b56.jpg",
+    "img_v": "7a30fcae"
+  },
+  "auc-a7345deea6": {
+    "id": "auc-a7345deea6",
+    "price": 5400.0,
+    "currency": "USD",
+    "title": "1950s Rolex Oyster Perpetual Ref 6564 Watch",
+    "tags": [
+      "1950s",
+      "34mm",
+      "Automatic",
+      "Stainless Steel"
+    ],
+    "url": "https://www.1stdibs.com/jewelry/watches/wrist-watches/rolex-oyster-perpetual-ref-6564-mens-34mm-1950s-vintage-automatic-ra794b/id-j_30127382/",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-29",
+    "image": "images/cutouts/auc-a7345deea6_0.png",
+    "raw_image": "data/img/auc-a7345deea6.jpg",
+    "cutout": true,
+    "img_v": "6b41dcec"
   },
   "auc-afbbc34663": {
     "id": "auc-afbbc34663",
@@ -275,8 +435,68 @@
     "url": null,
     "image": "images/cutouts/auc-afbbc34663_0.png",
     "category": "auction",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/auc-afbbc34663.jpg",
     "cutout": true,
-    "raw_image": "data/img/auc-afbbc34663.jpg"
+    "img_v": "463d9a3d"
+  },
+  "auc-ce1426b676": {
+    "id": "auc-ce1426b676",
+    "price": 7000.0,
+    "currency": "USD",
+    "title": "Leica M6 Film Camera",
+    "tags": [
+      "2022",
+      "35mm",
+      "Rangefinder",
+      "Made in Germany"
+    ],
+    "url": "https://leicacamerausa.com/leica-m6.html",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/auc-ce1426b676_0.png",
+    "raw_image": "data/img/auc-ce1426b676.png",
+    "cutout": true,
+    "img_v": "74c98c24"
+  },
+  "auc-f225de7f59": {
+    "id": "auc-f225de7f59",
+    "price": 210500.0,
+    "currency": "USD",
+    "title": "The Hobbit First Edition Book",
+    "tags": [
+      "1937",
+      "First Edition",
+      "J.R.R. Tolkien",
+      "Inscribed by Tolkien"
+    ],
+    "url": "https://www.artnews.com/art-news/market/first-edition-of-the-hobbit-sells-for-record-price-at-sothebys-london-4273/",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "full_photo": true,
+    "image": "data/img/auc-f225de7f59.jpg",
+    "cutout": false,
+    "img_v": "6cd15f4b",
+    "set": "2026-12-30"
+  },
+  "auc-fc8d15434c": {
+    "id": "auc-fc8d15434c",
+    "price": 1560000.0,
+    "currency": "USD",
+    "title": "Nintendo 64 Super Mario 64 WATA Graded",
+    "tags": [
+      "1996",
+      "WATA 9.8 A++",
+      "Sealed"
+    ],
+    "url": "https://whattheslab.com/2026-06-02-top-10-most-valuable-nintendo-64-graded-games-in-2026/",
+    "category": "auction",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-27",
+    "image": "images/cutouts/auc-fc8d15434c_0.png",
+    "raw_image": "data/img/auc-fc8d15434c.jpg",
+    "cutout": true,
+    "img_v": "ffe865a5"
   },
   "car-0398e01c7d": {
     "id": "car-0398e01c7d",
@@ -287,15 +507,17 @@
       "1999",
       "LT",
       "7.4L",
-      "New"
+      "73,000 mi"
     ],
     "url": "https://bringatrailer.com/listing/1999-chevrolet-suburban-k2500-4/",
     "image": "data/img/car-0398e01c7d.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "134dce48"
   },
   "car-0a90ac74c1": {
     "id": "car-0a90ac74c1",
-    "price": 39299.0,
+    "price": 54990.0,
     "currency": "USD",
     "title": "Tesla Model 3",
     "tags": [
@@ -303,110 +525,143 @@
       "Performance",
       "New"
     ],
-    "url": "https://www.autotrader.com/cars-for-sale/2025/tesla/model-3/performance",
+    "url": "https://www.edmunds.com/tesla/model-3/2025/performance/",
     "image": "data/img/car-0a90ac74c1.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "85f4fa31"
   },
   "car-1": {
     "id": "car-1",
-    "price": 19800.0,
+    "price": 22816.0,
     "currency": "USD",
     "title": "Honda Civic",
     "tags": [
       "2021",
       "Sedan",
-      "LX",
-      "New"
+      "Sport",
+      "63,427 mi"
     ],
-    "url": null,
+    "url": "https://www.capitalone.com/cars/used-2021-honda-civic/sedan-in-sacramento-ca",
     "image": "data/img/car-1.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "00acdd43"
   },
   "car-10": {
     "id": "car-10",
-    "price": 64000.0,
+    "price": 55980.0,
     "currency": "USD",
     "title": "Rivian R1T",
     "tags": [
       "2023",
       "Adventure",
       "Quad-Motor",
-      "New"
+      "Used"
     ],
-    "url": null,
+    "url": "https://www.cargurus.com/Cars/l-Used-2023-Rivian-R1T-c32771",
     "image": "data/img/car-10.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "89022aa4"
+  },
+  "car-1530ffa2ba": {
+    "id": "car-1530ffa2ba",
+    "price": 27060.0,
+    "currency": "USD",
+    "title": "Ford Mustang",
+    "tags": [
+      "1968",
+      "50,000 mi",
+      "Coupe"
+    ],
+    "url": "https://bringatrailer.com/listing/1968-ford-mustang-420/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-1530ffa2ba.jpg",
+    "img_v": "3c1be01b"
   },
   "car-2": {
     "id": "car-2",
-    "price": 38500.0,
+    "price": 34777.0,
     "currency": "USD",
     "title": "Ford F-150",
     "tags": [
       "2022",
       "XLT",
       "SuperCrew",
-      "New",
+      "Used",
       "4WD"
     ],
-    "url": null,
+    "url": "https://www.cargurus.com/Cars/l-Used-2022-Ford-F-150-c32006",
     "image": "data/img/car-2.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "65ef1dd2"
   },
   "car-2eb6b3b761": {
     "id": "car-2eb6b3b761",
-    "price": 120000.0,
+    "price": 110045.0,
     "currency": "USD",
-    "title": "2020 Audi RS6 Avant Was Worth",
+    "title": "Audi RS6 Avant",
     "tags": [
+      "2021",
       "New"
     ],
-    "url": "https://www.caranddriver.com/reviews/a29974320/2020-audi-rs6-avant-drive/",
+    "url": "https://www.caranddriver.com/reviews/a34631077/2021-audi-rs6-avant-by-the-numbers/",
     "image": "data/img/car-2eb6b3b761.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "4b04ac8d"
   },
   "car-3": {
     "id": "car-3",
-    "price": 26400.0,
+    "price": 22815.0,
     "currency": "USD",
     "title": "Toyota RAV4",
     "tags": [
       "2020",
-      "XLE",
-      "New",
+      "Adventure",
+      "Used",
       "AWD"
     ],
-    "url": null,
+    "url": "https://www.cargurus.com/Cars/l-Used-2020-Toyota-RAV4-c29023",
     "image": "data/img/car-3.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "ddabd732"
   },
   "car-3301b602e6": {
     "id": "car-3301b602e6",
-    "price": 54990.0,
+    "price": 51500.0,
     "currency": "USD",
     "title": "BMW M3",
     "tags": [
-      "2019",
+      "2018",
       "Sedan",
-      "New"
+      "Used"
     ],
-    "url": "https://www.carvana.com/cars/2018-2019-bmw-m3-sedan?srsltid=AY6E960MMT-cxXzJO_GiBdJ-e766rmtwb5h83Cs7cw6zPUKHFsd0W3Yp",
+    "url": "https://www.kbb.com/bmw/m3/2018/",
     "image": "data/img/car-3301b602e6.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "8708efbb"
   },
   "car-4": {
     "id": "car-4",
-    "price": 34900.0,
+    "price": 32260.0,
     "currency": "USD",
     "title": "Tesla Model 3",
     "tags": [
       "2023",
       "Long Range",
-      "New"
+      "15,653 mi"
     ],
-    "url": null,
+    "url": "https://www.carfax.com/Used-2023-Tesla-Model-3-Long-Range_x52253",
     "image": "data/img/car-4.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "c912a262"
   },
   "car-5": {
     "id": "car-5",
@@ -416,39 +671,61 @@
     "tags": [
       "2019",
       "Carrera S",
-      "New"
+      "Used"
     ],
     "url": null,
     "image": "data/img/car-5.jpg",
-    "category": "cars"
+    "category": "cars",
+    "img_v": "efb6c7bc"
   },
   "car-5cef8a2814": {
     "id": "car-5cef8a2814",
-    "price": 26900.0,
+    "price": 24900.0,
     "currency": "USD",
     "title": "Ford F-150",
     "tags": [
       "2021",
-      "150 mi"
+      "XL",
+      "103,875 mi",
+      "4WD"
     ],
-    "url": "https://www.facebook.com/NoelDanielsMotorCompany/posts/2021-ford-f-150-miles-103875price-26900/1844611871002803/",
+    "url": "https://noeldaniels.cars/vdp/24580067/Used-2021-Ford-F150-for-sale-in-brandon-MS",
     "image": "data/img/car-5cef8a2814.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "8b7ca528"
   },
   "car-6": {
     "id": "car-6",
-    "price": 27900.0,
+    "price": 23263.0,
     "currency": "USD",
     "title": "Jeep Wrangler",
     "tags": [
       "2018",
       "Unlimited",
       "Sahara",
-      "New"
+      "Used"
     ],
-    "url": null,
+    "url": "https://www.jdpower.com/cars/2018/jeep/wrangler/utility-4d-sahara-4wd-v6",
     "image": "data/img/car-6.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "96137e31"
+  },
+  "car-6b24c75271": {
+    "id": "car-6b24c75271",
+    "price": 2440444.0,
+    "currency": "USD",
+    "title": "Ferrari F40",
+    "tags": [
+      "1992",
+      "11,000 mi"
+    ],
+    "url": "https://bringatrailer.com/listing/1992-ferrari-f40-2/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-6b24c75271.jpg",
+    "img_v": "c89711f7"
   },
   "car-7": {
     "id": "car-7",
@@ -458,11 +735,30 @@
     "tags": [
       "2022",
       "Club",
-      "New"
+      "Used"
     ],
     "url": null,
     "image": "data/img/car-7.jpg",
-    "category": "cars"
+    "category": "cars",
+    "img_v": "114bcf70"
+  },
+  "car-7b1d8fb8fa": {
+    "id": "car-7b1d8fb8fa",
+    "price": 8000.0,
+    "currency": "USD",
+    "title": "Volvo 240",
+    "tags": [
+      "1991",
+      "136,000 mi",
+      "Wagon",
+      "Automatic"
+    ],
+    "url": "https://bringatrailer.com/listing/1991-volvo-240-43/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-27",
+    "image": "data/img/car-7b1d8fb8fa.jpg",
+    "img_v": "91c60238"
   },
   "car-8": {
     "id": "car-8",
@@ -472,11 +768,12 @@
     "tags": [
       "2021",
       "Competition",
-      "New"
+      "Used"
     ],
     "url": null,
     "image": "data/img/car-8.jpg",
-    "category": "cars"
+    "category": "cars",
+    "img_v": "e4514aa3"
   },
   "car-9": {
     "id": "car-9",
@@ -487,11 +784,12 @@
       "2017",
       "2.5i",
       "Limited",
-      "New"
+      "Used"
     ],
     "url": null,
     "image": "data/img/car-9.jpg",
-    "category": "cars"
+    "category": "cars",
+    "img_v": "05a83643"
   },
   "car-981b208f39": {
     "id": "car-981b208f39",
@@ -502,11 +800,31 @@
       "2022",
       "GT4",
       "6-Speed",
-      "New"
+      "8,000 mi"
     ],
     "url": "https://bringatrailer.com/listing/2022-porsche-718-cayman-gt4-39/",
     "image": "data/img/car-981b208f39.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "42c3b396"
+  },
+  "car-9986d36eeb": {
+    "id": "car-9986d36eeb",
+    "price": 106000.0,
+    "currency": "USD",
+    "title": "Chevrolet Camaro",
+    "tags": [
+      "1969",
+      "54,000 mi",
+      "SS",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1969-chevrolet-camaro-531/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-29",
+    "image": "data/img/car-9986d36eeb.jpg",
+    "img_v": "383a2af0"
   },
   "car-9da29cd114": {
     "id": "car-9da29cd114",
@@ -515,41 +833,104 @@
     "title": "Mazda MX-5 Miata",
     "tags": [
       "2021",
+      "Club",
       "15,055 mi"
     ],
     "url": "https://www.edmunds.com/mazda/mx-5-miata/2021/",
     "image": "data/img/car-9da29cd114.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "5f9f1d5f"
   },
   "car-a96f69b435": {
     "id": "car-a96f69b435",
-    "price": 16908.0,
+    "price": 17962.0,
     "currency": "USD",
-    "title": "2018 Toyota RAV4",
+    "title": "Toyota RAV4",
     "tags": [
-      "New"
+      "2018",
+      "Adventure",
+      "Used",
+      "AWD"
     ],
-    "url": "https://www.cargurus.com/Cars/l-Used-2018-Toyota-RAV4-New-York-c26657_L22938",
+    "url": "https://www.cargurus.com/Cars/l-Used-2018-Toyota-RAV4-Adventure-AWD-t74775",
     "image": "data/img/car-a96f69b435.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "0c1a63f2"
+  },
+  "car-ac2b29c987": {
+    "id": "car-ac2b29c987",
+    "price": 2425000.0,
+    "currency": "USD",
+    "title": "McLaren P1",
+    "tags": [
+      "2015",
+      "130 mi",
+      "Hybrid",
+      "Coupe"
+    ],
+    "url": "https://www.broadarrowauctions.com/vehicles/am23_093/2015-mclaren-p1",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-ac2b29c987.jpg",
+    "img_v": "dd78a0b8"
+  },
+  "car-af22a4f9c7": {
+    "id": "car-af22a4f9c7",
+    "price": 205000.0,
+    "currency": "USD",
+    "title": "Porsche 911 Turbo",
+    "tags": [
+      "2022",
+      "4,300 mi",
+      "Coupe",
+      "AWD"
+    ],
+    "url": "https://bringatrailer.com/listing/2022-porsche-911-turbo-coupe-7/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-af22a4f9c7.jpg",
+    "img_v": "622f549f"
+  },
+  "car-b437e952fc": {
+    "id": "car-b437e952fc",
+    "price": 79500.0,
+    "currency": "USD",
+    "title": "Ford Bronco",
+    "tags": [
+      "1973",
+      "5,770 mi",
+      "302 V8",
+      "Manual"
+    ],
+    "url": "https://classics.autotrader.com/classic-cars/1973/ford/bronco/102730916",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-28",
+    "image": "data/img/car-b437e952fc.jpg",
+    "img_v": "6ef94bc8"
   },
   "car-dcbc8b444e": {
     "id": "car-dcbc8b444e",
-    "price": 23901.0,
+    "price": 20904.0,
     "currency": "USD",
     "title": "Toyota Camry",
     "tags": [
       "2022",
       "LE",
-      "57 mi"
+      "Used",
+      "AWD"
     ],
-    "url": "https://www.jdpower.com/cars/2022/toyota/camry/sedan-4d-le-awd",
+    "url": "https://www.jdpower.com/cars/2022/toyota/camry",
     "image": "data/img/car-dcbc8b444e.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "3322ab22"
   },
   "car-e3017068f4": {
     "id": "car-e3017068f4",
-    "price": 49998.0,
+    "price": 53950.0,
     "currency": "USD",
     "title": "Lexus RX 350",
     "tags": [
@@ -557,9 +938,65 @@
       "Premium Plus",
       "New"
     ],
-    "url": "https://www.carmax.com/car-financing",
+    "url": "https://www.lexusofportland.com/lexus-rx-trim-levels-prices/",
     "image": "data/img/car-e3017068f4.jpg",
-    "category": "cars"
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "img_v": "c77d42b4"
+  },
+  "car-ee212662e6": {
+    "id": "car-ee212662e6",
+    "price": 5600.0,
+    "currency": "USD",
+    "title": "Chevrolet Corvette",
+    "tags": [
+      "1984",
+      "105,000 mi",
+      "Z51",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1984-chevrolet-corvette-coupe-76/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-30",
+    "image": "data/img/car-ee212662e6.jpg",
+    "img_v": "bcb2feb4"
+  },
+  "car-f090ba6c1a": {
+    "id": "car-f090ba6c1a",
+    "price": 65507.0,
+    "currency": "USD",
+    "title": "Acura Integra",
+    "tags": [
+      "2001",
+      "30,450 mi",
+      "Type R",
+      "Manual"
+    ],
+    "url": "https://live.dupontregistry.com/auction/2001-acura-integratyperdupontdrop2hourauction-2227",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-f090ba6c1a.jpg",
+    "img_v": "a8b1fbae",
+    "set": "2026-12-26"
+  },
+  "food-041aaf7af0": {
+    "id": "food-041aaf7af0",
+    "price": 13.48,
+    "currency": "USD",
+    "title": "Illy Classico Ground Espresso",
+    "tags": [
+      "250 g",
+      "Medium Roast",
+      "Espresso"
+    ],
+    "url": "https://www.wholefoodsmarket.com/grocery/product/illy-illy-ground-espresso-coffee-classico-medium-roast-8-8-oz-100-arabica-premium-italian-coffee-pre-ground-for-espresso-machines-b00dtr9r9q",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/food-041aaf7af0_0.png",
+    "raw_image": "data/img/food-041aaf7af0.jpg",
+    "cutout": true,
+    "img_v": "442b8e46"
   },
   "food-32e09e0ba4": {
     "id": "food-32e09e0ba4",
@@ -568,13 +1005,123 @@
     "title": "Gusta Italian Durum Spaghetti",
     "tags": [
       "2,000 g",
+      "4 Pack",
       "Slow-Dried"
     ],
     "url": null,
     "image": "images/cutouts/food-32e09e0ba4_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/food-32e09e0ba4.jpg"
+    "raw_image": "data/img/food-32e09e0ba4.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "598a021e"
+  },
+  "food-44c45cfa18": {
+    "id": "food-44c45cfa18",
+    "price": 5.47,
+    "currency": "USD",
+    "title": "Lotus Biscoff Creamy Cookie Butter",
+    "tags": [
+      "400 g",
+      "Vegan"
+    ],
+    "url": "https://www.walmart.com/ip/Lotus-Biscoff-Creamy-Cookie-Butter-14-1-oz/19857695",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-29",
+    "image": "images/cutouts/food-44c45cfa18_0.png",
+    "raw_image": "data/img/food-44c45cfa18.png",
+    "cutout": true,
+    "img_v": "13815d19"
+  },
+  "food-5adc4aa378": {
+    "id": "food-5adc4aa378",
+    "price": 3.99,
+    "currency": "USD",
+    "title": "Krusteaz Buttermilk Pancake & Waffle Mix",
+    "tags": [
+      "907 g",
+      "Buttermilk"
+    ],
+    "url": "https://delivery.reasors.com/store/reasors/products/37133-krusteaz-light-fluffy-buttermilk-complete-pancake-mix-32-oz",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-26",
+    "image": "images/cutouts/food-5adc4aa378_0.png",
+    "raw_image": "data/img/food-5adc4aa378.jpg",
+    "cutout": true,
+    "img_v": "9ced39cd"
+  },
+  "food-63340bb4df": {
+    "id": "food-63340bb4df",
+    "price": 8.99,
+    "currency": "USD",
+    "title": "Dave's Killer Bread 21 Whole Grains and Seeds",
+    "tags": [
+      "765 g",
+      "Organic"
+    ],
+    "url": "https://www.safeway.com/shop/pd/daves-killer-bread-21-whole-grains-and-seeds-whole-grain-organic-bread-27-oz/960038380",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-28",
+    "image": "images/cutouts/food-63340bb4df_0.png",
+    "raw_image": "data/img/food-63340bb4df.jpg",
+    "cutout": true,
+    "img_v": "b44fa3f3"
+  },
+  "food-71e82b2c74": {
+    "id": "food-71e82b2c74",
+    "price": 9.99,
+    "currency": "USD",
+    "title": "Rao's Homemade Marinara Sauce",
+    "tags": [
+      "680 g",
+      "Pasta Sauce"
+    ],
+    "url": "https://www.walmart.com/ip/Rao-s-Homemade-Marinara-Sauce-Low-Carb-All-Natural-Spaghetti-Sauce-24-Oz/31008715",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/food-71e82b2c74_0.png",
+    "raw_image": "data/img/food-71e82b2c74.jpg",
+    "cutout": true,
+    "img_v": "bc0172d8"
+  },
+  "food-8dd8237ef6": {
+    "id": "food-8dd8237ef6",
+    "price": 5.99,
+    "currency": "USD",
+    "title": "Miyoko's Creamery European Style Cultured Vegan Butter",
+    "tags": [
+      "227 g",
+      "Organic",
+      "Vegan"
+    ],
+    "url": "https://shop.newseasonsmarket.com/store/new-seasons-market/products/21165564-miyokos-creamery-vegan-butter-european-style-unsalted-cultured-8-oz",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-27",
+    "image": "images/cutouts/food-8dd8237ef6_0.png",
+    "raw_image": "data/img/food-8dd8237ef6.jpg",
+    "cutout": true,
+    "img_v": "3f2bb8d2"
+  },
+  "food-9e79253e71": {
+    "id": "food-9e79253e71",
+    "price": 14.99,
+    "currency": "USD",
+    "title": "Regalis Foods Black Truffle Butter",
+    "tags": [
+      "113 g"
+    ],
+    "url": "https://www.regalisfoods.com/products/black-truffle-butter-84",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-30",
+    "image": "images/cutouts/food-9e79253e71_0.png",
+    "raw_image": "data/img/food-9e79253e71.jpg",
+    "cutout": true,
+    "img_v": "bddb4f43"
   },
   "food-d3bb3139ae": {
     "id": "food-d3bb3139ae",
@@ -588,7 +1135,8 @@
     "image": "images/cutouts/food-d3bb3139ae_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/food-d3bb3139ae.jpg"
+    "raw_image": "data/img/food-d3bb3139ae.jpg",
+    "img_v": "e5c8fccd"
   },
   "food-d54a457c2d": {
     "id": "food-d54a457c2d",
@@ -596,13 +1144,49 @@
     "currency": "USD",
     "title": "Planet Oat Unsweetened Oatmilk",
     "tags": [
-      "540 mL"
+      "946 mL"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=milk+oat+carton&prds=localAnnotatedOfferId:1,catalogid:721876177314247774,gpcid:10987537049044999217,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/food-d54a457c2d_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/food-d54a457c2d.jpg"
+    "raw_image": "data/img/food-d54a457c2d.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "a6d42993"
+  },
+  "food-e4db1d4840": {
+    "id": "food-e4db1d4840",
+    "price": 1.88,
+    "currency": "USD",
+    "title": "Barilla Penne Pasta",
+    "tags": [
+      "454 g",
+      "Pasta"
+    ],
+    "url": "https://www.walmart.com/ip/Barilla-Classic-Non-GMO-Kosher-Certified-Penne-Pasta-16-oz/10309178",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/food-e4db1d4840_0.png",
+    "raw_image": "data/img/food-e4db1d4840.jpg",
+    "cutout": true,
+    "img_v": "2a9a4bad"
+  },
+  "food-f03346b819": {
+    "id": "food-f03346b819",
+    "price": 2.56,
+    "currency": "USD",
+    "title": "San Pellegrino Sparkling Natural Mineral Water",
+    "tags": [
+      "750 mL",
+      "Mineral Water"
+    ],
+    "url": "https://www.walmart.com/ip/San-Pellegrino-Sparkling-Natural-Mineral-Water-25-3-fl-oz/15716581",
+    "category": "food",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/food-f03346b819_0.png",
+    "raw_image": "data/img/food-f03346b819.jpg",
+    "cutout": true,
+    "img_v": "272d761f"
   },
   "op-349537": {
     "id": "op-349537",
@@ -616,13 +1200,15 @@
     "image": "images/cutouts/op-349537_0.png",
     "category": "food",
     "raw_image": "data/img/op-349537.jpg",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "730e049a"
   },
   "op-350118": {
     "id": "op-350118",
     "price": 5.99,
     "currency": "USD",
-    "title": "Traditional Feta Cheese",
+    "title": "Athenos Traditional Feta Cheese",
     "tags": [
       "227 g",
       "Chunk"
@@ -630,12 +1216,14 @@
     "url": "https://prices.openfoodfacts.org/prices/350118",
     "image": "images/cutouts/op-350118_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-350118.jpg",
     "cutout": true,
-    "raw_image": "data/img/op-350118.jpg"
+    "img_v": "bd4d6119"
   },
   "op-354082": {
     "id": "op-354082",
-    "price": 9.16,
+    "price": 10.99,
     "currency": "USD",
     "title": "Tête de Moine Swiss Cheese Rosettes",
     "tags": [
@@ -644,14 +1232,16 @@
     "url": "https://prices.openfoodfacts.org/prices/354082",
     "image": "images/cutouts/op-354082_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-354082.jpg",
     "cutout": true,
-    "raw_image": "data/img/op-354082.jpg"
+    "img_v": "9937246c"
   },
   "op-354739": {
     "id": "op-354739",
     "price": 7.99,
     "currency": "USD",
-    "title": "2% Milk",
+    "title": "Pioneer Pastures Ultra-Filtered 2% Milk",
     "tags": [
       "1,740 mL"
     ],
@@ -659,13 +1249,15 @@
     "image": "images/cutouts/op-354739_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/op-354739.jpg"
+    "raw_image": "data/img/op-354739.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "4180db7a"
   },
   "op-369563": {
     "id": "op-369563",
     "price": 23.99,
     "currency": "USD",
-    "title": "Rosé Wine",
+    "title": "Avaline Rosé Wine",
     "tags": [
       "750 mL"
     ],
@@ -673,7 +1265,9 @@
     "image": "images/cutouts/op-369563_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/op-369563.jpg"
+    "raw_image": "data/img/op-369563.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "6cdf5cf1"
   },
   "op-373435": {
     "id": "op-373435",
@@ -688,11 +1282,13 @@
     "image": "images/cutouts/op-373435_0.png",
     "category": "food",
     "raw_image": "data/img/op-373435.jpg",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "1fec32ef"
   },
   "op-373440": {
     "id": "op-373440",
-    "price": 8.19,
+    "price": 9.99,
     "currency": "USD",
     "title": "Jeni's Double Dough Ice Cream",
     "tags": [
@@ -701,22 +1297,27 @@
     "url": "https://prices.openfoodfacts.org/prices/373440",
     "image": "images/cutouts/op-373440_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-373440.jpg",
     "cutout": true,
-    "raw_image": "data/img/op-373440.jpg"
+    "img_v": "ff918eba"
   },
   "op-374602": {
     "id": "op-374602",
     "price": 2.5,
     "currency": "USD",
-    "title": "Mochi Bubble Milk Tea",
+    "title": "Taiwan Dessert Bubble Milk Tea Mochi",
     "tags": [
-      "315 mL"
+      "210 g",
+      "6 Pieces"
     ],
     "url": "https://prices.openfoodfacts.org/prices/374602",
     "image": "images/cutouts/op-374602_0.png",
     "category": "food",
     "raw_image": "data/img/op-374602.jpg",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "361ddad1"
   },
   "op-374614": {
     "id": "op-374614",
@@ -724,13 +1325,16 @@
     "currency": "USD",
     "title": "Crunchy Strawberry Pocky",
     "tags": [
-      "70 g"
+      "51 g",
+      "2 Packs"
     ],
     "url": "https://prices.openfoodfacts.org/prices/374614",
     "image": "images/cutouts/op-374614_0.png",
     "category": "food",
     "raw_image": "data/img/op-374614.jpg",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "26a5677d"
   },
   "op-375329": {
     "id": "op-375329",
@@ -744,39 +1348,45 @@
     "image": "images/cutouts/op-375329_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/op-375329.jpg"
+    "raw_image": "data/img/op-375329.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "629d70b2"
   },
   "op-375350": {
     "id": "op-375350",
-    "price": 4.5,
+    "price": 4.99,
     "currency": "USD",
-    "title": "Chesapeake Dark Chocolate Pecan",
+    "title": "Pepperidge Farm Chesapeake Dark Chocolate Pecan Cookies",
     "tags": [
       "204 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375350",
     "image": "images/cutouts/op-375350_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-375350.jpg",
     "cutout": true,
-    "raw_image": "data/img/op-375350.jpg"
+    "img_v": "fc773d08"
   },
   "op-375359": {
     "id": "op-375359",
-    "price": 16.99,
+    "price": 17.99,
     "currency": "USD",
-    "title": "Cabernet Sauvignon",
+    "title": "J. Lohr Cabernet Sauvignon",
     "tags": [
       "750 mL"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375359",
     "image": "images/cutouts/op-375359_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-375359.png",
     "cutout": true,
-    "raw_image": "data/img/op-375359.jpg"
+    "img_v": "e87c80a4"
   },
   "op-375373": {
     "id": "op-375373",
-    "price": 4.5,
+    "price": 4.99,
     "currency": "USD",
     "title": "Pepperidge Farm Santa Cruz Oatmeal Raisin Cookies",
     "tags": [
@@ -785,22 +1395,26 @@
     "url": "https://prices.openfoodfacts.org/prices/375373",
     "image": "images/cutouts/op-375373_0.png",
     "category": "food",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-375373.jpg",
     "cutout": true,
-    "raw_image": "data/img/op-375373.jpg"
+    "img_v": "4b59bca6"
   },
   "op-375615": {
     "id": "op-375615",
     "price": 7.99,
     "currency": "USD",
-    "title": "Traditional Medicinals Throat Coat",
+    "title": "Traditional Medicinals Throat Coat Lemon Echinacea Tea",
     "tags": [
       "32 g"
     ],
     "url": "https://prices.openfoodfacts.org/prices/375615",
     "image": "images/cutouts/op-375615_0.png",
     "category": "food",
-    "raw_image": "data/img/op-375615.jpg",
-    "cutout": true
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/op-375615.png",
+    "cutout": true,
+    "img_v": "2be25001"
   },
   "op-375970": {
     "id": "op-375970",
@@ -814,7 +1428,9 @@
     "image": "images/cutouts/op-375970_0.png",
     "category": "food",
     "raw_image": "data/img/op-375970.jpg",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "3372e678"
   },
   "op-376962": {
     "id": "op-376962",
@@ -828,13 +1444,15 @@
     "image": "images/cutouts/op-376962_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/op-376962.jpg"
+    "raw_image": "data/img/op-376962.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "3b629e6f"
   },
   "op-376977": {
     "id": "op-376977",
     "price": 3.38,
     "currency": "USD",
-    "title": "Huy Fong Sriracha Hot Chili Sauce",
+    "title": "Huy Fong Sriracha Ketchup",
     "tags": [
       "566 g"
     ],
@@ -842,46 +1460,26 @@
     "image": "images/cutouts/op-376977_0.png",
     "category": "food",
     "cutout": true,
-    "raw_image": "data/img/op-376977.jpg"
+    "raw_image": "data/img/op-376977.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "31192986"
   },
-  "prop-10": {
-    "id": "prop-10",
-    "price": 1690000.0,
+  "prop-13bb5cb45b": {
+    "id": "prop-13bb5cb45b",
+    "price": 975000.0,
     "currency": "USD",
-    "title": "Contemporary Luxury Home - Scottsdale, AZ",
+    "title": "Greek Revival Plantation Home - Natchez, MS",
     "tags": [
-      "5 Bed",
-      "4.5 Bath"
+      "4 Bed",
+      "3 Bath",
+      "6,676 sq ft",
+      "1860 Built"
     ],
-    "url": null,
-    "image": "data/img/prop-10.jpg",
-    "category": "property"
-  },
-  "prop-2": {
-    "id": "prop-2",
-    "price": 475000.0,
-    "currency": "USD",
-    "title": "Suburban Ranch - Austin, TX",
-    "tags": [
-      "3 Bed",
-      "2 Bath"
-    ],
-    "url": null,
-    "image": "data/img/prop-2.jpg",
-    "category": "property"
-  },
-  "prop-3": {
-    "id": "prop-3",
-    "price": 2450000.0,
-    "currency": "USD",
-    "title": "Victorian Home - San Francisco, CA",
-    "tags": [
-      "5 Bed",
-      "4 Bath"
-    ],
-    "url": null,
-    "image": "data/img/prop-3.jpg",
-    "category": "property"
+    "url": "https://www.zillow.com/homedetails/131-Winchester-Rd-Natchez-MS-39120/77921309_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-13bb5cb45b.jpg",
+    "img_v": "30c6e0b5"
   },
   "prop-31fd6a4e3b": {
     "id": "prop-31fd6a4e3b",
@@ -891,11 +1489,13 @@
     "tags": [
       "3 Bed",
       "2.5 Bath",
-      "1196 sq ft"
+      "1,196 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/3033-Benchmark-Dr_Columbus_OH_43219_M41158-75614",
     "image": "data/img/prop-31fd6a4e3b.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "b48f1268"
   },
   "prop-3a001c6a41": {
     "id": "prop-3a001c6a41",
@@ -905,11 +1505,13 @@
     "tags": [
       "3 Bed",
       "2 Bath",
-      "1455 sq ft"
+      "1,455 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/915-W-300-S_Salt-Lake-City_UT_84104_M16318-67508",
     "image": "data/img/prop-3a001c6a41.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "1233e541"
   },
   "prop-3a823e4f84": {
     "id": "prop-3a823e4f84",
@@ -919,143 +1521,251 @@
     "tags": [
       "5 Bed",
       "3.5 Bath",
-      "3600 sq ft"
+      "3,600 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/855-Flamingo-Dr-SW_Atlanta_GA_30311_M53760-96090",
     "image": "data/img/prop-3a823e4f84.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "954ab4bc"
   },
-  "prop-4": {
-    "id": "prop-4",
-    "price": 389000.0,
+  "prop-566313c5c8": {
+    "id": "prop-566313c5c8",
+    "price": 547900.0,
     "currency": "USD",
-    "title": "Colonial Home - Columbus, OH",
+    "title": "Barndominium - Waco, TX",
     "tags": [
       "4 Bed",
-      "2.5 Bath"
+      "4 Bath",
+      "3,400 sq ft",
+      "2021 built"
     ],
-    "url": null,
-    "image": "data/img/prop-4.jpg",
-    "category": "property"
+    "url": "https://www.zillow.com/homedetails/210-Pamela-Ave-Waco-TX-76705/97673319_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-30",
+    "image": "data/img/prop-566313c5c8.jpg",
+    "img_v": "ea6b6a8f"
   },
-  "prop-5": {
-    "id": "prop-5",
-    "price": 540000.0,
+  "prop-6334e2c2bc": {
+    "id": "prop-6334e2c2bc",
+    "price": 3750000.0,
     "currency": "USD",
-    "title": "Brick Bungalow - Denver, CO",
+    "title": "Brick Townhouse - Brooklyn, NY",
     "tags": [
-      "3 Bed",
-      "2 Bath"
+      "Townhouse",
+      "5 Bed",
+      "3 Bath",
+      "3,780 sq ft",
+      "1852 Built"
     ],
-    "url": null,
-    "image": "data/img/prop-5.jpg",
-    "category": "property"
+    "url": "https://www.zillow.com/homedetails/217-Dean-St-Brooklyn-NY-11217/30566838_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-6334e2c2bc.jpg",
+    "img_v": "d02b5686"
   },
-  "prop-6": {
-    "id": "prop-6",
-    "price": 825000.0,
+  "prop-642b23e06d": {
+    "id": "prop-642b23e06d",
+    "price": 14500000.0,
     "currency": "USD",
-    "title": "Modern Farmhouse - Nashville, TN",
+    "title": "Historic Townhouse - Boston, MA",
+    "tags": [
+      "Townhouse",
+      "4 Bed",
+      "6 Bath",
+      "7,424 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/22-Louisburg-Sq-Boston-MA-02108/59173480_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-642b23e06d.jpg",
+    "img_v": "3fa706b8"
+  },
+  "prop-69fd85350c": {
+    "id": "prop-69fd85350c",
+    "price": 4200000.0,
+    "currency": "USD",
+    "title": "Mediterranean Revival - Coral Gables, FL",
+    "tags": [
+      "5 Bed",
+      "4.5 Bath",
+      "3,386 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/1140-Asturia-Ave-Coral-Gables-FL-33134/43909719_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-69fd85350c.jpg",
+    "img_v": "6f670f6e"
+  },
+  "prop-73e958f018": {
+    "id": "prop-73e958f018",
+    "price": 692000.0,
+    "currency": "USD",
+    "title": "Craftsman Home - Portland, OR",
     "tags": [
       "4 Bed",
-      "3.5 Bath"
+      "2 Bath",
+      "2,580 sq ft",
+      "1920 Built"
     ],
-    "url": null,
-    "image": "data/img/prop-6.jpg",
-    "category": "property"
+    "url": "https://www.zillow.com/homedetails/5465-SW-Scholls-Ferry-Rd-Portland-OR-97225/48628815_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-73e958f018.jpg",
+    "img_v": "29d0c53f"
   },
-  "prop-6d91bfe2a2": {
-    "id": "prop-6d91bfe2a2",
-    "price": 1575000.0,
+  "prop-825b5d127d": {
+    "id": "prop-825b5d127d",
+    "price": 350000.0,
     "currency": "USD",
-    "title": "Single-Family Home - Charleston, SC",
-    "tags": [
-      "3 Bed",
-      "5 Bath",
-      "920 sq ft"
-    ],
-    "url": "https://www.redfin.com/city/13096/SC/North-Charleston/amenity/2+5+baths",
-    "image": "data/img/prop-6d91bfe2a2.jpg",
-    "category": "property"
-  },
-  "prop-7": {
-    "id": "prop-7",
-    "price": 910000.0,
-    "currency": "USD",
-    "title": "Mid-Century Modern Home - Palm Springs, CA",
+    "title": "Modified A-Frame Cabin - Big Bear Lake, CA",
     "tags": [
       "2 Bed",
-      "2 Bath"
+      "1 Bath",
+      "896 sq ft"
     ],
-    "url": null,
-    "image": "data/img/prop-7.jpg",
-    "category": "property"
+    "url": "https://www.zillow.com/homedetails/42575-Cedar-Ave-Big-Bear-Lake-CA-92315/17619850_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-27",
+    "image": "data/img/prop-825b5d127d.jpg",
+    "img_v": "fbb559a3"
   },
-  "prop-8": {
-    "id": "prop-8",
-    "price": 1150000.0,
+  "prop-86c1324ed3": {
+    "id": "prop-86c1324ed3",
+    "price": 2200000.0,
     "currency": "USD",
-    "title": "Tudor Revival Home - Seattle, WA",
+    "title": "Victorian - Cape May, NJ",
     "tags": [
-      "4 Bed",
-      "3 Bath"
+      "6 Bed",
+      "6 Bath",
+      "3,114 sq ft",
+      "1872 Built"
     ],
-    "url": null,
-    "image": "data/img/prop-8.jpg",
-    "category": "property"
+    "url": "https://www.desatnickrealestate.com/buy/824-stockton-cape-may-nj-08204-fa331239302befcd1aafa7a6",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-86c1324ed3.jpg",
+    "img_v": "c7fdec87"
   },
   "prop-8b887b7b7e": {
     "id": "prop-8b887b7b7e",
     "price": 169900.0,
     "currency": "USD",
-    "title": "Home - Indianapolis, IN",
+    "title": "Condo - Indianapolis, IN",
     "tags": [
       "2 Bed",
       "1.5 Bath",
-      "1080 sq ft"
+      "1,080 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/3189-Sandpiper-North-Dr_Indianapolis_IN_46268_M40770-50094",
     "image": "data/img/prop-8b887b7b7e.jpg",
-    "category": "property"
-  },
-  "prop-9": {
-    "id": "prop-9",
-    "price": 760000.0,
-    "currency": "USD",
-    "title": "Spanish Mediterranean Villa - Tampa, FL",
-    "tags": [
-      "3 Bed",
-      "2.5 Bath"
-    ],
-    "url": null,
-    "image": "data/img/prop-9.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "cbd20bf8"
   },
   "prop-986a8b1a9f": {
     "id": "prop-986a8b1a9f",
     "price": 475000.0,
     "currency": "USD",
-    "title": "Home - Atlanta, GA",
+    "title": "Townhome - Atlanta, GA",
     "tags": [
       "3 Bed",
-      "4 Bath"
+      "3.5 Bath",
+      "2,575 sq ft"
     ],
     "url": "https://www.zillow.com/homedetails/707-Banton-Dr-Atlanta-GA-30318/337629261_zpid/",
     "image": "data/img/prop-986a8b1a9f.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "13d66fb7"
   },
   "prop-9e17c16ea9": {
     "id": "prop-9e17c16ea9",
     "price": 400000.0,
     "currency": "USD",
-    "title": "Home - Denver, CO",
+    "title": "Condo - Denver, CO",
     "tags": [
       "1 Bed",
-      "1 Bath"
+      "1 Bath",
+      "794 sq ft"
     ],
     "url": "https://www.zillow.com/homedetails/2525-15th-St-UNIT-2D-Denver-CO-80211/54891621_zpid/",
     "image": "data/img/prop-9e17c16ea9.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "49692c1d"
+  },
+  "prop-9ecfe1324e": {
+    "id": "prop-9ecfe1324e",
+    "price": 395000.0,
+    "currency": "USD",
+    "title": "Cape Cod Cottage - Cape May, NJ",
+    "tags": [
+      "2 Bed",
+      "2 Bath",
+      "1,024 sq ft",
+      "1957 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/381-Route-9-Cape-May-NJ-08204/38345867_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-9ecfe1324e.jpg",
+    "img_v": "13a0403c"
+  },
+  "prop-9ed6237649": {
+    "id": "prop-9ed6237649",
+    "price": 439900.0,
+    "currency": "USD",
+    "title": "Ranch Home - Lancaster, PA",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "2,032 sq ft",
+      "1963 built"
+    ],
+    "url": "https://www.zillow.com/homedetails/2460-Honeysuckle-Ln-Lancaster-PA-17603/9746761_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-28",
+    "image": "data/img/prop-9ed6237649.jpg",
+    "img_v": "7d42c923"
+  },
+  "prop-a10cbf2b85": {
+    "id": "prop-a10cbf2b85",
+    "price": 599900.0,
+    "currency": "USD",
+    "title": "Ranch Home - Nashville, TN",
+    "tags": [
+      "3 Bed",
+      "2 Bath",
+      "1,812 sq ft",
+      "1950 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/2520-Sheridan-Rd-Nashville-TN-37206/331678910_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-a10cbf2b85.jpg",
+    "img_v": "b7fdc572"
+  },
+  "prop-a1bcddd350": {
+    "id": "prop-a1bcddd350",
+    "price": 214900.0,
+    "currency": "USD",
+    "title": "Row House - Baltimore, MD",
+    "tags": [
+      "2 Bed",
+      "1.5 Bath",
+      "1,410 sq ft",
+      "1920"
+    ],
+    "url": "https://www.coldwellbankerhomes.com/md/baltimore/1012-w-41-street-st/pid_74120075/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-29",
+    "image": "data/img/prop-a1bcddd350.jpg",
+    "img_v": "aec1880c"
   },
   "prop-a87334a7e7": {
     "id": "prop-a87334a7e7",
@@ -1065,11 +1775,30 @@
     "tags": [
       "6 Bed",
       "3 Bath",
-      "120 sq ft"
+      "1,632 sq ft"
     ],
-    "url": "https://www.redfin.com/neighborhood/569054/GA/Savannah/Carver-Heights",
+    "url": "https://www.zillow.com/homedetails/1000-Googe-St-Savannah-GA-31415/14158146_zpid/",
     "image": "data/img/prop-a87334a7e7.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "56c3abb8"
+  },
+  "prop-aa114ca32d": {
+    "id": "prop-aa114ca32d",
+    "price": 6600000.0,
+    "currency": "USD",
+    "title": "Contemporary Penthouse - Chicago, IL",
+    "tags": [
+      "5 Bed",
+      "5 Bath",
+      "8,727 sq ft",
+      "2009 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/60-E-Monroe-St-6901-6902-Chicago-IL-60603/466533643_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-aa114ca32d.jpg",
+    "img_v": "a570ce35"
   },
   "prop-b0dba95869": {
     "id": "prop-b0dba95869",
@@ -1079,11 +1808,100 @@
     "tags": [
       "2 Bed",
       "2.5 Bath",
-      "1678 sq ft"
+      "1,678 sq ft"
     ],
     "url": "https://www.realtor.com/realestateandhomes-detail/10933-S-Riverside-Dr_Portland_OR_97219_M15705-24802",
     "image": "data/img/prop-b0dba95869.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "0ab424f9"
+  },
+  "prop-c1015d84a8": {
+    "id": "prop-c1015d84a8",
+    "price": 11500000.0,
+    "currency": "USD",
+    "title": "Desert Contemporary - Paradise Valley, AZ",
+    "tags": [
+      "6 Bed",
+      "8 Bath",
+      "8,009 sq ft",
+      "2024 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/8020-N-64th-Pl-Paradise-Valley-AZ-85253/7860165_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-26",
+    "image": "data/img/prop-c1015d84a8.jpg",
+    "img_v": "2a0c2af1"
+  },
+  "prop-cc84ac8e0c": {
+    "id": "prop-cc84ac8e0c",
+    "price": 13900000.0,
+    "currency": "USD",
+    "title": "Mountain Chalet - Aspen, CO",
+    "tags": [
+      "2 Bed",
+      "2 Bath",
+      "1,136 sq ft",
+      "10.38 acres",
+      "2026 Built"
+    ],
+    "url": "https://www.christyaspen.com/property/1221-richmond-hill-road-aspen-co-81611/113219744/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-cc84ac8e0c.jpg",
+    "img_v": "e21fccef"
+  },
+  "prop-df0435df56": {
+    "id": "prop-df0435df56",
+    "price": 839900.0,
+    "currency": "USD",
+    "title": "Ranch Style Home - Boise, ID",
+    "tags": [
+      "3 Bed",
+      "2 Bath",
+      "1,557 sq ft",
+      "1957"
+    ],
+    "url": "https://www.zillow.com/homedetails/1317-W-Ranch-Rd-Boise-ID-83702/79595040_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-df0435df56.jpg",
+    "img_v": "3dc5d5c0"
+  },
+  "prop-e062223e00": {
+    "id": "prop-e062223e00",
+    "price": 2599000.0,
+    "currency": "USD",
+    "title": "Adobe Pueblo Revival Home - Santa Fe, NM",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "4,063 sq ft",
+      "1922 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/586-Camino-Del-Monte-Sol-Santa-Fe-NM-87505/6829601_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-e062223e00.jpg",
+    "img_v": "b8670535"
+  },
+  "prop-e1526d6f55": {
+    "id": "prop-e1526d6f55",
+    "price": 124900.0,
+    "currency": "USD",
+    "title": "Creole Cottage - New Orleans, LA",
+    "tags": [
+      "3 Bed",
+      "1 Bath",
+      "1,411 sq ft",
+      "1912 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/1935-Lapeyrouse-St-New-Orleans-LA-70116/148978966_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-e1526d6f55.jpg",
+    "img_v": "3fd74fe8"
   },
   "prop-e34f41ec76": {
     "id": "prop-e34f41ec76",
@@ -1093,29 +1911,50 @@
     "tags": [
       "3 Bed",
       "1.5 Bath",
-      "1232 sq ft"
+      "1,232 sq ft"
     ],
     "url": "https://www.redfin.com/PA/Pittsburgh/2439-Red-Oak-Dr-15220/home/74699239",
     "image": "data/img/prop-e34f41ec76.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "5453ac56"
+  },
+  "prop-f4b6c472b0": {
+    "id": "prop-f4b6c472b0",
+    "price": 485000.0,
+    "currency": "USD",
+    "title": "Farmhouse - Huntington, VT",
+    "tags": [
+      "4 Bed",
+      "3 Bath",
+      "2,308 sq ft",
+      "1852 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/4804-Main-Rd-Huntington-VT-05462/220857387_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-f4b6c472b0.jpg",
+    "img_v": "2e80d178"
   },
   "prop-fb522d1403": {
     "id": "prop-fb522d1403",
     "price": 257990.0,
     "currency": "USD",
-    "title": "Home - Indianapolis, IN",
+    "title": "New Construction Home - Indianapolis, IN",
     "tags": [
       "4 Bed",
       "2.5 Bath",
-      "728 sq ft"
+      "1,686 sq ft"
     ],
-    "url": "https://www.redfin.com/neighborhood/191026/IN/Indianapolis/Five-Points",
+    "url": "https://www.davishomes.com/indianapolis/ridgefield/madison/",
     "image": "data/img/prop-fb522d1403.jpg",
-    "category": "property"
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "img_v": "6bc92ff1"
   },
   "sc-000df84aff": {
     "id": "sc-000df84aff",
-    "price": 176.7,
+    "price": 142.0,
     "currency": "USD",
     "title": "Chanel Allure Homme Sport",
     "tags": [
@@ -1126,22 +1965,45 @@
     "image": "images/cutouts/sc-000df84aff_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-000df84aff.jpg"
+    "raw_image": "data/img/sc-000df84aff.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "8876b158"
+  },
+  "sc-05a4603cd8": {
+    "id": "sc-05a4603cd8",
+    "price": 135.0,
+    "currency": "USD",
+    "title": "Estée Lauder Advanced Night Repair Serum",
+    "tags": [
+      "50 mL",
+      "Hyaluronic Acid",
+      "Peptides"
+    ],
+    "url": "https://www.esteelauder.com/product/689/77491/product-catalog/skincare/repair-serum/advanced-night-repair-serum/synchronized-multi-recovery-complex",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-26",
+    "image": "images/cutouts/sc-05a4603cd8_0.png",
+    "raw_image": "data/img/sc-05a4603cd8.jpg",
+    "cutout": true,
+    "img_v": "2365ce28"
   },
   "sc-10": {
     "id": "sc-10",
-    "price": 365.0,
+    "price": 495.0,
     "currency": "USD",
     "title": "Baccarat Rouge 540",
     "tags": [
       "70 mL",
-      "Eau de Parfum"
+      "Extrait de Parfum"
     ],
-    "url": null,
+    "url": "https://www.franciskurkdjian.com/us-en",
     "image": "images/cutouts/sc-10_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-10.jpg"
+    "raw_image": "data/img/sc-10.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "e29325f8"
   },
   "sc-123bf7b358": {
     "id": "sc-123bf7b358",
@@ -1155,21 +2017,25 @@
     "image": "images/cutouts/sc-123bf7b358_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-123bf7b358.jpg"
+    "raw_image": "data/img/sc-123bf7b358.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "7aa3752d"
   },
   "sc-2": {
     "id": "sc-2",
     "price": 390.0,
     "currency": "USD",
-    "title": "La Mer Crème de la Mer",
+    "title": "La Mer The Moisturizing Soft Cream",
     "tags": [
       "60 mL"
     ],
     "url": null,
     "image": "images/cutouts/sc-2_0.png",
     "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/sc-2.jpg",
     "cutout": true,
-    "raw_image": "data/img/sc-2.jpg"
+    "img_v": "14a4a5b4"
   },
   "sc-31859dab7b": {
     "id": "sc-31859dab7b",
@@ -1183,8 +2049,10 @@
     "url": "https://www.google.com/search?ibp=oshop&q=anti+aging+eye+cream&prds=localAnnotatedOfferId:1,catalogid:9136202092427148028,gpcid:13797846256684741782,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-31859dab7b_0.png",
     "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/sc-31859dab7b.png",
     "cutout": true,
-    "raw_image": "data/img/sc-31859dab7b.jpg"
+    "img_v": "ed2e2c81"
   },
   "sc-33592c706e": {
     "id": "sc-33592c706e",
@@ -1199,7 +2067,9 @@
     "image": "images/cutouts/sc-33592c706e_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-33592c706e.jpg"
+    "raw_image": "data/img/sc-33592c706e.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "79ca275f"
   },
   "sc-38229eb45f": {
     "id": "sc-38229eb45f",
@@ -1213,7 +2083,8 @@
     "image": "images/cutouts/sc-38229eb45f_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-38229eb45f.jpg"
+    "raw_image": "data/img/sc-38229eb45f.jpg",
+    "img_v": "faef6437"
   },
   "sc-4a6ca49e51": {
     "id": "sc-4a6ca49e51",
@@ -1225,35 +2096,41 @@
     "image": "images/cutouts/sc-4a6ca49e51_0.png",
     "category": "selfcare",
     "raw_image": "data/img/sc-4a6ca49e51.webp",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "15dc16a7"
   },
   "sc-5": {
     "id": "sc-5",
-    "price": 43.0,
+    "price": 49.0,
     "currency": "USD",
     "title": "Aesop Resurrection Aromatique Hand Wash",
     "tags": [
       "500 mL"
     ],
-    "url": null,
+    "url": "https://www.aesop.com/hand-body/hand-washes-balms/resurrection-aromatique-hand-wash/BT13.html",
     "image": "images/cutouts/sc-5_0.png",
     "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "raw_image": "data/img/sc-5.jpg",
     "cutout": true,
-    "raw_image": "data/img/sc-5.jpg"
+    "img_v": "f5081ac0"
   },
   "sc-52ce6866a1": {
     "id": "sc-52ce6866a1",
-    "price": 13.47,
+    "price": 13.97,
     "currency": "USD",
     "title": "Vanicream Daily Facial Moisturizer",
     "tags": [
       "89 mL"
     ],
-    "url": "https://www.google.com/search?ibp=oshop&q=night+retinol+cream&prds=localAnnotatedOfferId:1,catalogid:18176186154798547618,gpcid:3886718081281041730,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "url": "https://www.walmart.com/ip/Vanicream-Daily-Facial-Moisturizer/131271676",
     "image": "images/cutouts/sc-52ce6866a1_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-52ce6866a1.jpg"
+    "raw_image": "data/img/sc-52ce6866a1.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "42fc4d52"
   },
   "sc-6": {
     "id": "sc-6",
@@ -1267,7 +2144,8 @@
     "image": "images/cutouts/sc-6_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-6.jpg"
+    "raw_image": "data/img/sc-6.jpg",
+    "img_v": "c17219a0"
   },
   "sc-6620022eec": {
     "id": "sc-6620022eec",
@@ -1275,26 +2153,49 @@
     "currency": "USD",
     "title": "Glossier You",
     "tags": [
-      "50 mL",
+      "100 mL",
       "Eau de Parfum"
     ],
-    "url": "https://www.google.com/search?ibp=oshop&q=eau+de+parfum+100ml+bottle&prds=localAnnotatedOfferId:1,catalogid:3892875597265459599,gpcid:13690325614801731024,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "url": "https://www.glossier.com/products/glossier-you",
     "image": "images/cutouts/sc-6620022eec_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-6620022eec.jpg"
+    "raw_image": "data/img/sc-6620022eec.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "62b1b540"
   },
   "sc-77700615b7": {
     "id": "sc-77700615b7",
-    "price": 61.0,
+    "price": 75.0,
     "currency": "USD",
     "title": "L'Artisan Parfumeur Hand & Body Wash Les Baies",
-    "tags": [],
-    "url": "https://www.google.com/search?ibp=oshop&q=luxury+body+wash+500ml+bottle&prds=localAnnotatedOfferId:1,catalogid:1503445706431788859,gpcid:12909078083422528437,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "tags": [
+      "500 mL"
+    ],
+    "url": "https://www.artisanparfumeur.com/us/en_US/p/les-baies-hand-body-wash-500ml--000000000065214598",
     "image": "images/cutouts/sc-77700615b7_0.png",
     "category": "selfcare",
     "raw_image": "data/img/sc-77700615b7.webp",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "5521af93"
+  },
+  "sc-7d2faaa734": {
+    "id": "sc-7d2faaa734",
+    "price": 34.0,
+    "currency": "USD",
+    "title": "Clinique Dramatically Different Moisturizing Lotion+",
+    "tags": [
+      "125 mL",
+      "Face Moisturizer"
+    ],
+    "url": "https://www.clinique.com/products/dramatically-different-moisturizing-lotion",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/sc-7d2faaa734_0.png",
+    "raw_image": "data/img/sc-7d2faaa734.png",
+    "cutout": true,
+    "img_v": "ce90db1d"
   },
   "sc-85275938a0": {
     "id": "sc-85275938a0",
@@ -1309,7 +2210,28 @@
     "image": "images/cutouts/sc-85275938a0_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-85275938a0.jpg"
+    "raw_image": "data/img/sc-85275938a0.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "6e87db75"
+  },
+  "sc-88680a4874": {
+    "id": "sc-88680a4874",
+    "price": 94.0,
+    "currency": "USD",
+    "title": "Dr. Dennis Gross Alpha Beta Universal Daily Peel",
+    "tags": [
+      "30 treatments",
+      "AHA/BHA",
+      "Exfoliating"
+    ],
+    "url": "https://www.drdennisgross.com/alpha-beta-universal-daily-peel/999DDG0000001.html",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-27",
+    "image": "images/cutouts/sc-88680a4874_0.png",
+    "raw_image": "data/img/sc-88680a4874.jpg",
+    "cutout": true,
+    "img_v": "a9df017c"
   },
   "sc-9": {
     "id": "sc-9",
@@ -1319,26 +2241,87 @@
     "tags": [
       "240 mL"
     ],
-    "url": null,
+    "url": "https://soldejaneiro.com/products/brazilian-bum-bum-cream",
     "image": "images/cutouts/sc-9_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-9.jpg"
+    "raw_image": "data/img/sc-9.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "e467e573"
   },
   "sc-9ac550b8f7": {
     "id": "sc-9ac550b8f7",
     "price": 44.0,
     "currency": "USD",
-    "title": "Road Beauty Body Lotion",
+    "title": "Jones Road Beauty Body Lotion",
     "tags": [
-      "200 mL",
+      "150 g",
       "Lightweight"
     ],
-    "url": "https://www.google.com/search?ibp=oshop&q=body+butter+moisturizer+jar&prds=localAnnotatedOfferId:1,catalogid:411750088198471911,gpcid:5357110259367661512,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+    "url": "https://www.jonesroadbeauty.com/collections/all-products",
     "image": "images/cutouts/sc-9ac550b8f7_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-9ac550b8f7.jpg"
+    "raw_image": "data/img/sc-9ac550b8f7.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "70bde405"
+  },
+  "sc-a878061856": {
+    "id": "sc-a878061856",
+    "price": 399.99,
+    "currency": "USD",
+    "title": "Dyson Supersonic Hair Dryer",
+    "tags": [
+      "Hair dryer",
+      "Ionic technology",
+      "Magnetic attachments"
+    ],
+    "url": "https://www.dyson.com/hair-care/hair-dryers/supersonic/prussian-blue-rich-copper",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-28",
+    "image": "images/cutouts/sc-a878061856_0.png",
+    "raw_image": "data/img/sc-a878061856.jpg",
+    "cutout": true,
+    "img_v": "052378ae"
+  },
+  "sc-ab6a999807": {
+    "id": "sc-ab6a999807",
+    "price": 15.97,
+    "currency": "USD",
+    "title": "CeraVe Hydrating Facial Cleanser",
+    "tags": [
+      "473 mL",
+      "Ceramides",
+      "Hyaluronic Acid",
+      "Fragrance-free"
+    ],
+    "url": "https://www.walmart.com/ip/CeraVe-Hydrating-Facial-Cleanser-Daily-Moisturizing-Face-Wash-for-Normal-to-Dry-Skin-16-fl-oz/682616476",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-29",
+    "image": "images/cutouts/sc-ab6a999807_0.png",
+    "raw_image": "data/img/sc-ab6a999807.jpg",
+    "cutout": true,
+    "img_v": "6d4ad8f1"
+  },
+  "sc-afdae3656f": {
+    "id": "sc-afdae3656f",
+    "price": 405.0,
+    "currency": "USD",
+    "title": "Tom Ford Lost Cherry Eau de Parfum",
+    "tags": [
+      "50 mL",
+      "Eau de Parfum",
+      "Fragrance"
+    ],
+    "url": "https://www.tomfordbeauty.com/products/lost-cherry-eau-de-parfum",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/sc-afdae3656f_0.png",
+    "raw_image": "data/img/sc-afdae3656f.png",
+    "cutout": true,
+    "img_v": "7a390bb1"
   },
   "sc-b9a0c3fe97": {
     "id": "sc-b9a0c3fe97",
@@ -1352,39 +2335,84 @@
     "image": "images/cutouts/sc-b9a0c3fe97_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-b9a0c3fe97.jpg"
+    "raw_image": "data/img/sc-b9a0c3fe97.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "d1cef1f8"
   },
   "sc-bfb1c75d30": {
     "id": "sc-bfb1c75d30",
     "price": 7.97,
     "currency": "USD",
-    "title": "Daise Exfoliating Body Scrub",
+    "title": "Daise Vanilla Glaze Exfoliating Body Scrub",
     "tags": [
-      "280 g"
+      "510 g"
     ],
     "url": "https://www.google.com/search?ibp=oshop&q=exfoliating+body+scrub&prds=localAnnotatedOfferId:1,catalogid:17812342118405689961,gpcid:827781550839399924,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-bfb1c75d30_0.png",
     "category": "selfcare",
     "cutout": true,
-    "raw_image": "data/img/sc-bfb1c75d30.jpg"
+    "raw_image": "data/img/sc-bfb1c75d30.jpg",
+    "verified_at": "2026-12-25",
+    "img_v": "77c98fda"
+  },
+  "sc-c2b4641799": {
+    "id": "sc-c2b4641799",
+    "price": 25.0,
+    "currency": "USD",
+    "title": "Laneige Lip Sleeping Mask",
+    "tags": [
+      "20 g",
+      "Overnight mask",
+      "Lip care"
+    ],
+    "url": "https://us.laneige.com/products/lip-sleeping-mask",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "set": "2026-12-30",
+    "image": "images/cutouts/sc-c2b4641799_0.png",
+    "raw_image": "data/img/sc-c2b4641799.jpg",
+    "cutout": true,
+    "img_v": "37617a70"
+  },
+  "sc-c5f73ad73a": {
+    "id": "sc-c5f73ad73a",
+    "price": 48.0,
+    "currency": "USD",
+    "title": "Sol de Janeiro Beija Flor Elasti-Cream",
+    "tags": [
+      "240 mL",
+      "Collagen",
+      "Body Cream"
+    ],
+    "url": "https://soldejaneiro.com/products/beija-flor-elasti-cream",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/sc-c5f73ad73a_0.png",
+    "raw_image": "data/img/sc-c5f73ad73a.jpg",
+    "cutout": true,
+    "img_v": "0b3019ca"
   },
   "sc-d5ca6a7afa": {
     "id": "sc-d5ca6a7afa",
     "price": 14.8,
     "currency": "USD",
     "title": "The Ordinary Ascorbyl Glucoside Solution 12%",
-    "tags": [],
+    "tags": [
+      "30 mL"
+    ],
     "url": "https://www.google.com/search?ibp=oshop&q=vitamin+c+brightening+serum+30ml&prds=localAnnotatedOfferId:1,catalogid:722633405417572329,gpcid:10093081593311343114,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-d5ca6a7afa_0.png",
     "category": "selfcare",
     "raw_image": "data/img/sc-d5ca6a7afa.webp",
-    "cutout": true
+    "cutout": true,
+    "verified_at": "2026-12-25",
+    "img_v": "8b554c94"
   },
   "sc-e6050c6dc2": {
     "id": "sc-e6050c6dc2",
     "price": 26.39,
     "currency": "USD",
-    "title": "Foxtale Oil Balance Matte Sunscreen",
+    "title": "Foxtale Oil Control Water Gel Sunscreen",
     "tags": [
       "50 mL",
       "SPF 50"
@@ -1392,7 +2420,26 @@
     "url": "https://www.google.com/search?ibp=oshop&q=facial+sunscreen+SPF+50&prds=localAnnotatedOfferId:1,catalogid:7502547791403139669,gpcid:17919646798745468287,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
     "image": "images/cutouts/sc-e6050c6dc2_0.png",
     "category": "selfcare",
+    "raw_image": "data/img/sc-e6050c6dc2.jpg",
     "cutout": true,
-    "raw_image": "data/img/sc-e6050c6dc2.jpg"
+    "img_v": "954b60b4"
+  },
+  "sc-fa846975e5": {
+    "id": "sc-fa846975e5",
+    "price": 75.0,
+    "currency": "USD",
+    "title": "K18 Biomimetic Hairscience Leave-In Molecular Repair Hair Mask",
+    "tags": [
+      "50 mL",
+      "Leave-In",
+      "Hair Mask"
+    ],
+    "url": "https://www.k18hair.com/products/leave-in-molecular-repair-hair-mask-50-ml",
+    "category": "selfcare",
+    "verified_at": "2026-12-25",
+    "image": "images/cutouts/sc-fa846975e5_0.png",
+    "raw_image": "data/img/sc-fa846975e5.jpg",
+    "cutout": true,
+    "img_v": "296559ea"
   }
 }

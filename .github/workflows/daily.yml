@@ -1,0 +1,90 @@
+name: Daily set
+
+# Keeps the coming days' puzzles ready (see pipeline/daily.py). Several attempts a day: a run with nothing to do ends in seconds.
+# The free Gemini allowance resets at midnight Pacific time, just before the first one.
+on:
+  schedule:
+    - cron: "23 8 * * *"
+    - cron: "23 12 * * *"
+    - cron: "23 16 * * *"
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-set
+  cancel-in-progress: false
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Is a new set needed?
+        id: check
+        run: |
+          if python pipeline/daily.py --check; then needed=false; else needed=true; fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the background-removal models between runs
+        if: steps.check.outputs.needed == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: rembg-models-1
+
+      - name: Install
+        if: steps.check.outputs.needed == 'true'
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Gather
+        id: gather
+        if: steps.check.outputs.needed == 'true'
+        timeout-minutes: 110
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+        run: python -u pipeline/daily.py
+
+      # Also after a failed run: finished items are kept, and the check below refuses anything incomplete.
+      - name: Check and save
+        id: save
+        if: ${{ !cancelled() && steps.gather.outcome != 'skipped' }}
+        run: |
+          python pipeline/daily.py --validate
+          git add -A site/data site/images/cutouts
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Daily set"
+          for i in 1 2 3; do
+            git pull --rebase origin master && git push origin HEAD:master && { echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            git rebase --abort || true
+            sleep 10
+          done
+          exit 1
+
+  publish:
+    needs: gather
+    if: ${{ !cancelled() && needs.gather.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: master

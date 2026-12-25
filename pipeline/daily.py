@@ -1,0 +1,184 @@
+"""The daily set: one new item per category for every date, prepared days ahead. Runs on GitHub (.github/workflows/daily.yml).
+
+An item's `set` field is the date it is the daily puzzle. A set gets its date only once all five items are finished, in a
+single file write, so an incomplete set can never reach the game. Until then its items are marked "waiting", which the
+site ignores, and the next run only looks for what is missing.
+
+  python pipeline/daily.py            prepare what is missing
+  python pipeline/daily.py --check    only report (exit code 0: enough sets are ready, 3: a run is needed)
+  python pipeline/daily.py --validate check every set and its images
+"""
+import argparse
+import datetime
+import re
+import sys
+import time
+
+import store
+
+WAITING = "waiting"
+AHEAD = 5      # complete sets to keep ready after today
+PER_RUN = 2    # new sets per run, so that catching up doesn't spend a whole day's free quota at once
+ROUNDS = 6     # attempts per missing item in one run
+ALARM = 2      # with fewer sets than this ready, the run counts as failed and GitHub sends an email
+
+LOW_SEARCHES = 250  # about ten days of sets; below this every run also counts as failed
+
+
+def utc_now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def sets(items) -> dict[str, list[dict]]:
+    out = {}
+    for it in items.values():
+        if it.get("set"):
+            out.setdefault(it["set"], []).append(it)
+    return out
+
+
+def ready_ahead(items, now=None) -> int:
+    """How many sets are ready for the days after today (UTC). New sets always fill the first free date, so they form a row."""
+    today = (now or utc_now()).date().isoformat()
+    return sum(d != WAITING and d > today for d in sets(items))
+
+
+def next_date(items, now=None) -> str:
+    """The first date without a set that has not begun anywhere yet (the earliest time zone is 14 hours ahead of UTC)."""
+    day, have = ((now or utc_now()) + datetime.timedelta(hours=14)).date() + datetime.timedelta(1), sets(items)
+    while day.isoformat() in have:
+        day += datetime.timedelta(1)
+    return day.isoformat()
+
+
+def item_problems(it) -> list[str]:
+    bad = []
+    if not it.get("title") or not it.get("tags"):
+        bad.append("title or tags missing")
+    if not isinstance(it.get("price"), (int, float)) or it["price"] <= 0:
+        bad.append("no valid price")
+    for key in ("image", "raw_image"):
+        if key == "raw_image" and not it.get(key):
+            continue
+        path = store.SITE / it.get(key, "?")
+        try:
+            from PIL import Image
+            with Image.open(path) as img:
+                img.load()
+        except Exception as e:
+            bad.append(f"{key} can't be opened ({type(e).__name__})")
+    return [f"{it.get('id')}: {b}" for b in bad]
+
+
+def problems(items) -> list[str]:
+    """Everything wrong with the sets; an empty list means each one is complete and usable."""
+    bad = []
+    for date, group in sets(items).items():
+        cats = sorted(it["category"] for it in group)
+        if date == WAITING:
+            if len(cats) != len(set(cats)):
+                bad.append("two waiting items share a category")
+        else:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
+                bad.append(f"'{date}' is not a date")
+            if cats != sorted(store.CATEGORIES):
+                bad.append(f"set {date} has {len(cats)} items ({', '.join(cats)}) instead of one per category")
+        for it in group:
+            bad += item_problems(it)
+    return bad
+
+
+def release(items, date) -> bool:
+    """Give the waiting items their date, if there is a good one in every category."""
+    group = {it["category"]: it for it in items.values() if it.get("set") == WAITING}
+    for it in list(group.values()):
+        bad = item_problems(it)
+        if bad:
+            print(f"dropped  {'; '.join(bad)}", flush=True)
+            del group[it["category"]]
+            store.delete(items, it["id"])
+    if set(group) != set(store.CATEGORIES):
+        return False
+    for it in group.values():
+        it["set"] = date
+    store.save(items)
+    print(f"READY    {date}: " + " | ".join(group[c]["title"] for c in store.CATEGORIES), flush=True)
+    return True
+
+
+def missing(items) -> dict[str, int]:
+    have = {it["category"] for it in items.values() if it.get("set") == WAITING}
+    return {c: 1 for c in store.CATEGORIES if c not in have}
+
+
+def prepare(items, ahead=AHEAD, per_run=PER_RUN, start=None, workers=3):
+    from build_puzzles import gather
+    for _ in range(per_run):
+        if ready_ahead(items) >= ahead:
+            return
+        if missing(items):
+            gather(items, missing(items), workers=workers, rounds=ROUNDS, extra={"set": WAITING})
+        date = next_date(items)
+        if start and start < date and start not in sets(items):
+            date = start
+        if not release(items, date):
+            print(f"WAITING  still missing: {', '.join(missing(items))}. The next run continues from here.", flush=True)
+            return
+
+
+def searches_left() -> int | None:
+    """Remaining Serper searches; they are a one-time allowance, not a daily one."""
+    import os
+    import requests
+    try:
+        r = requests.get("https://google.serper.dev/account", headers={"X-API-KEY": os.getenv("SERPER_API_KEY", "")}, timeout=20)
+        return int(r.json()["balance"])
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--ahead", type=int, default=AHEAD, help=f"sets to keep ready (default {AHEAD})")
+    ap.add_argument("--sets", type=int, default=PER_RUN, help=f"most new sets in this run (default {PER_RUN})")
+    ap.add_argument("--start", metavar="YYYY-MM-DD", help="allow a set from this date on, even if it has begun somewhere")
+    a = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    items = store.load()
+    if a.check:
+        n = ready_ahead(items)
+        print(f"{n} of {a.ahead} coming days are ready")
+        return 0 if n >= a.ahead else 3
+    if a.validate:
+        bad = problems(items)
+        print("\n".join(bad) or f"All {len([d for d in sets(items) if d != WAITING])} sets are complete")
+        return 1 if bad else 0
+
+    import rates
+    from build_puzzles import summary
+    from llm import FatalError
+    started = time.time()
+    print(rates.refresh(), flush=True)
+    try:
+        prepare(items, a.ahead, a.sets, a.start)
+    except FatalError as e:
+        print(f"Stopped: {e}\nFinished items are saved; the next run continues from here.", flush=True)
+    summary(started)
+    n = ready_ahead(items)
+    print(f"{n} of {a.ahead} coming days are ready")
+    left = searches_left()
+    print(f"Serper searches left: {'unknown' if left is None else left}")
+    low = left is not None and left < LOW_SEARCHES
+    if low:
+        print("ALARM    Serper searches are nearly used up (a set takes about 25). Buy more or use another key soon.")
+    if n < ALARM:
+        print("ALARM    Few sets are left. Until this is fixed, days without a set use items already in the game.")
+    return 1 if low or n < ALARM else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

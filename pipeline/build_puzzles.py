@@ -1,184 +1,290 @@
+"""Build and maintain the TAG'D item pool. Run with --help for the options."""
 import argparse
-import json
-import pathlib
+import sys
 import time
 from collections import defaultdict
-import requests
-from providers import PROVIDERS
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"
-DATA = SITE / "data"
-IMG = DATA / "img"
-CUTOUTS = SITE / "images" / "cutouts"
-ITEMS_PATH = DATA / "items.json"
+from PIL import Image
 
+import rates
+import store
+from llm import USAGE, FatalError
 
-def load() -> dict[str, dict]:
-    if not ITEMS_PATH.exists():
-        return {}
-    raw = json.loads(ITEMS_PATH.read_text(encoding="utf-8"))
-    if isinstance(raw, list):
-        return {it["id"]: it for it in raw if it.get("id")}
-    return raw
+RESULTS = defaultdict(list)
 
 
-def save(items_map: dict[str, dict]) -> None:
-    DATA.mkdir(parents=True, exist_ok=True)
-    ordered = dict(sorted(items_map.items()))
-    ITEMS_PATH.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+def log(msg: str) -> None:
+    with store.LOCK:
+        print(msg, flush=True)
 
 
-def list_items(items_map: dict[str, dict], only_cat: str | None = None) -> None:
+def describe(it: dict) -> str:
+    return f"{it['title']} (${it['price']:,.2f}) [{', '.join(it.get('tags', []))}]"
+
+
+def list_items(items, only=None):
     by_cat = defaultdict(list)
-    for item_id, it in items_map.items():
-        cat = it.get("category", "unknown")
-        if only_cat and cat != only_cat:
+    for item in items.values():
+        by_cat[item.get("category", "unknown")].append(item)
+    for cat, entries in by_cat.items():
+        if only and cat != only:
             continue
-        by_cat[cat].append((item_id, it))
-
-    if not by_cat:
-        print("No matching items found in items.json.")
-        return
-
-    ordered_cats = [c for c in PROVIDERS if c in by_cat] + [c for c in sorted(by_cat) if c not in PROVIDERS]
-    for cat in ordered_cats:
-        entries = sorted(by_cat[cat], key=lambda pair: pair[0])
         print(f"\n=== {cat.upper()} ({len(entries)} items) ===")
-        for item_id, it in entries:
-            cut_flag = " [cutout]" if it.get("cutout") else ""
-            print(f"  {item_id:<16} | ${it['price']:>10,.2f} | {it['title']} -> {it.get('image', '')}{cut_flag}")
+        for it in entries:
+            flags = ("" if it.get("verified_at") else " [not audited]") + (" [cutout]" if it.get("cutout") else "")
+            print(f"  {it['id']:<16} | ${it['price']:>13,.2f} | {it['title']}{flags}")
 
 
-def save_image(url: str, item_id: str) -> str:
-    r = requests.get(
-        url,
-        timeout=30,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
-    )
-    r.raise_for_status()
-    ct = r.headers.get("content-type", "").lower()
-    ext = ".png" if "png" in ct else ".webp" if "webp" in ct else ".jpg"
-    rel_path = f"data/img/{item_id}{ext}"
-    (SITE / rel_path).write_bytes(r.content)
-    return rel_path
+# ---------- Cutouts ----------
+
+def cutout_missing(it: dict, retry_failed: bool) -> bool:
+    from cutouts import CUTOUT_CATEGORIES
+    if it["category"] not in CUTOUT_CATEGORIES or it.get("full_photo") or (it.get("cutout") is False and not retry_failed):
+        return False
+    return not (it.get("cutout") and (store.SITE / it["image"]).exists())
 
 
-def purge_item_files(item_id: str, item: dict | None = None) -> None:
-    if item:
-        for key in ("image", "raw_image"):
-            rel = item.get(key)
-            if isinstance(rel, str) and rel:
-                (SITE / rel.lstrip("/")).unlink(missing_ok=True)
-    if IMG.exists():
-        for p in IMG.glob(f"{item_id}.*"):
-            p.unlink(missing_ok=True)
-    if CUTOUTS.exists():
-        for p in CUTOUTS.glob(f"{item_id}_*.png"):
-            p.unlink(missing_ok=True)
+def fix_cutouts(items, only_id=None, retry_failed=False):
+    """Rebuild missing cutouts, or redo a single one. Photos that already failed are only retried on request."""
+    from cutouts import CUTOUT_CATEGORIES, make_cutout
+    if only_id and items[only_id]["category"] not in CUTOUT_CATEGORIES:
+        sys.exit(f"{only_id} is a {items[only_id]['category']} item, which keeps its full photo.")
+    if only_id and items[only_id].get("full_photo"):
+        sys.exit(f"{only_id} is a flat artwork, which keeps its full photo.")
+    todo = [items[only_id]] if only_id else [it for it in items.values() if cutout_missing(it, retry_failed)]
+
+    def work(it):
+        raw = it.get("raw_image") or it["image"]
+        photo = Image.open(store.SITE / raw)
+        photo = photo.convert("RGBA" if "A" in photo.getbands() else "RGB")
+        return raw, *make_cutout(photo, it["title"])
+
+    def done(it, result):
+        raw, cut, why = result
+        with store.LOCK:
+            if cut is not None:
+                store.write_cutout(it, cut, raw)
+                RESULTS["cutouts"].append(it["id"])
+                log(f"cutout   {it['id']} · {it['title']}")
+            else:
+                if not only_id:
+                    it.update(image=raw, cutout=False)  # show the plain photo rather than a broken link
+                RESULTS["cutouts failed"].append(it["id"])
+                log(f"no cutout {it['id']} · {it['title']}: {why}")
+            store.save(items)
+
+    run_parallel(todo, work, done)
 
 
-def fetch_item(cat: str, seen: set[str]) -> dict:
-    last = None
-    for _ in range(5):
+# ---------- Gathering ----------
+
+def run_parallel(todo, work, done, workers=3):
+    """Run `work` on each entry; stop everything on a FatalError, report other errors and carry on."""
+    with ThreadPoolExecutor(workers) as pool:
+        futures = {pool.submit(work, x): x for x in todo}
         try:
-            it = PROVIDERS[cat](seen)
-            item_id = it["id"]
-            it["image"] = save_image(it.pop("image_url"), item_id)
-            it["category"] = cat
-            return it
-        except Exception as e:
-            last = e
-            time.sleep(1.5)
-    raise RuntimeError(f"{cat} failed: {last}")
+            for f in as_completed(futures):
+                try:
+                    result = f.result()
+                except FatalError:
+                    raise
+                except Exception as e:
+                    RESULTS["errors"].append(f"{type(e).__name__}: {str(e)[:200]}")
+                    log(f"error    {RESULTS['errors'][-1]}")
+                    continue
+                done(futures[f], result)
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
 
-def replace_item(items_map: dict[str, dict], item_id: str, with_cutout: bool = False) -> None:
-    if item_id not in items_map:
-        raise LookupError(f"No item found with id '{item_id}'")
-    old = items_map[item_id]
-    cat = old["category"]
-    if cat not in PROVIDERS:
-        raise ValueError(f"Unknown category '{cat}' on item '{item_id}'")
+def gather(items, wanted: dict[str, int], dry_run=False, on_added=None, workers=3, rounds=3, extra=None):
+    """Research until each category has its wanted number of new items, or all rounds have run. `extra` fields go on every new item."""
+    from researcher import research, take_ideas
+    need = dict(wanted)
+    pool = dict(items) if dry_run else items
 
-    seen = set(items_map.keys())
-    purge_item_files(item_id, old)
-    del items_map[item_id]
+    def work(job):
+        return research(*job, pool)
 
-    IMG.mkdir(parents=True, exist_ok=True)
-    new_item = fetch_item(cat, seen)
-    if with_cutout:
-        from cutouts import process_item_cutouts
-        process_item_cutouts(new_item, SITE)
+    def done(job, out):
+        cat, idea = job
+        if out.item is None:
+            RESULTS["rejected"].append(f"{cat}: {idea.idea} - {out.reason}")
+            log(f"rejected [{cat}] {idea.idea}: {out.reason}")
+            return
+        with store.LOCK:
+            it = out.item
+            if it["id"] in pool or need[cat] <= 0:
+                log(f"skipped  [{cat}] {it['title']}: not needed or found twice")
+                return
+            it.update(extra or {})
+            if not dry_run:
+                store.write_images(it, out.photo, out.cutout)
+            pool[it["id"]] = it
+            need[cat] -= 1
+            if not dry_run:
+                store.save(items)
+            RESULTS["added"].append(it["id"])
+            log(f"{'found' if dry_run else 'added':<8} [{cat}] {it['id']} · {describe(it)}\n         {it['url']}")
+            if on_added:
+                on_added(it)
 
-    items_map[new_item["id"]] = new_item
-    save(items_map)
-    print(f"Replaced [{cat}] {item_id} ({old.get('title')}) -> {new_item['id']} ({new_item['title']}, ${new_item['price']:.2f})")
+    for _ in range(rounds):
+        left = {c: n for c, n in need.items() if n > 0}
+        if not left:
+            break
+        run_parallel(take_ideas(left, pool), work, done, workers)
+    for cat, n in need.items():
+        if n > 0:
+            RESULTS["short"].append(f"{cat}: {n} fewer than asked")
 
 
-def delete_item(items_map: dict[str, dict], item_id: str) -> None:
-    if item_id not in items_map:
-        raise LookupError(f"No item found with id '{item_id}'")
-    old = items_map.pop(item_id)
-    purge_item_files(item_id, old)
-    save(items_map)
-    print(f"Deleted [{old.get('category')}] {item_id} ({old.get('title')})")
+def counts(items) -> dict[str, int]:
+    """Items per category, leaving out ones waiting for their daily set to be complete."""
+    return {c: sum(it["category"] == c and it.get("set") != "waiting" for it in items.values()) for c in store.CATEGORIES}
+
+
+def even_plan(items, extra: int) -> dict[str, int]:
+    """New items per category so that all end up equal, `extra` above the fullest one today."""
+    have = counts(items)
+    return {c: max(have.values()) + extra - n for c, n in have.items()}
+
+
+def warn_if_uneven(items):
+    have = counts(items)
+    if len(set(have.values())) > 1:
+        log(f"UNEVEN   {', '.join(f'{c} {n}' for c, n in have.items())}. Run with --count 0 to even them out.")
+
+
+def keep_set(old, new):
+    """A new version of an item, or its replacement, stays in the same daily set."""
+    if old.get("set"):
+        new["set"] = old["set"]
+
+
+def replace(items, item_id, workers=3):
+    """Gather a new item in the same category, then delete the old one."""
+    def swap(new):
+        keep_set(items[item_id], new)
+        old = store.delete(items, item_id)
+        RESULTS["replaced"].append(f"{item_id} -> {new['id']}")
+        log(f"replaced {item_id} ({old['title']}) with {new['id']}")
+    gather(items, {items[item_id]["category"]: 1}, on_added=swap, workers=workers)
+
+
+def audit(items, limit=None, only=None, workers=3):
+    from researcher import audit as audit_item
+    todo = [it for it in items.values() if not it.get("verified_at") and (not only or it["category"] == only)]
+    if limit and not only:  # spread a small sample across categories
+        rank = defaultdict(int)
+        order = {}
+        for it in todo:
+            order[it["id"]] = rank[it["category"]]
+            rank[it["category"]] += 1
+        todo.sort(key=lambda it: order[it["id"]])
+    todo = todo[:limit]
+    log(f"Auditing {len(todo)} item(s)")
+    doomed = []
+
+    def done(old, out):
+        if out.item is None:
+            doomed.append(old["id"])
+            log(f"replace  {old['id']} · {old['title']}: {out.reason}")
+            return
+        changed = [k for k in ("title", "tags", "price", "url") if out.item[k] != old.get(k)]
+        with store.LOCK:
+            new = out.item
+            keep_set(old, new)
+            store.write_images(new, out.photo, out.cutout)
+            items[new["id"]] = new
+            store.save(items)
+            RESULTS["verified"].append(new["id"])
+            log(f"verified {new['id']} · {describe(old)}\n      -> {describe(new)}; changed: {', '.join(changed) or 'nothing'}")
+
+    run_parallel(todo, lambda it: audit_item(it, items), done, workers)
+
+    waiting = defaultdict(list)
+    for item_id in doomed:
+        waiting[items[item_id]["category"]].append(item_id)
+
+    def swap(new):
+        old_id = waiting[new["category"]].pop()
+        keep_set(items[old_id], new)
+        old = store.delete(items, old_id)
+        RESULTS["replaced"].append(f"{old_id} -> {new['id']}")
+        log(f"replaced {old_id} ({old['title']})")
+
+    if doomed:
+        gather(items, {c: len(v) for c, v in waiting.items()}, on_added=swap, workers=workers)
+
+
+def summary(started):
+    print(f"\n--- Finished in {(time.time() - started) / 60:.1f} min ---")
+    for key, rows in RESULTS.items():
+        print(f"{key}: {len(rows)}")
+        if key in ("rejected", "errors", "short", "cutouts failed"):
+            for row in rows:
+                print(f"  - {row}")
+    if USAGE:
+        print(f"Gemini: {USAGE['gemini_calls']} requests, {USAGE['input_tokens']:,} input + {USAGE['output_tokens']:,} "
+              f"output tokens; Serper: {USAGE['serper_searches']} searches")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Manage unique-key items in site/data/items.json")
-    ap.add_argument("--add", "--count", dest="count", type=int, default=1, help="Number of new items to fetch per category (default: 1)")
-    ap.add_argument("--only", help="Restrict --add or --list to a single category (e.g. cars)")
-    ap.add_argument("--cutouts", action="store_true", help="Generate transparent cutouts for newly added items")
-    ap.add_argument("--dry-run", action="store_true", help="Preview fetched items without saving")
-    ap.add_argument("--list", action="store_true", help="List all saved items grouped by category")
-    ap.add_argument("--replace", metavar="ITEM_ID", help="Purge and replace one item by its unique ID")
-    ap.add_argument("--delete", metavar="ITEM_ID", help="Delete one item and its images by unique ID")
+    ap = argparse.ArgumentParser(description="Gather and maintain TAG'D items. With no options, adds one finished item per category.")
+    ap.add_argument("--add", "--count", dest="count", type=int, default=1, 
+                    help="new items per category (default 1); categories that are behind also catch up, so 0 only evens them out")
+    ap.add_argument("--only", choices=store.CATEGORIES, help="limit adding, --audit or --list to one category")
+    ap.add_argument("--dry-run", action="store_true", help="research items without saving anything")
+    ap.add_argument("--workers", type=int, default=3, help="items researched at the same time (default 3)")
+    ap.add_argument("--limit", type=int, help="with --audit, how many items to check")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--audit", action="store_true", help="verify and repair existing items; resumes where it stopped")
+    mode.add_argument("--fix-cutouts", nargs="?", const="", metavar="ITEM_ID", help="rebuild missing cutouts, or redo one")
+    mode.add_argument("--replace", metavar="ITEM_ID", help="find a new item, then remove this one")
+    mode.add_argument("--delete", metavar="ITEM_ID", help="delete one item and its images")
+    mode.add_argument("--list", action="store_true", help="list saved items")
     a = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    items_map = load()
+    items = store.load()
+    for item_id in (a.fix_cutouts, a.replace, a.delete):
+        if item_id and item_id not in items:
+            sys.exit(f"No item with id '{item_id}'")
+
     if a.list:
-        list_items(items_map, a.only)
-        return
+        return list_items(items, a.only)
     if a.delete:
-        delete_item(items_map, a.delete)
-        return
-    if a.replace:
-        replace_item(items_map, a.replace, with_cutout=a.cutouts)
-        return
+        if items[a.delete].get("set"):
+            sys.exit(f"{a.delete} belongs to the daily set of {items[a.delete]['set']}, which must stay complete. Use --replace {a.delete} instead.")
+        print(f"Deleted {a.delete} ({store.delete(items, a.delete)['title']})")
+        return warn_if_uneven(items)
 
-    if a.only and a.only not in PROVIDERS:
-        raise ValueError(f"Unknown category '{a.only}'. Choose from: {', '.join(PROVIDERS)}")
-
-    cats = [a.only] if a.only else list(PROVIDERS)
-    seen = set(items_map.keys())
-    IMG.mkdir(parents=True, exist_ok=True)
-
-    process_cutouts = None
-    if a.cutouts and not a.dry_run:
-        from cutouts import process_item_cutouts
-        process_cutouts = process_item_cutouts
-
-    added = 0
-    for _ in range(a.count):
-        for cat in cats:
-            if a.dry_run:
-                it = PROVIDERS[cat](seen)
-                seen.add(it["id"])
-                print(cat, it)
-                continue
-            it = fetch_item(cat, seen)
-            if process_cutouts:
-                process_cutouts(it, SITE)
-            seen.add(it["id"])
-            items_map[it["id"]] = it
-            save(items_map)
-            added += 1
-            print(f"added [{cat}] {it['id']} · {it['title']} (${it['price']:.2f})")
-
-    if not a.dry_run:
-        print(f"Done. Added {added} item(s); total pool size: {len(items_map)}.")
+    started, code = time.time(), 0
+    try:
+        if a.fix_cutouts is not None:
+            fix_cutouts(items, a.fix_cutouts or None, retry_failed=True)
+        elif a.audit:
+            audit(items, a.limit, a.only, a.workers)
+        else:
+            if not a.dry_run:
+                log(rates.refresh())
+                fix_cutouts(items)
+            if a.replace:
+                replace(items, a.replace, a.workers)
+            else:
+                gather(items, {a.only: a.count} if a.only else even_plan(items, a.count), a.dry_run, workers=a.workers)
+    except FatalError as e:
+        print(f"\nStopped: {e}\nEverything finished so far is saved.", file=sys.stderr)
+        code = 1
+    finally:
+        summary(started)
+        warn_if_uneven(items)
+    return code
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

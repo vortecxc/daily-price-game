@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local use. The live password is set with: npx wrangler secret put ADMIN_PASSWORD
+ADMIN_PASSWORD="choose-at-least-12-characters"

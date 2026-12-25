@@ -4,6 +4,10 @@ on:
   push:
     branches: ["master"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
 
 permissions:
   contents: read
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

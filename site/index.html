@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TAG'D</title>
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261218-2">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="1eeac5c2-0352-4b4d-9d54-943d8ff5b354"></script>
+<link rel="stylesheet" href="theme.css?v=20261225-16">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1eeac5c2-0352-4b4d-9d54-943d8ff5b354" data-domains="www.tagd.2bd.net,tagd.2bd.net"></script>
 </head>
 <body>
 <div id="wipe"></div>
@@ -19,7 +21,9 @@
     </button>
     <div class="top-right">
       <span id="date" class="date"></span>
-      <button id="muteBtn" class="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">SFX ON</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -85,7 +89,7 @@
               </div>
             </div>
             <div id="typeWrap" class="typeWrap" aria-hidden="true" inert>
-              <div class="typeInput"><span id="typeSym"></span><input id="typed" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Type your guess (maximum $50,000,000,000)"></div>
+              <div class="typeInput"><span id="typeSym"></span><input id="typed" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Type your guess in your currency"></div>
               <small id="typedCur" class="typed-cur">USD</small>
               <button id="toggleSlider" class="link" type="button">Use the slider</button>
             </div>
@@ -109,7 +113,7 @@
           </div>
           <div class="two">
             <div class="box you"><small>YOU SAID</small><b id="youSaid"></b></div>
-            <div class="box actual"><small>ACTUAL</small><b id="actual"></b></div>
+            <div class="box actual"><small>ACTUAL</small><b id="actual"></b><small id="actualUsd" class="usd-note" hidden></small></div>
           </div>
           <div class="track"><i id="seg"></i><i id="mYou" class="m you"></i><i id="mAct" class="m act"></i></div>
           <button id="next" class="btn"></button>
@@ -231,8 +235,49 @@
   </div>
 </div>
 
-<script src="sound.js?v=20261218-2"></script>
-<script src="analytics.js?v=20261218-2"></script>
-<script src="app.js?v=20261218-2"></script>
+<!-- SETTINGS -->
+<div id="settingsOverlay" class="info-overlay" hidden>
+  <div class="box info-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="info-head"><h3 id="settingsTitle">SETTINGS</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div class="info-body">
+      <div class="set-row">
+        <label for="setVolume"><b>Volume</b></label>
+        <div class="set-volume">
+          <input id="setVolume" type="range" min="0" max="100" step="5">
+          <output id="setVolumeOut" for="setVolume"></output>
+          <button id="setMute" class="icon-btn" type="button">
+            <svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1z"/><path class="waves" d="M9 0h1v1h-1zM10 1h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h1v1h-1z"/><path class="cross" d="M6 2h1v1h-1zM10 2h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM8 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span id="setCurrencyLabel"><b>Currency</b></span>
+        <button id="setCurrency" class="pick" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="currencyList" aria-labelledby="setCurrencyLabel setCurrencyText">
+          <span id="setCurrencyText"></span>
+          <svg viewBox="0 0 5 3" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1z"/></svg>
+        </button>
+      </div>
+      <div id="setThemeRow" class="set-row">
+        <span id="setThemeLabel"><b>Theme</b></span>
+        <div class="set-seg" role="group" aria-labelledby="setThemeLabel">
+          <button type="button" data-theme="winter">Winter</button>
+          <button type="button" data-theme="default">Default</button>
+        </div>
+      </div>
+      <label class="set-row">
+        <span><b>Reduce motion</b></span>
+        <input id="setMotion" class="set-check" type="checkbox">
+      </label>
+    </div>
+  </div>
+  <div id="currencyList" class="pick-list" role="listbox" aria-labelledby="setCurrencyLabel" hidden></div>
+</div>
+
+<script src="settings.js?v=20261225-16"></script>
+<script src="sound.js?v=20261225-16"></script>
+<script src="collect.js?v=20261225-16"></script>
+<script src="analytics.js?v=20261225-16"></script>
+<script src="app.js?v=20261225-16"></script>
+<script src="winter.js?v=20261225-16"></script>
 </body>
 </html>

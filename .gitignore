@@ -1,3 +1,8 @@
 .env
 __pycache__/
 .venv/
+pipeline/.ideas.json
+
+server/node_modules/
+server/.wrangler/
+server/.dev.vars
