@@ -106,7 +106,7 @@ def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, 
         text_part(
             f"This photo will represent the following in a price-guessing game: {title} ({', '.join(tags)}), priced ${price:,.0f}. "
             f"{kind} Also reject it if a watermark or text runs across the picture, if a dealer or agent added a frame, banner, "
-            "logo or price, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. A tiny "
+            "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. A tiny "
             "photo credit or listing-service mark in a corner is fine, and so are plain studio backdrops, plates, signs and lettering that are really there. "
             "Give the problem in a few words, or an empty string."
         ),

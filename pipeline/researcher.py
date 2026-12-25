@@ -95,7 +95,7 @@ CUTOUT_RULE = (
     "photograph, map), set full_photo to true and pick an image showing just the whole piece, edge to edge."
 )
 PHOTO_KIND = {
-    "property": "It must show the outside of the home.",
+    "property": "It must show the outside of the home, with the home itself as the main subject. Reject it if trees, walls or cars hide most of the home. Reject a photo of a whole high-rise or skyline in which the home for sale cannot be picked out.",
     "cars": "It must show the outside of the whole car.",
     "auction": "It must show the original piece itself. Reject a modern reprint, reproduction or shop mock-up of it.",
 }

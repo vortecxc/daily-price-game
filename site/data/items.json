@@ -614,23 +614,6 @@
     "verified_at": "2026-12-25",
     "img_v": "4b04ac8d"
   },
-  "car-3": {
-    "id": "car-3",
-    "price": 22815.0,
-    "currency": "USD",
-    "title": "Toyota RAV4",
-    "tags": [
-      "2020",
-      "Adventure",
-      "Used",
-      "AWD"
-    ],
-    "url": "https://www.cargurus.com/Cars/l-Used-2020-Toyota-RAV4-c29023",
-    "image": "data/img/car-3.jpg",
-    "category": "cars",
-    "verified_at": "2026-12-25",
-    "img_v": "ddabd732"
-  },
   "car-3301b602e6": {
     "id": "car-3301b602e6",
     "price": 51500.0,
@@ -646,6 +629,23 @@
     "category": "cars",
     "verified_at": "2026-12-25",
     "img_v": "8708efbb"
+  },
+  "car-39d10f22c7": {
+    "id": "car-39d10f22c7",
+    "price": 55127.0,
+    "currency": "USD",
+    "title": "BMW M5",
+    "tags": [
+      "2018",
+      "39,522 mi",
+      "V8",
+      "AWD"
+    ],
+    "url": "https://classics.autotrader.com/classic-cars/2018/bmw/m5/102819855",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-39d10f22c7.jpg",
+    "img_v": "f96ee6be"
   },
   "car-4": {
     "id": "car-4",
@@ -677,6 +677,23 @@
     "image": "data/img/car-5.jpg",
     "category": "cars",
     "img_v": "efb6c7bc"
+  },
+  "car-597208f1fe": {
+    "id": "car-597208f1fe",
+    "price": 626000.0,
+    "currency": "USD",
+    "title": "Lamborghini Countach",
+    "tags": [
+      "1989",
+      "7,000 mi",
+      "25th Anniversary",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1989-lamborghini-countach-25th-anniversary-25/",
+    "category": "cars",
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-597208f1fe.jpg",
+    "img_v": "58340e43"
   },
   "car-5cef8a2814": {
     "id": "car-5cef8a2814",
@@ -775,21 +792,20 @@
     "category": "cars",
     "img_v": "e4514aa3"
   },
-  "car-9": {
-    "id": "car-9",
-    "price": 16500.0,
+  "car-907f28d8b0": {
+    "id": "car-907f28d8b0",
+    "price": 9400.0,
     "currency": "USD",
-    "title": "Subaru Outback",
+    "title": "Volkswagen Beetle",
     "tags": [
-      "2017",
-      "2.5i",
-      "Limited",
-      "Used"
+      "1967",
+      "74,000 mi"
     ],
-    "url": null,
-    "image": "data/img/car-9.jpg",
+    "url": "https://bringatrailer.com/listing/1967-volkswagen-beetle-254/",
     "category": "cars",
-    "img_v": "05a83643"
+    "verified_at": "2026-12-25",
+    "image": "data/img/car-907f28d8b0.jpg",
+    "img_v": "67842eb5"
   },
   "car-981b208f39": {
     "id": "car-981b208f39",
@@ -910,23 +926,6 @@
     "set": "2026-12-28",
     "image": "data/img/car-b437e952fc.jpg",
     "img_v": "6ef94bc8"
-  },
-  "car-dcbc8b444e": {
-    "id": "car-dcbc8b444e",
-    "price": 20904.0,
-    "currency": "USD",
-    "title": "Toyota Camry",
-    "tags": [
-      "2022",
-      "LE",
-      "Used",
-      "AWD"
-    ],
-    "url": "https://www.jdpower.com/cars/2022/toyota/camry",
-    "image": "data/img/car-dcbc8b444e.jpg",
-    "category": "cars",
-    "verified_at": "2026-12-25",
-    "img_v": "3322ab22"
   },
   "car-e3017068f4": {
     "id": "car-e3017068f4",
@@ -1513,21 +1512,37 @@
     "verified_at": "2026-12-25",
     "img_v": "1233e541"
   },
-  "prop-3a823e4f84": {
-    "id": "prop-3a823e4f84",
-    "price": 769900.0,
+  "prop-49c6b8b1ef": {
+    "id": "prop-49c6b8b1ef",
+    "price": 615000.0,
     "currency": "USD",
-    "title": "Home - Atlanta, GA",
+    "title": "Log Cabin - Gatlinburg, TN",
     "tags": [
-      "5 Bed",
-      "3.5 Bath",
-      "3,600 sq ft"
+      "3 Bed",
+      "2 Bath",
+      "1,650 sq ft"
     ],
-    "url": "https://www.realtor.com/realestateandhomes-detail/855-Flamingo-Dr-SW_Atlanta_GA_30311_M53760-96090",
-    "image": "data/img/prop-3a823e4f84.jpg",
+    "url": "https://www.zillow.com/homedetails/1706-Mountain-Shadow-Way-Gatlinburg-TN-37738/466869479_zpid/",
     "category": "property",
     "verified_at": "2026-12-25",
-    "img_v": "954ab4bc"
+    "image": "data/img/prop-49c6b8b1ef.jpg",
+    "img_v": "fe9172e4"
+  },
+  "prop-550ba55c39": {
+    "id": "prop-550ba55c39",
+    "price": 1835000.0,
+    "currency": "USD",
+    "title": "Coastal Modern Home - Cannon Beach, OR",
+    "tags": [
+      "4 Bed",
+      "4 Bath",
+      "3,162 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/750-Monica-Ct-Cannon-Beach-OR-97110/349645382_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-550ba55c39.jpg",
+    "img_v": "0eaead6f"
   },
   "prop-566313c5c8": {
     "id": "prop-566313c5c8",
@@ -1581,6 +1596,22 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-642b23e06d.jpg",
     "img_v": "3fa706b8"
+  },
+  "prop-66dd3fc4c5": {
+    "id": "prop-66dd3fc4c5",
+    "price": 3300000.0,
+    "currency": "USD",
+    "title": "Geodesic Dome Home - Weaverville, NC",
+    "tags": [
+      "4 Bed",
+      "5 Bath",
+      "4,540 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/44-Azura-Gdns-Weaverville-NC-28787/96349985_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-66dd3fc4c5.jpg",
+    "img_v": "ad69dfc5"
   },
   "prop-69fd85350c": {
     "id": "prop-69fd85350c",
@@ -1664,38 +1695,6 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "cbd20bf8"
-  },
-  "prop-986a8b1a9f": {
-    "id": "prop-986a8b1a9f",
-    "price": 475000.0,
-    "currency": "USD",
-    "title": "Townhome - Atlanta, GA",
-    "tags": [
-      "3 Bed",
-      "3.5 Bath",
-      "2,575 sq ft"
-    ],
-    "url": "https://www.zillow.com/homedetails/707-Banton-Dr-Atlanta-GA-30318/337629261_zpid/",
-    "image": "data/img/prop-986a8b1a9f.jpg",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "img_v": "13d66fb7"
-  },
-  "prop-9e17c16ea9": {
-    "id": "prop-9e17c16ea9",
-    "price": 400000.0,
-    "currency": "USD",
-    "title": "Condo - Denver, CO",
-    "tags": [
-      "1 Bed",
-      "1 Bath",
-      "794 sq ft"
-    ],
-    "url": "https://www.zillow.com/homedetails/2525-15th-St-UNIT-2D-Denver-CO-80211/54891621_zpid/",
-    "image": "data/img/prop-9e17c16ea9.jpg",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "img_v": "49692c1d"
   },
   "prop-9ecfe1324e": {
     "id": "prop-9ecfe1324e",
@@ -1783,39 +1782,6 @@
     "verified_at": "2026-12-25",
     "img_v": "56c3abb8"
   },
-  "prop-aa114ca32d": {
-    "id": "prop-aa114ca32d",
-    "price": 6600000.0,
-    "currency": "USD",
-    "title": "Contemporary Penthouse - Chicago, IL",
-    "tags": [
-      "5 Bed",
-      "5 Bath",
-      "8,727 sq ft",
-      "2009 Built"
-    ],
-    "url": "https://www.zillow.com/homedetails/60-E-Monroe-St-6901-6902-Chicago-IL-60603/466533643_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-aa114ca32d.jpg",
-    "img_v": "a570ce35"
-  },
-  "prop-b0dba95869": {
-    "id": "prop-b0dba95869",
-    "price": 1300000.0,
-    "currency": "USD",
-    "title": "Home - Portland, OR",
-    "tags": [
-      "2 Bed",
-      "2.5 Bath",
-      "1,678 sq ft"
-    ],
-    "url": "https://www.realtor.com/realestateandhomes-detail/10933-S-Riverside-Dr_Portland_OR_97219_M15705-24802",
-    "image": "data/img/prop-b0dba95869.jpg",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "img_v": "0ab424f9"
-  },
   "prop-c1015d84a8": {
     "id": "prop-c1015d84a8",
     "price": 11500000.0,
@@ -1851,6 +1817,38 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-cc84ac8e0c.jpg",
     "img_v": "e21fccef"
+  },
+  "prop-d741b91ce3": {
+    "id": "prop-d741b91ce3",
+    "price": 19995000.0,
+    "currency": "USD",
+    "title": "Waterfront Estate - Old Greenwich, CT",
+    "tags": [
+      "5 Bed",
+      "7 Bath",
+      "7,400 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/58-Shore-Rd-Old-Greenwich-CT-06870/57318119_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-d741b91ce3.jpg",
+    "img_v": "bc19192a"
+  },
+  "prop-db25c80a70": {
+    "id": "prop-db25c80a70",
+    "price": 2145000.0,
+    "currency": "USD",
+    "title": "Tudor Style Home - Evanston, IL",
+    "tags": [
+      "5 Bed",
+      "5 Bath",
+      "5,550 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/2423-Harrison-St-Evanston-IL-60201/3516686_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-25",
+    "image": "data/img/prop-db25c80a70.jpg",
+    "img_v": "3688ce96"
   },
   "prop-df0435df56": {
     "id": "prop-df0435df56",
