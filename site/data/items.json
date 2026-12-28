@@ -245,7 +245,7 @@
     "id": "auc-484a1c3558",
     "price": 32500.0,
     "currency": "USD",
-    "title": "Hermes Etoupe Togo Birkin 30 Bag",
+    "title": "Hermes Birkin 30 Bag",
     "tags": [
       "2026",
       "30cm",
@@ -259,7 +259,8 @@
     "raw_image": "data/img/auc-484a1c3558.jpg",
     "cutout": true,
     "img_v": "7eea5f32",
-    "set": "waiting"
+    "set": "2026-12-31",
+    "checked": "2026-12-28"
   },
   "auc-5a8de8f356": {
     "id": "auc-5a8de8f356",
@@ -489,7 +490,6 @@
     "title": "The Hobbit First Edition Book",
     "tags": [
       "1937",
-      "First Edition",
       "J.R.R. Tolkien",
       "Inscribed by Tolkien"
     ],
@@ -500,7 +500,8 @@
     "cutout": true,
     "img_v": "e1118cbd",
     "set": "2026-12-30",
-    "raw_image": "data/img/auc-f225de7f59.jpg"
+    "raw_image": "data/img/auc-f225de7f59.jpg",
+    "checked": "2026-12-28"
   },
   "auc-fc8d15434c": {
     "id": "auc-fc8d15434c",
@@ -789,7 +790,7 @@
     "title": "Volvo 240",
     "tags": [
       "1991",
-      "136,000 mi",
+      "147,000 mi",
       "Wagon",
       "Automatic"
     ],
@@ -964,9 +965,10 @@
     "url": "https://bringatrailer.com/listing/2021-toyota-tacoma-29/",
     "category": "cars",
     "verified_at": "2026-12-28",
-    "set": "waiting",
+    "set": "2026-12-31",
     "image": "data/img/car-bfcde34168.jpg",
-    "img_v": "9926a9ac"
+    "img_v": "9926a9ac",
+    "checked": "2026-12-28"
   },
   "car-e3017068f4": {
     "id": "car-e3017068f4",
@@ -1000,7 +1002,8 @@
     "verified_at": "2026-12-25",
     "set": "2026-12-30",
     "image": "data/img/car-ee212662e6.jpg",
-    "img_v": "bcb2feb4"
+    "img_v": "bcb2feb4",
+    "checked": "2026-12-28"
   },
   "car-f090ba6c1a": {
     "id": "car-f090ba6c1a",
@@ -1125,7 +1128,8 @@
     "raw_image": "data/img/food-66e88c731d.jpg",
     "cutout": true,
     "img_v": "abc855b6",
-    "set": "waiting"
+    "set": "2026-12-31",
+    "checked": "2026-12-28"
   },
   "food-71e82b2c74": {
     "id": "food-71e82b2c74",
@@ -1167,7 +1171,7 @@
     "id": "food-9e79253e71",
     "price": 14.99,
     "currency": "USD",
-    "title": "Regalis Foods Black Truffle Butter",
+    "title": "Regalis Black Truffle Butter",
     "tags": [
       "113 g"
     ],
@@ -1178,7 +1182,8 @@
     "image": "images/cutouts/food-9e79253e71_0.png",
     "raw_image": "data/img/food-9e79253e71.jpg",
     "cutout": true,
-    "img_v": "bddb4f43"
+    "img_v": "bddb4f43",
+    "checked": "2026-12-28"
   },
   "food-d3bb3139ae": {
     "id": "food-d3bb3139ae",
@@ -1577,7 +1582,6 @@
     "currency": "USD",
     "title": "Victorian Style - San Francisco, CA",
     "tags": [
-      "Victorian Style",
       "4 Bed",
       "3.5 Bath",
       "3,360 sq ft",
@@ -1588,7 +1592,8 @@
     "verified_at": "2026-12-28",
     "image": "data/img/prop-3803d84d5d.jpg",
     "img_v": "fcb4259d",
-    "set": "2026-12-29"
+    "set": "2026-12-29",
+    "checked": "2026-12-28"
   },
   "prop-3a001c6a41": {
     "id": "prop-3a001c6a41",
@@ -1672,7 +1677,8 @@
     "verified_at": "2026-12-25",
     "set": "2026-12-30",
     "image": "data/img/prop-566313c5c8.jpg",
-    "img_v": "ea6b6a8f"
+    "img_v": "ea6b6a8f",
+    "checked": "2026-12-28"
   },
   "prop-6334e2c2bc": {
     "id": "prop-6334e2c2bc",
@@ -1740,6 +1746,24 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-69fd85350c.jpg",
     "img_v": "6f670f6e"
+  },
+  "prop-72e3495e43": {
+    "id": "prop-72e3495e43",
+    "price": 710000.0,
+    "currency": "USD",
+    "title": "Mid-Century Modern Home - Palm Springs, CA",
+    "tags": [
+      "3 Bed",
+      "2 Bath",
+      "1,225 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/345-S-Glen-Cir-Palm-Springs-CA-92262/18016678_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-28",
+    "set": "2026-12-31",
+    "image": "data/img/prop-72e3495e43.jpg",
+    "img_v": "1b0d54d0",
+    "checked": "2026-12-28"
   },
   "prop-73e958f018": {
     "id": "prop-73e958f018",
@@ -2044,25 +2068,6 @@
     "raw_image": "data/img/sc-05a4603cd8.jpg",
     "cutout": true,
     "img_v": "2365ce28"
-  },
-  "sc-09bc4e907b": {
-    "id": "sc-09bc4e907b",
-    "price": 20.97,
-    "currency": "USD",
-    "title": "CeraVe Healing Ointment",
-    "tags": [
-      "340 g",
-      "Fragrance Free",
-      "Skin Protectant"
-    ],
-    "url": "https://www.amazon.com/clp/B016F3MG2U",
-    "category": "selfcare",
-    "verified_at": "2026-12-28",
-    "set": "waiting",
-    "image": "images/cutouts/sc-09bc4e907b_0.png",
-    "raw_image": "data/img/sc-09bc4e907b.jpg",
-    "cutout": true,
-    "img_v": "67ee1c58"
   },
   "sc-10": {
     "id": "sc-10",
@@ -2379,7 +2384,8 @@
     "image": "images/cutouts/sc-ab6a999807_0.png",
     "raw_image": "data/img/sc-ab6a999807.jpg",
     "cutout": true,
-    "img_v": "6d4ad8f1"
+    "img_v": "6d4ad8f1",
+    "checked": "2026-12-28"
   },
   "sc-afdae3656f": {
     "id": "sc-afdae3656f",
@@ -2431,24 +2437,23 @@
     "verified_at": "2026-12-25",
     "img_v": "77c98fda"
   },
-  "sc-c2b4641799": {
-    "id": "sc-c2b4641799",
-    "price": 25.0,
+  "sc-c1dd81f62f": {
+    "id": "sc-c1dd81f62f",
+    "price": 649.99,
     "currency": "USD",
-    "title": "Laneige Lip Sleeping Mask",
+    "title": "Dyson Airwrap i.d. Multi-Styler",
     "tags": [
-      "20 g",
-      "Overnight mask",
-      "Lip care"
+      "Bluetooth Enabled"
     ],
-    "url": "https://us.laneige.com/products/lip-sleeping-mask",
+    "url": "https://www.dyson.com/hair-care/hair-stylers/airwrap-id/straight-wavy-prussian-blue-bright-copper",
     "category": "selfcare",
-    "verified_at": "2026-12-25",
-    "set": "2026-12-30",
-    "image": "images/cutouts/sc-c2b4641799_0.png",
-    "raw_image": "data/img/sc-c2b4641799.jpg",
+    "verified_at": "2026-12-28",
+    "image": "images/cutouts/sc-c1dd81f62f_0.png",
+    "raw_image": "data/img/sc-c1dd81f62f.jpg",
     "cutout": true,
-    "img_v": "37617a70"
+    "img_v": "1d9e903a",
+    "set": "2026-12-30",
+    "checked": "2026-12-28"
   },
   "sc-c5f73ad73a": {
     "id": "sc-c5f73ad73a",
@@ -2499,6 +2504,26 @@
     "raw_image": "data/img/sc-e6050c6dc2.jpg",
     "cutout": true,
     "img_v": "954b60b4"
+  },
+  "sc-fa13368ffc": {
+    "id": "sc-fa13368ffc",
+    "price": 185.0,
+    "currency": "USD",
+    "title": "SkinCeuticals C E Ferulic",
+    "tags": [
+      "30 mL",
+      "Vitamin C",
+      "Anti-Aging"
+    ],
+    "url": "https://bluemercury.com/products/skinceuticals-c-e-ferulic",
+    "category": "selfcare",
+    "verified_at": "2026-12-28",
+    "set": "2026-12-31",
+    "image": "images/cutouts/sc-fa13368ffc_0.png",
+    "raw_image": "data/img/sc-fa13368ffc.jpg",
+    "cutout": true,
+    "img_v": "66e4fea2",
+    "checked": "2026-12-28"
   },
   "sc-fa846975e5": {
     "id": "sc-fa846975e5",

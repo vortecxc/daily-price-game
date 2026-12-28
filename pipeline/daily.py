@@ -1,7 +1,7 @@
 """The daily set: one new item per category for every date, prepared days ahead. Runs on GitHub (.github/workflows/daily.yml).
 
 An item's `set` field is the date it is the daily puzzle. A set gets its date only once all five items are finished, in a
-single file write, so an incomplete set can never reach the game. Until then its items are marked "waiting", which the
+single file write, and only after each has passed a separate check of its photo, title, tags and price (verify.py), so an incomplete set can never reach the game. Until then its items are marked "waiting", which the
 site ignores, and the next run only looks for what is missing.
 
   python pipeline/daily.py            prepare what is missing
@@ -19,6 +19,7 @@ import store
 WAITING = "waiting"
 AHEAD = 5      # complete sets to keep ready after today
 PER_RUN = 2    # new sets per run, so that catching up doesn't spend a whole day's free quota at once
+CHECKS = 3     # times a run replaces items that the final check refused
 ROUNDS = 6     # attempts per missing item in one run
 ALARM = 2      # with fewer sets than this ready, the run counts as failed and GitHub sends an email
 
@@ -49,6 +50,38 @@ def next_date(items, now=None) -> str:
     while day.isoformat() in have:
         day += datetime.timedelta(1)
     return day.isoformat()
+
+
+def unchecked(items) -> list[dict]:
+    """Items that still need the final check: the waiting ones, and those in sets that nobody can have started playing."""
+    first = ((utc_now() + datetime.timedelta(hours=14)).date() + datetime.timedelta(1)).isoformat()
+    return [it for it in items.values() if it.get("set") and it["set"] >= first and not it.get("checked")]
+
+
+def check_dated(items, workers=3) -> None:
+    """Check items that already have a date. A refused one is swapped for a new, checked item, so its set is never incomplete."""
+    from build_puzzles import replace
+    from verify import verify_items
+    for _ in range(CHECKS):
+        refused = verify_items(items, [it for it in unchecked(items) if it["set"] != WAITING], workers)
+        if not refused:
+            return
+        for item_id in refused:
+            replace(items, item_id, workers=workers)
+
+
+def fill_waiting(items, workers=3) -> None:
+    """Complete the waiting set, dropping whatever fails the final check and looking for another."""
+    from build_puzzles import gather
+    from verify import verify_items
+    for _ in range(CHECKS):
+        if missing(items):
+            gather(items, missing(items), workers=workers, rounds=ROUNDS, extra={"set": WAITING})
+        refused = verify_items(items, [it for it in unchecked(items) if it["set"] == WAITING], workers)
+        for item_id in refused:
+            store.delete(items, item_id)
+        if not refused:
+            return
 
 
 def item_problems(it) -> list[str]:
@@ -97,7 +130,7 @@ def release(items, date) -> bool:
             print(f"dropped  {'; '.join(bad)}", flush=True)
             del group[it["category"]]
             store.delete(items, it["id"])
-    if set(group) != set(store.CATEGORIES):
+    if set(group) != set(store.CATEGORIES) or not all(it.get("checked") for it in group.values()):
         return False
     for it in group.values():
         it["set"] = date
@@ -112,17 +145,16 @@ def missing(items) -> dict[str, int]:
 
 
 def prepare(items, ahead=AHEAD, per_run=PER_RUN, start=None, workers=3):
-    from build_puzzles import gather
+    check_dated(items, workers)
     for _ in range(per_run):
         if ready_ahead(items) >= ahead:
             return
-        if missing(items):
-            gather(items, missing(items), workers=workers, rounds=ROUNDS, extra={"set": WAITING})
+        fill_waiting(items, workers)
         date = next_date(items)
         if start and start < date and start not in sets(items):
             date = start
         if not release(items, date):
-            print(f"WAITING  still missing: {', '.join(missing(items))}. The next run continues from here.", flush=True)
+            print(f"WAITING  still missing: {', '.join(missing(items)) or 'the final check'}. The next run continues from here.", flush=True)
             return
 
 
@@ -139,7 +171,7 @@ def searches_left() -> int | None:
 
 def progress(items) -> set:
     """What this run may change: which items are in or waiting for a set."""
-    return {(it["id"], it["set"]) for it in items.values() if it.get("set")}
+    return {(it["id"], it["set"], it.get("checked")) for it in items.values() if it.get("set")}
 
 
 def main():
@@ -156,8 +188,9 @@ def main():
     items = store.load()
     if a.check:
         n = ready_ahead(items)
-        print(f"{n} of {a.ahead} coming days are ready")
-        return 0 if n >= a.ahead else 3
+        left = sum(it["set"] != WAITING for it in unchecked(items))
+        print(f"{n} of {a.ahead} coming days are ready; {left} of their items still need the final check")
+        return 0 if n >= a.ahead and not left else 3
     if a.validate:
         bad = problems(items)
         print("\n".join(bad) or f"All {len([d for d in sets(items) if d != WAITING])} sets are complete")

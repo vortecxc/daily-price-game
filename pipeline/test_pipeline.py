@@ -176,6 +176,61 @@ class Pool(unittest.TestCase):
             self.assertNotEqual(before, store.image_version(it))
 
 
+class FinalCheck(unittest.TestCase):
+    ITEM = {"id": "x", "category": "food", "title": "Acme Organic Tomato Soup", "tags": ["300 g", "Organic"], "price": 4.0, "url": None}
+
+    def run_verify(self, item=None, photo="", **facts):
+        import verify
+        f = dict(seen_in_photo="soup", photo_matches=True, title_accurate=True, wrong_tags=[], other_price_quote="",
+                 short_title="", problem="") | facts
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "SITE", Path(d)), \
+                mock.patch.object(verify, "ask_facts", return_value=verify.Facts(**f)), \
+                mock.patch.object(verify, "_page", return_value="Net weight 500 g. Regular price $9.00"), \
+                mock.patch.object(verify, "photo_problem", return_value=photo):
+            Image.new("RGB", (20, 20)).save(Path(d) / "a.jpg")
+            return verify.verify({**self.ITEM, **(item or {}), "image": "a.jpg"})
+
+    def test_good_item_passes(self):
+        changes, why = self.run_verify()
+        self.assertEqual((changes["title"], changes["tags"], why), ("Acme Organic Tomato Soup", ["300 g"], ""))
+
+    def test_title_only_ever_loses_words(self):
+        import verify
+        self.assertEqual(self.run_verify(short_title="Acme Tomato Soup")[0]["title"], "Acme Tomato Soup")
+        self.assertEqual(self.run_verify(short_title="Acme Best Soup")[0]["title"], "Acme Organic Tomato Soup")
+        self.assertEqual(verify.shorter("Greek Revival Home - Natchez, MS", "Greek Revival - Natchez, MS"), "Greek Revival - Natchez, MS")
+
+    def test_objections_need_proof(self):
+        import verify
+        def ok(tag, words, where="page", page="54k Miles Shown. Net wt 14.1 oz. 12,000 miles on the engine"):
+            return verify.proven(verify.WrongTag(tag=tag, seen_on=where, exact_words=words, right_value=""), page)
+        self.assertFalse(ok("54,000 mi", ""))
+        self.assertFalse(ok("54,000 mi", "54k Miles Shown"))
+        self.assertFalse(ok("54,000 mi", "61k Miles Shown"))  # not on the page
+        self.assertTrue(ok("30,000 mi", "54k Miles Shown"))
+        self.assertFalse(ok("400 g", "14.1 OZ", "photo"))
+        self.assertTrue(ok("20 g", "NET WT 8 g", "photo"))
+        self.assertFalse(ok("473 mL", "16 FL OZ", "photo"))
+        self.assertTrue(ok("Automatic", "Four-speed manual", "photo"))
+
+    def test_photo_needs_two_refusals(self):
+        import verify
+        from cutouts import Verdict
+        no, yes = Verdict(acceptable=False, problem="logo"), Verdict(acceptable=True, problem="")
+        self.assertEqual(verify._refused_twice(mock.Mock(side_effect=[no, yes])), "")
+        self.assertEqual(verify._refused_twice(mock.Mock(side_effect=[no, no])), "logo")
+
+    def test_faults_are_refused(self):
+        self.assertIn("match", self.run_verify(photo_matches=False)[1])
+        self.assertIn("title", self.run_verify(title_accurate=False)[1])
+        self.assertIn("price", self.run_verify(other_price_quote="Regular price $9.00")[1])
+        self.assertEqual(self.run_verify(other_price_quote="Regular price $8.00")[1], "")  # not on the page
+        wrong = {"tag": "300 g", "seen_on": "page", "exact_words": "Net weight 500 g", "right_value": "500 g"}
+        self.assertIn("size", self.run_verify(wrong_tags=[wrong])[1])  # a required tag can't just be dropped
+        self.assertIn("logo", self.run_verify(photo="logo in corner")[1])
+        self.assertIn("title", self.run_verify(item={"title": "Word " * 12})[1])
+
+
 class Rates(unittest.TestCase):
     def test_failed_download_keeps_the_old_file(self):
         with tempfile.TemporaryDirectory() as d:
@@ -258,11 +313,12 @@ class DailySets(unittest.TestCase):
         self.n = 0
         self.broken = set()   # categories that fail
         self.fatal_after = None
+        self.refuse = {}      # category: how many of its items fail the final check
         patches = [mock.patch.object(store, k, v) for k, v in {
             "SITE": site, "DATA": site / "data", "IMG": site / "data" / "img", "CUTOUTS": site / "images" / "cutouts",
             "ITEMS_PATH": site / "data" / "items.json"}.items()]
         patches += [mock.patch("researcher.research", self.research), mock.patch("researcher.take_ideas", lambda left, pool: [(c, mock.Mock(idea="x")) for c in left]),
-                    mock.patch.object(daily, "utc_now", lambda: self.NOW)]
+                    mock.patch("verify.verify", self.verify), mock.patch.object(daily, "utc_now", lambda: self.NOW)]
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
@@ -278,6 +334,12 @@ class DailySets(unittest.TestCase):
             return Outcome(reason="nothing found")
         return Outcome(item={"id": f"{cat}-{n}", "title": f"Thing {n}", "tags": ["a"], "price": 5.0, "category": cat, "url": None},
                        photo=Image.new("RGB", (20, 20)))
+
+    def verify(self, item):
+        if self.refuse.get(item["category"], 0) > 0:
+            self.refuse[item["category"]] -= 1
+            return {}, "wrong photo"
+        return {"checked": "2026-12-26"}, ""
 
     def prepare(self, **kw):
         items = store.load()
@@ -308,6 +370,32 @@ class DailySets(unittest.TestCase):
         self.broken, before = set(), self.n
         items = self.prepare(per_run=1)
         self.assertEqual((self.dates(items), len(items), self.n - before), (["2026-12-27"], 5, 1))  # only the car was looked for
+
+    def test_refused_item_is_replaced_before_the_set_is_released(self):
+        self.refuse = {"food": 2}
+        items = self.prepare(per_run=1)
+        self.assertEqual((self.dates(items), len(items), self.n), (["2026-12-27"], 5, 7))
+        self.assertTrue(all(it["checked"] for it in items.values()))
+
+    def test_unchecked_items_never_get_a_date(self):
+        self.refuse = {"food": 99}
+        self.assertEqual(self.dates(self.prepare(per_run=1)), [])
+        items = {c: {"id": c, "category": c, "set": daily.WAITING} for c in store.CATEGORIES}
+        with mock.patch.object(daily, "item_problems", return_value=[]):
+            self.assertFalse(daily.release(items, "2026-12-27"))
+
+    def test_refused_item_in_a_dated_set_is_swapped(self):
+        items = self.prepare(per_run=1)
+        food = next(i for i in items.values() if i["category"] == "food")
+        food.pop("checked")
+        for it in items.values():
+            it["set"] = "2026-12-29"
+        store.save(items)
+        self.refuse = {"food": 1}
+        items = self.prepare(ahead=1)
+        self.assertNotIn(food["id"], items)
+        self.assertEqual((self.dates(items), len(items)), (["2026-12-29"], 5))
+        self.assertTrue(all(it["checked"] for it in items.values()))
 
     def test_quota_running_out_keeps_what_is_finished(self):
         self.fatal_after = 3
