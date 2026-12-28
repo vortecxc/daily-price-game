@@ -137,6 +137,11 @@ def searches_left() -> int | None:
         return None
 
 
+def progress(items) -> set:
+    """What this run may change: which items are in or waiting for a set."""
+    return {(it["id"], it["set"]) for it in items.values() if it.get("set")}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
@@ -161,15 +166,19 @@ def main():
     import rates
     from build_puzzles import summary
     from llm import FatalError
-    started = time.time()
+    started, before, stopped = time.time(), progress(items), ""
     print(rates.refresh(), flush=True)
     try:
         prepare(items, a.ahead, a.sets, a.start)
     except FatalError as e:
+        stopped = str(e)
         print(f"Stopped: {e}\nFinished items are saved; the next run continues from here.", flush=True)
     summary(started)
     n = ready_ahead(items)
     print(f"{n} of {a.ahead} coming days are ready")
+    stuck = n < a.ahead and progress(items) == before
+    if stuck:  # "::error::" puts the reason on the run's page on GitHub
+        print(f"::error::No new items this run, and only {n} of {a.ahead} days are ready. {stopped or 'Every item was rejected; see the log.'}")
     left = searches_left()
     print(f"Serper searches left: {'unknown' if left is None else left}")
     low = left is not None and left < LOW_SEARCHES
@@ -177,7 +186,7 @@ def main():
         print("ALARM    Serper searches are nearly used up (a set takes about 25). Buy more or use another key soon.")
     if n < ALARM:
         print("ALARM    Few sets are left. Until this is fixed, days without a set use items already in the game.")
-    return 1 if low or n < ALARM else 0
+    return 1 if stuck or low or n < ALARM else 0
 
 
 if __name__ == "__main__":

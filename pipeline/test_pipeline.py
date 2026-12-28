@@ -1,4 +1,5 @@
 """Offline checks for the submission rules. Run: python -m unittest discover pipeline"""
+import sys
 import contextlib
 import io
 import tempfile
@@ -311,6 +312,17 @@ class DailySets(unittest.TestCase):
         late = daily.datetime.datetime(2026, 12, 26, 11, tzinfo=daily.datetime.timezone.utc)  # already the 27th in Kiribati
         self.assertEqual(daily.next_date({}, late), "2026-12-28")
         self.assertEqual(daily.next_date({"a": {"set": "2026-12-28"}}, late), "2026-12-29")
+
+    def test_a_run_that_adds_nothing_counts_as_failed(self):
+        import rates
+        from llm import FatalError
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["daily.py"]), mock.patch.object(rates, "refresh", return_value=""), \
+                mock.patch.object(daily, "searches_left", return_value=9999), mock.patch.object(daily, "ALARM", 0), \
+                mock.patch.object(daily, "prepare", side_effect=FatalError("KEY is missing")), contextlib.redirect_stdout(out):
+            self.assertEqual(daily.main(), 1)
+        self.assertIn("::error::", out.getvalue())
+        self.assertIn("KEY is missing", out.getvalue())
 
     def test_a_gap_does_not_cause_extra_sets(self):
         late = daily.datetime.datetime(2026, 12, 26, 11, tzinfo=daily.datetime.timezone.utc)

@@ -1997,7 +1997,6 @@ function renderDevFilters() {
     btn.textContent = `${label} (${count})`;
     btn.onclick = () => {
       devFilterCat = cat;
-      sfx("click");
       renderDevFilters();
       renderDevRows();
     };
@@ -2242,7 +2241,6 @@ function closeDevPreview() {
 }
 
 function openDevModal() {
-  sfx("click");
   $("#devOverlay").hidden = false;
   ana("modalOpen", "dev_inspector");
   renderDevFilters();
@@ -2260,31 +2258,28 @@ function initDevInspector() {
   $("#devTab").hidden = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   $("#devTabCount").textContent = String(allItems.length);
   $("#devTab").onclick = openDevModal;
-  $("#devClose").onclick = () => { sfx("click"); closeDevModal(); };
+  $("#devClose").onclick = closeDevModal;
   $("#devOverlay").addEventListener("click", (e) => {
     if (e.target === $("#devOverlay")) closeDevModal();
   });
   $("#devSearch").addEventListener("input", renderDevRows);
 
   devFitter = makeFitter($("#devPrevImg"), $("#devPrevFrame"), $("#devIntendedFrame"));
-  $("#devPrevClose").onclick = () => { sfx("click"); closeDevPreview(); };
+  $("#devPrevClose").onclick = closeDevPreview;
   $("#devPreviewOverlay").addEventListener("click", (e) => {
     if (e.target === $("#devPreviewOverlay")) closeDevPreview();
   });
   $("#devPrevModeIntended").onclick = () => {
-    sfx("click");
     devPrevMode = "intended";
     updateDevPreviewImage();
   };
   $("#devPrevModeNative").onclick = () => {
-    sfx("click");
     devPrevMode = "native";
     updateDevPreviewImage();
   };
   $("#devPrevCycleImg").onclick = () => {
     if (!devPrevItem) return;
     const media = resolveItemMedia(devPrevItem);
-    sfx("click");
     devPrevImgIdx = (devPrevImgIdx + 1) % Math.max(1, media.length);
     updateDevPreviewImage();
   };
@@ -2431,7 +2426,6 @@ function closeInfo() {
   document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true));
 }
 function openInfo(id) {
-  sfx("click");
   closeInfo();
   $(id).hidden = false;
   infoOpener = document.activeElement;
@@ -2448,7 +2442,7 @@ function initInfo() {
   renderHow();
   $("#btn-how").onclick = () => openInfo("#howOverlay");
   $("#btn-stats").onclick = () => { renderStats(); openInfo("#statsOverlay"); };
-  document.querySelectorAll("[data-close-info]").forEach((b) => (b.onclick = () => { sfx("click"); closeInfo(); }));
+  document.querySelectorAll("[data-close-info]").forEach((b) => (b.onclick = closeInfo));
   document.querySelectorAll(".info-overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeInfo(); }));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
 }
@@ -2504,7 +2498,6 @@ async function initFonts() {
         saved = name;
         const nextFont = saved || fallbackFont;
         applyFont(nextFont);
-        sfx("click");
         initFonts();
       };
       return b;
@@ -2573,7 +2566,15 @@ async function main() {
     sfx("next");
     if (++rnd >= items.length) go(() => results(false)); else showRound(null);
   };
-  document.addEventListener("pointerdown", (e) => e.target.closest(".btn,.link,.logo,.scroll-cue,.icon-btn,.dev-tab,.dev-filter") && sfx("click"));
+  // The one place these buttons get their click sound, so their own handlers must not play it too.
+  // Lock, next and mute have a sound of their own instead.
+  const clickSound = (e) => {
+    const b = e.target.closest(".btn,.link,.logo,.scroll-cue,.icon-btn,.dev-tab,.dev-filter");
+    if (b && !b.matches("#lock,#next,#setMute")) sfx("click");
+  };
+  document.addEventListener("pointerdown", clickSound);
+  // Pressed with the keyboard: there is no pointerdown, and the click has a count of 0.
+  document.addEventListener("click", (e) => { if (e.isTrusted && e.detail === 0) clickSound(e); }, true);
   // Keep the thinking time of a round left open. A tab closed in the background must not overwrite a newer save from another tab.
   const saveOpenRun = () => { if (ana("hasActiveRun")) saveProgress(false); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) saveOpenRun(); });
