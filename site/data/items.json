@@ -404,6 +404,26 @@
     "raw_image": "data/img/auc-9ab8365b56.jpg",
     "img_v": "7a30fcae"
   },
+  "auc-9e5c379dda": {
+    "id": "auc-9e5c379dda",
+    "price": 200000.0,
+    "currency": "USD",
+    "title": "Hermann Hauser I Classical Guitar",
+    "tags": [
+      "1936",
+      "Hermann Hauser I",
+      "Classical Guitar",
+      "Brazilian Rosewood"
+    ],
+    "url": "https://www.guitarcollection.com/products/hermann-hauser-i-1936",
+    "category": "auction",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/auc-9e5c379dda_0.png",
+    "raw_image": "data/img/auc-9e5c379dda.jpg",
+    "cutout": true,
+    "img_v": "633bf241"
+  },
   "auc-a7345deea6": {
     "id": "auc-a7345deea6",
     "price": 5400.0,
@@ -930,6 +950,24 @@
     "image": "data/img/car-b437e952fc.jpg",
     "img_v": "6ef94bc8"
   },
+  "car-bfcde34168": {
+    "id": "car-bfcde34168",
+    "price": 46250.0,
+    "currency": "USD",
+    "title": "Toyota Tacoma",
+    "tags": [
+      "2021",
+      "18,000 mi",
+      "TRD Off-Road",
+      "4WD"
+    ],
+    "url": "https://bringatrailer.com/listing/2021-toyota-tacoma-29/",
+    "category": "cars",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "data/img/car-bfcde34168.jpg",
+    "img_v": "9926a9ac"
+  },
   "car-e3017068f4": {
     "id": "car-e3017068f4",
     "price": 53950.0,
@@ -1107,6 +1145,25 @@
     "raw_image": "data/img/food-8dd8237ef6.jpg",
     "cutout": true,
     "img_v": "3f2bb8d2"
+  },
+  "food-99ec0b27f6": {
+    "id": "food-99ec0b27f6",
+    "price": 7.99,
+    "currency": "USD",
+    "title": "Lundberg Family Farms Organic Short Grain Brown Rice",
+    "tags": [
+      "907 g",
+      "Organic",
+      "Whole Grain"
+    ],
+    "url": "https://shop.lakewinds.coop/store/lakewinds-co-op/products/24431-lundberg-family-farms-brown-rice-organic-short-grain-32-oz",
+    "category": "food",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/food-99ec0b27f6_0.png",
+    "raw_image": "data/img/food-99ec0b27f6.jpg",
+    "cutout": true,
+    "img_v": "c1513183"
   },
   "food-9e79253e71": {
     "id": "food-9e79253e71",
@@ -1989,6 +2046,25 @@
     "raw_image": "data/img/sc-05a4603cd8.jpg",
     "cutout": true,
     "img_v": "2365ce28"
+  },
+  "sc-09bc4e907b": {
+    "id": "sc-09bc4e907b",
+    "price": 20.97,
+    "currency": "USD",
+    "title": "CeraVe Healing Ointment",
+    "tags": [
+      "340 g",
+      "Fragrance Free",
+      "Skin Protectant"
+    ],
+    "url": "https://www.amazon.com/clp/B016F3MG2U",
+    "category": "selfcare",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/sc-09bc4e907b_0.png",
+    "raw_image": "data/img/sc-09bc4e907b.jpg",
+    "cutout": true,
+    "img_v": "67ee1c58"
   },
   "sc-10": {
     "id": "sc-10",
