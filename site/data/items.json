@@ -517,7 +517,7 @@
     "url": "https://www.1stdibs.com/furniture/more-furniture-collectibles/home-accents/trunks-luggage/extra-large-louis-vuitton-steamer-trunk-vuitton-malle-haute-110-trunk/id-f_48159182/",
     "category": "auction",
     "verified_at": "2026-12-28",
-    "set": "waiting",
+    "set": "2027-01-02",
     "image": "images/cutouts/auc-e42f4d5350_0.png",
     "raw_image": "data/img/auc-e42f4d5350.jpg",
     "cutout": true,
@@ -1029,6 +1029,24 @@
     "img_v": "9926a9ac",
     "checked": "2026-12-28"
   },
+  "car-d660f47023": {
+    "id": "car-d660f47023",
+    "price": 109500.0,
+    "currency": "USD",
+    "title": "Ferrari Testarossa",
+    "tags": [
+      "1987",
+      "41,000 mi",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1987-ferrari-testarossa-42",
+    "category": "cars",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-02",
+    "image": "data/img/car-d660f47023.jpg",
+    "img_v": "a8f58c53",
+    "checked": "2026-12-28"
+  },
   "car-e3017068f4": {
     "id": "car-e3017068f4",
     "price": 53950.0,
@@ -1339,7 +1357,7 @@
     "url": "https://runamokmaple.com/products/sparkle-syrup",
     "category": "food",
     "verified_at": "2026-12-28",
-    "set": "waiting",
+    "set": "2027-01-02",
     "image": "images/cutouts/food-f21fb6d082_0.png",
     "raw_image": "data/img/food-f21fb6d082.png",
     "cutout": true,
@@ -1911,6 +1929,25 @@
     "verified_at": "2026-12-25",
     "img_v": "cbd20bf8"
   },
+  "prop-9364f1ac61": {
+    "id": "prop-9364f1ac61",
+    "price": 649000.0,
+    "currency": "USD",
+    "title": "Victorian - Eureka, CA",
+    "tags": [
+      "4 Bed",
+      "3.5 Bath",
+      "3,000 sq ft",
+      "Built in 1896"
+    ],
+    "url": "https://www.zillow.com/homedetails/2713-A-St-Eureka-CA-95501/18816424_zpid",
+    "category": "property",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-02",
+    "image": "data/img/prop-9364f1ac61.jpg",
+    "img_v": "4973a636",
+    "checked": "2026-12-28"
+  },
   "prop-9ecfe1324e": {
     "id": "prop-9ecfe1324e",
     "price": 395000.0,
@@ -2372,7 +2409,7 @@
     "url": "https://oralb.com/en-us/products/electric-toothbrushes/oralbio?_bc_fsnf=1&Shop+By+Price=Under+%24300",
     "category": "selfcare",
     "verified_at": "2026-12-28",
-    "set": "waiting",
+    "set": "2027-01-02",
     "image": "images/cutouts/sc-69f9c54b34_0.png",
     "raw_image": "data/img/sc-69f9c54b34.jpg",
     "cutout": true,

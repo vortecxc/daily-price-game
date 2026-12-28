@@ -30,7 +30,7 @@ class Brief:
 BRIEFS = {
     "property": Brief(
         "prop", 60_000, 30_000_000,
-        "One specific US home currently or recently listed for sale, with its own listing page. Vary the state, city size, "
+        "One specific US home currently or recently listed for sale, with its own listing page. Vary the state (never Florida), city size, "
         "home type and price. The photo must be an exterior shot of that exact home (for a condo, its building), never a room, "
         "a map or a rendering, and without price overlays or agent branding. Listing portals often block page reads; brokerage sites, auction houses, "
         "regional MLS sites and architecture or real-estate news pages usually work. "
