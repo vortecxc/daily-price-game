@@ -2,7 +2,7 @@
 import threading
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from pydantic import BaseModel
 from rembg import new_session, remove
 from scipy import ndimage
@@ -102,7 +102,7 @@ def review(photo: Image.Image, cut: Image.Image, title: str, hints: list[str]) -
 
 
 def _edges(photo: Image.Image) -> list[dict]:
-    """Close-ups of the top and bottom edges, where small watermarks usually sit."""
+    """Close-ups of the top and bottom edges and the middle of both sides, where small watermarks usually sit."""
     w, h = photo.size
     cw, ch = w // 2, h // 5
     parts = []
@@ -111,6 +111,10 @@ def _edges(photo: Image.Image) -> list[dict]:
         sheet.paste(photo.crop((0, y, cw, y + ch)), (0, 0))
         sheet.paste(photo.crop((w - cw, y, w, y + ch)), (0, ch + 8))
         parts.append(image_part(sheet.resize((1000, max(1, sheet.height * 1000 // cw)), Image.LANCZOS), 1000))
+    # Some listing services print a faint name halfway up a side: each side's middle, enlarged and with more contrast.
+    for x in (0, w - w // 3):
+        strip = ImageOps.autocontrast(photo.crop((x, h * 2 // 5, x + w // 3, h * 3 // 5)).convert("RGB"), cutoff=2)
+        parts.append(image_part(strip.resize((1000, max(1, strip.height * 1000 // strip.width)), Image.LANCZOS), 1000))
     return parts
 
 
@@ -120,8 +124,9 @@ def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, 
         text_part(
             f"This photo will represent the following in a price-guessing game: {title} ({', '.join(tags)}), priced ${price:,.0f}. "
             f"{kind} Also reject it if anything was added on top of the photo, however small or faint: a watermark, copyright line, year, website, photographer's name, or listing-service or company logo (such as MLS, REALTORS, Hive), even part of one cut off "
-            "at an edge. The other two images are close-ups of the photo's top and bottom edges (left half above right half, split by a "
-            "pink line): search them, and the left and right sides, for small letters or digits. Reject it too if a dealer or agent added a frame, banner, "
+            "at an edge. The other images are close-ups: the photo's top and bottom edges (left half above right half, split by a "
+            "pink line), then the middle of its left and right sides, where faint see-through lettering such as 'Stellar MLS' can lie over "
+            "plants, walls or roofs. Search each one for small or faint letters and digits. Reject it too if a dealer or agent added a frame, banner, "
             "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. Plain "
             "studio backdrops are fine, and so are plates, house numbers, signs and lettering that are physically in the scene. "
             "Give the problem in a few words, or an empty string."

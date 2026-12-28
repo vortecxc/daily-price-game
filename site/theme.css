@@ -1346,6 +1346,25 @@ label.set-row > :first-child { flex-basis: 0; }
 .usd-note { margin: 3px 0 0 !important; font-size: 12px; }
 
 /* ===== Dev: font picker row ===== */
+/* Dev: daily view */
+.dev-day { flex-shrink: 0; background: #1c1638; border: var(--px) solid var(--edge); padding: 12px 14px 14px; }
+.dev-day.today { border-color: var(--gold); }
+.dev-day.past { background: #151029; }
+.dev-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dev-day-head h4 { margin: 0 4px 0 0; font-size: 15px; letter-spacing: 1.5px; color: var(--text); }
+.dev-day-head .btn { margin-left: auto; }
+.dev-badge-id.ok { color: var(--text); }
+.dev-badge-id.warn { color: var(--gold); border-color: var(--gold); }
+.dev-day-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.dev-day-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; text-align: left; font: 500 13px var(--font); color: var(--text); background: #140f2b; border: var(--px) solid var(--edge); }
+button.dev-day-item { cursor: pointer; }
+button.dev-day-item:hover, button.dev-day-item:focus-visible { border-color: var(--gold); outline: none; }
+.dev-day-item.missing { border-style: dashed; color: var(--muted); }
+.dev-day-item .dev-row-thumb { width: 100%; height: 104px; }
+.dev-day-item b { line-height: 1.3; overflow-wrap: anywhere; }
+.dev-day-cat { color: var(--pink-lt); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.dev-day-price { margin-top: auto; color: var(--gold); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .dev-day-items { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
 .dev-fonts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 /* ===== Winter (winter.js turns this on from December 1 through January 4) ===== */
 .winter { --bg1: #2b3a6b; --bg2: #171c3f; --bg3: #0d1028; }

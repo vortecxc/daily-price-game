@@ -1516,6 +1516,25 @@
     "verified_at": "2026-12-25",
     "img_v": "b48f1268"
   },
+  "prop-3803d84d5d": {
+    "id": "prop-3803d84d5d",
+    "price": 4980000.0,
+    "currency": "USD",
+    "title": "Victorian Style - San Francisco, CA",
+    "tags": [
+      "Victorian Style",
+      "4 Bed",
+      "3.5 Bath",
+      "3,360 sq ft",
+      "1910"
+    ],
+    "url": "https://www.zillow.com/homedetails/1918-Divisadero-St-San-Francisco-CA-94115/15082575_zpid/",
+    "category": "property",
+    "verified_at": "2026-12-28",
+    "image": "data/img/prop-3803d84d5d.jpg",
+    "img_v": "fcb4259d",
+    "set": "2026-12-29"
+  },
   "prop-3a001c6a41": {
     "id": "prop-3a001c6a41",
     "price": 399900.0,
@@ -1716,23 +1735,6 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "cbd20bf8"
-  },
-  "prop-8f56209c58": {
-    "id": "prop-8f56209c58",
-    "price": 1699000.0,
-    "currency": "USD",
-    "title": "Contemporary Waterfront - Sarasota, FL",
-    "tags": [
-      "4 Bed",
-      "4 Bath",
-      "3,340 sq ft"
-    ],
-    "url": "https://www.teamhearon.com/property-search/detail/240/TB8565925/2468-waterfront-circle-sarasota-fl-34240/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-8f56209c58.jpg",
-    "img_v": "2d541bd7",
-    "set": "2026-12-29"
   },
   "prop-9ecfe1324e": {
     "id": "prop-9ecfe1324e",

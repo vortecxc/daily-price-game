@@ -34,7 +34,7 @@ let cum = 0, typing = false, busy = false, shownScore = 0;
 let lockReadyAt = 0, lockBufferTimer = null;
 let lastDot = 0, dotEls = [];
 let catPools = {}, basePools = {}, dailySets = {}, currentView = "guess", breakdownTimer = null;
-let activeDailyDate = "", runDate = "", devFilterCat = "all", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
+let activeDailyDate = "", runDate = "", devFilterCat = "all", devView = "items", devPrevItem = null, devPrevImgIdx = 0, devPrevMode = "intended";
 let dialHintShownThisSession = false;
 
 const decs = (n) => (n === 0 || n >= 100 ? 0 : n >= 1 ? 2 : n >= 0.01 ? 3 : n >= 0.0001 ? 4 : 5);
@@ -2004,6 +2004,159 @@ function renderDevFilters() {
   }));
 }
 
+/* Keeps a list photo right: cutout styling, and a fallback when the file is missing. */
+function mountDevThumb(wrap, it, primary, onFallback) {
+  const img = wrap.querySelector("img");
+  const allowCut = !NO_CUTOUT_CATS.has(it.category) && !primary.isFallback;
+  let usingFallback = !!primary.isFallback;
+
+  const applyCutoutStyle = () => {
+    const isCut = typeof primary.forceCut === "boolean" ? primary.forceCut : allowCut && !usingFallback && hasTransparentBorder(img);
+    wrap.classList.toggle("cutout", allowCut && !usingFallback && isCut);
+  };
+
+  img.addEventListener("error", async () => {
+    brokenImages.add(primary.url);
+    usingFallback = true;
+    wrap.classList.remove("cutout");
+    const found = await probeFirstValidUrl(primary.fallbackUrls);
+    if (found) {
+      resolvedFallbacks.set(primary.url, found);
+      img.src = found;
+      if (onFallback) onFallback(found);
+    }
+  }, { once: true });
+
+  if (allowCut && !usingFallback && aiCutoutCache.has(primary.url)) {
+    aiCutoutCache.get(primary.url).then((aiUrl) => {
+      if (aiUrl && !usingFallback) {
+        img.src = aiUrl;
+        wrap.classList.add("cutout");
+      } else {
+        applyCutoutStyle();
+      }
+    });
+  } else if (img.complete && img.naturalWidth) {
+    applyCutoutStyle();
+  } else {
+    img.addEventListener("load", applyCutoutStyle, { once: true });
+  }
+}
+
+const devSearchText = (it) => [
+  it.id, it.category, it.title, it.rawTitle, String(it.price), it.currency, it.set, it.image, it.raw_image, ...(it.images || []), ...(it.tags || [])
+].join(" ").toLowerCase();
+
+function renderDevViews() {
+  const views = [["items", "ALL ITEMS"], ["daily", "DAILY SETS"]];
+  $("#devViews").replaceChildren(...views.map(([view, label]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dev-filter" + (devView === view ? " active" : "");
+    btn.setAttribute("aria-pressed", String(devView === view));
+    btn.textContent = label;
+    btn.onclick = () => { devView = view; renderDev(); $("#devList").scrollTop = 0; };
+    return btn;
+  }));
+}
+
+function renderDev() {
+  renderDevViews();
+  $("#devFilters").hidden = devView === "daily";
+  if (devView === "daily") return renderDevDays();
+  renderDevFilters();
+  renderDevRows();
+}
+
+const addDays = (dateStr, n) => {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return getLocalDateStr(new Date(y, m - 1, d + n));
+};
+
+/* One block per day: today and what is coming first, then the days already played. */
+function renderDevDays() {
+  const today = getLocalDateStr();
+  const dated = Object.keys(dailySets).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort();
+  const isComplete = (d) => Boolean(dailySets[d]) && UNL_CAT_ORDER.every((cat) => dailySets[d][cat]);
+  const goal = addDays(today, 5); // as many days as pipeline/daily.py keeps ready
+  const last = dated.length && dated[dated.length - 1] > goal ? dated[dated.length - 1] : goal;
+  const coming = [], past = [];
+  for (let d = today; d <= last; d = addDays(d, 1)) coming.push(d);
+  if (dated.length) for (let d = addDays(today, -1); d >= dated[0]; d = addDays(d, -1)) past.push(d);
+
+  const q = ($("#devSearch").value || "").trim().toLowerCase();
+  const days = coming.concat(past).map((d) => ({ date: d, items: getDailyItemsForDate(d), complete: isComplete(d) }));
+  if (dailySets.waiting) {
+    days.splice(coming.length, 0, { date: "waiting", items: UNL_CAT_ORDER.map((cat) => dailySets.waiting[cat] || null), complete: false });
+  }
+  const shown = days.filter((day) => !q || day.date.includes(q) || day.items.some((it) => it && devSearchText(it).includes(q)));
+  const ready = coming.filter((d) => d > today && isComplete(d)).length;
+  $("#devMeta").textContent = `${ready} SET${ready === 1 ? "" : "S"} READY AFTER TODAY · TODAY: ${today} · CLICK AN ITEM TO PREVIEW FULL-RES IMAGE`;
+
+  if (!shown.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "No days match your search.";
+    $("#devList").replaceChildren(empty);
+    return;
+  }
+  $("#devList").replaceChildren(...shown.map((day) => devDay(day, today)));
+}
+
+function devDay({ date, items: dayItems, complete }, today) {
+  const waiting = date === "waiting";
+  const block = document.createElement("section");
+  block.className = "dev-day" + (date === today ? " today" : "") + (!waiting && date < today ? " past" : "");
+  block.dataset.date = date;
+  const [y, m, d] = waiting ? [] : date.split("-").map(Number);
+  const name = waiting ? "NEXT SET, STILL BEING GATHERED"
+    : new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).toUpperCase();
+  const have = dayItems.filter(Boolean).length;
+  const status = waiting ? `${have} OF ${dayItems.length} ITEMS` : complete ? "SET READY" : date < today ? "NO SET · USED ORIGINAL ITEMS" : "NO SET YET · WOULD USE THESE ORIGINAL ITEMS";
+
+  block.innerHTML = `
+    <header class="dev-day-head">
+      <h4>${name}</h4>
+      ${date === today ? `<span class="dev-badge-cat">TODAY</span>` : ""}
+      <span class="dev-badge-id${complete ? " ok" : " warn"}">${status}</span>
+      ${waiting ? "" : `<button type="button" class="btn alt dev-close">Play this day</button>`}
+    </header>
+    <div class="dev-day-items"></div>
+  `;
+  const play = block.querySelector("button");
+  if (play) play.onclick = () => { closeDevPreview(); closeDevModal(); go(() => start_("preview", true, dayItems)); };
+
+  block.querySelector(".dev-day-items").replaceChildren(...dayItems.map((it, i) => {
+    const cat = it ? it.category : UNL_CAT_ORDER[i];
+    const label = cfg.categories[cat]?.label || cat;
+    const card = document.createElement(it ? "button" : "div");
+    card.className = "dev-day-item";
+    card.innerHTML = `<span class="dev-day-cat"></span><span class="dev-row-thumb"></span><b></b><span class="dev-day-price"></span>`;
+    card.querySelector(".dev-day-cat").textContent = label;
+    if (!it) {
+      card.classList.add("missing");
+      card.querySelector("b").textContent = "Not found yet";
+      return card;
+    }
+    card.type = "button";
+    card.setAttribute("aria-label", `Preview ${it.title}`);
+    card.querySelector("b").textContent = it.title;
+    card.querySelector(".dev-day-price").textContent = money(it.price, it.currency || "USD");
+    const primary = resolveItemMedia(it)[0];
+    if (primary && primary.url) {
+      const wrap = card.querySelector(".dev-row-thumb"), img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = primary.url;
+      wrap.append(img);
+      mountDevThumb(wrap, it, primary);
+    }
+    card.onclick = () => openDevPreview(it);
+    return card;
+  }));
+  return block;
+}
+
 function renderDevRows() {
   const list = $("#devList");
   const q = ($("#devSearch").value || "").trim().toLowerCase();
@@ -2011,20 +2164,7 @@ function renderDevRows() {
   const filtered = allItems.filter((it) => {
     if (devFilterCat !== "all" && it.category !== devFilterCat) return false;
     if (!q) return true;
-    const hay = [
-      it.id,
-      it.category,
-      it.title,
-      it.rawTitle,
-      String(it.price),
-      it.currency,
-      it.set,
-      it.image,
-      it.raw_image,
-      ...(it.images || []),
-      ...(it.tags || [])
-    ].join(" ").toLowerCase();
-    return hay.includes(q);
+    return devSearchText(it).includes(q);
   });
 
   $("#devMeta").textContent = `SHOWING ${filtered.length} OF ${allItems.length} UNIQUE ITEMS · TODAY'S SEED: ${getLocalDateStr()} · CLICK ANY ROW TO PREVIEW FULL-RES IMAGE`;
@@ -2042,7 +2182,6 @@ function renderDevRows() {
     const media = resolveItemMedia(it);
     const primary = media[0] || { url: "", fallbackUrls: [], forceCut: false, isFallback: false };
     const thumb = primary.url;
-    const allowCut = !NO_CUTOUT_CATS.has(it.category) && !primary.isFallback;
 
     const row = document.createElement("article");
     row.className = "dev-row";
@@ -2076,48 +2215,7 @@ function renderDevRows() {
       </div>
     `;
 
-    if (thumb) {
-      const thumbWrap = row.querySelector(".dev-row-thumb");
-      const thumbImg = thumbWrap.querySelector("img");
-      const pathEl = row.querySelector(".dev-img-path");
-      let usingFallback = !!primary.isFallback;
-
-      const applyCutoutStyle = () => {
-        if (!allowCut || usingFallback) {
-          thumbWrap.classList.remove("cutout");
-          return;
-        }
-        const isCut = typeof primary.forceCut === "boolean" ? primary.forceCut : hasTransparentBorder(thumbImg);
-        thumbWrap.classList.toggle("cutout", isCut);
-      };
-
-      thumbImg.addEventListener("error", async () => {
-        brokenImages.add(thumb);
-        usingFallback = true;
-        thumbWrap.classList.remove("cutout");
-        const found = await probeFirstValidUrl(primary.fallbackUrls);
-        if (found) {
-          resolvedFallbacks.set(thumb, found);
-          thumbImg.src = found;
-          if (pathEl) pathEl.textContent = found;
-        }
-      }, { once: true });
-
-      if (allowCut && !usingFallback && aiCutoutCache.has(thumb)) {
-        aiCutoutCache.get(thumb).then((aiUrl) => {
-          if (aiUrl && thumbImg && !usingFallback) {
-            thumbImg.src = aiUrl;
-            thumbWrap.classList.add("cutout");
-          } else {
-            applyCutoutStyle();
-          }
-        });
-      } else if (thumbImg.complete && thumbImg.naturalWidth) {
-        applyCutoutStyle();
-      } else {
-        thumbImg.addEventListener("load", applyCutoutStyle, { once: true });
-      }
-    }
+    if (thumb) mountDevThumb(row.querySelector(".dev-row-thumb"), it, primary, (url) => { row.querySelector(".dev-img-path").textContent = url; });
 
     row.querySelector(".dev-row-title").textContent = it.title;
     const rawEl = row.querySelector(".dev-row-raw");
@@ -2243,8 +2341,7 @@ function closeDevPreview() {
 function openDevModal() {
   $("#devOverlay").hidden = false;
   ana("modalOpen", "dev_inspector");
-  renderDevFilters();
-  renderDevRows();
+  renderDev();
   $("#devSearch").focus();
 }
 
@@ -2262,7 +2359,7 @@ function initDevInspector() {
   $("#devOverlay").addEventListener("click", (e) => {
     if (e.target === $("#devOverlay")) closeDevModal();
   });
-  $("#devSearch").addEventListener("input", renderDevRows);
+  $("#devSearch").addEventListener("input", () => (devView === "daily" ? renderDevDays() : renderDevRows()));
 
   devFitter = makeFitter($("#devPrevImg"), $("#devPrevFrame"), $("#devIntendedFrame"));
   $("#devPrevClose").onclick = closeDevPreview;
