@@ -241,6 +241,26 @@
     "img_v": "f7a33a39",
     "cutout": false
   },
+  "auc-484a1c3558": {
+    "id": "auc-484a1c3558",
+    "price": 32500.0,
+    "currency": "USD",
+    "title": "Hermes Etoupe Togo Birkin 30 Bag",
+    "tags": [
+      "2026",
+      "30cm",
+      "Togo",
+      "Gold Hardware"
+    ],
+    "url": "https://www.sothebys.com/en/buy/_hermes-etoupe-togo-birkin-30-gold-hardware-2026-b1f3",
+    "category": "auction",
+    "verified_at": "2026-12-28",
+    "image": "images/cutouts/auc-484a1c3558_0.png",
+    "raw_image": "data/img/auc-484a1c3558.jpg",
+    "cutout": true,
+    "img_v": "7eea5f32",
+    "set": "waiting"
+  },
   "auc-5a8de8f356": {
     "id": "auc-5a8de8f356",
     "price": 149.0,
@@ -403,26 +423,6 @@
     "cutout": true,
     "raw_image": "data/img/auc-9ab8365b56.jpg",
     "img_v": "7a30fcae"
-  },
-  "auc-9e5c379dda": {
-    "id": "auc-9e5c379dda",
-    "price": 200000.0,
-    "currency": "USD",
-    "title": "Hermann Hauser I Classical Guitar",
-    "tags": [
-      "1936",
-      "Hermann Hauser I",
-      "Classical Guitar",
-      "Brazilian Rosewood"
-    ],
-    "url": "https://www.guitarcollection.com/products/hermann-hauser-i-1936",
-    "category": "auction",
-    "verified_at": "2026-12-28",
-    "set": "waiting",
-    "image": "images/cutouts/auc-9e5c379dda_0.png",
-    "raw_image": "data/img/auc-9e5c379dda.jpg",
-    "cutout": true,
-    "img_v": "633bf241"
   },
   "auc-a7345deea6": {
     "id": "auc-a7345deea6",
@@ -1110,6 +1110,23 @@
     "cutout": true,
     "img_v": "b44fa3f3"
   },
+  "food-66e88c731d": {
+    "id": "food-66e88c731d",
+    "price": 10.9,
+    "currency": "USD",
+    "title": "Tartuflanghe White Truffle Potato Chips",
+    "tags": [
+      "100 g"
+    ],
+    "url": "https://tartuflanghe.us/products/white-truffle-chips-3-53-oz",
+    "category": "food",
+    "verified_at": "2026-12-28",
+    "image": "images/cutouts/food-66e88c731d_0.png",
+    "raw_image": "data/img/food-66e88c731d.jpg",
+    "cutout": true,
+    "img_v": "abc855b6",
+    "set": "waiting"
+  },
   "food-71e82b2c74": {
     "id": "food-71e82b2c74",
     "price": 9.99,
@@ -1145,25 +1162,6 @@
     "raw_image": "data/img/food-8dd8237ef6.jpg",
     "cutout": true,
     "img_v": "3f2bb8d2"
-  },
-  "food-99ec0b27f6": {
-    "id": "food-99ec0b27f6",
-    "price": 7.99,
-    "currency": "USD",
-    "title": "Lundberg Family Farms Organic Short Grain Brown Rice",
-    "tags": [
-      "907 g",
-      "Organic",
-      "Whole Grain"
-    ],
-    "url": "https://shop.lakewinds.coop/store/lakewinds-co-op/products/24431-lundberg-family-farms-brown-rice-organic-short-grain-32-oz",
-    "category": "food",
-    "verified_at": "2026-12-28",
-    "set": "waiting",
-    "image": "images/cutouts/food-99ec0b27f6_0.png",
-    "raw_image": "data/img/food-99ec0b27f6.jpg",
-    "cutout": true,
-    "img_v": "c1513183"
   },
   "food-9e79253e71": {
     "id": "food-9e79253e71",

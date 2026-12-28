@@ -80,6 +80,16 @@ def measure(cut: Image.Image) -> tuple[str | None, list[str]]:
     touching = [k for k, v in edges.items() if (v > 128).mean() > 0.08]
     if touching:
         hints.append("the product touches the photo's " + ", ".join(touching) + " edge")
+    if len(touching) == 1:
+        # Running out of one side with room to spare on the other means the photo was cropped, not just framed tightly.
+        seen = a > 128
+        if touching[0] in ("top", "bottom"):
+            lines, size = np.where(seen.any(axis=1))[0], a.shape[0]
+        else:
+            lines, size = np.where(seen.any(axis=0))[0], a.shape[1]
+        gap = size - 1 - lines[-1] if touching[0] in ("top", "left") else lines[0]
+        if gap > 0.02 * size:
+            return f"the photo cuts the product off at the {touching[0]}", []
     return None, hints
 
 
@@ -97,18 +107,36 @@ def _side_by_side(a: Image.Image, b: Image.Image) -> Image.Image:
     return sheet.convert("RGB")
 
 
-def review(photo: Image.Image, cut: Image.Image, title: str, hints: list[str]) -> Verdict:
+class CutoutVerdict(BaseModel):
+    """Separate questions, because one broad "is it acceptable?" let cropped products and advert lettering through."""
+    things_visible: str  # listed first, so the answers below rest on what is really there
+    cut_off: bool
+    other_things: bool
+    added_text: bool
+    background_left: bool
+    damaged: bool
+    problem: str
+
+    @property
+    def acceptable(self) -> bool:
+        return not (self.cut_off or self.other_things or self.added_text or self.background_left or self.damaged)
+
+
+def review(photo: Image.Image, cut: Image.Image, title: str, hints: list[str]) -> CutoutVerdict:
     note = f" Automatic notes: {'; '.join(hints)}." if hints else ""
     return ask_json([
         text_part(
             f"A background was removed from a product photo of: {title}. Left: original. Right: the result on magenta. It will float on a game page at about 400px, so ignore flaws nobody would notice there. "
-            "Reject it if part of the product is missing or was cut off by the photo's frame, if leftover background, "
-            "surface, props, hands or an obvious halo remains, or if holes were punched in the product. Also reject it if a watermark, badge, sticker or text was "
-            "added over the photo; lettering printed on the product or its packaging is fine. "
-            f"Give the problem in a few words, or an empty string.{note}"
+            "Judge the right-hand result. things_visible: list every separate thing on the magenta, including loose words. "
+            "cut_off: part of the product is missing because the photo's frame cut through it, such as a guitar without the end of its neck; a whole product that only just touches the frame is fine. "
+            "other_things: it shows something that is not the product sold, such as flowers, props, hands, decoration, or a second or older version of the package; a set or a product with its own box or parts is fine. "
+            "added_text: a watermark, copyright line, badge, slogan or letters float beside or over the product; lettering printed on the product or its packaging is fine. "
+            "background_left: leftover background, surface or an obvious halo remains. "
+            "damaged: holes were punched in the product or parts of it were removed. "
+            f"problem: the main problem in a few words, or an empty string.{note}"
         ),
         image_part(_side_by_side(photo, _on_magenta(cut)), 1024),
-    ], Verdict)
+    ], CutoutVerdict)
 
 
 def _edges(photo: Image.Image) -> list[dict]:

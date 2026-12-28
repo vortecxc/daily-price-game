@@ -152,6 +152,18 @@ class Pool(unittest.TestCase):
         self.assertTrue(cutouts.on_white_backdrop(book))
         self.assertFalse(cutouts.on_white_backdrop(Image.new("RGB", (100, 100), (238, 230, 215))))
 
+    def test_product_cropped_by_the_photo_is_refused(self):
+        import cutouts
+        cropped = Image.new("RGBA", (100, 100))
+        cropped.paste((90, 60, 20, 255), (40, 0, 60, 90))
+        self.assertIn("top", cutouts.measure(cropped)[0])
+        tight = Image.new("RGBA", (100, 100))
+        tight.paste((90, 60, 20, 255), (0, 0, 100, 100))
+        self.assertIsNone(cutouts.measure(tight)[0])
+        whole = Image.new("RGBA", (100, 100))
+        whole.paste((90, 60, 20, 255), (20, 10, 80, 90))
+        self.assertIsNone(cutouts.measure(whole)[0])
+
     def test_flat_artwork_keeps_its_photo(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.multiple(
                 store, SITE=Path(d), IMG=Path(d) / "data/img", CUTOUTS=Path(d) / "images/cutouts"):
