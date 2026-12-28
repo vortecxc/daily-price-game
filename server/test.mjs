@@ -10,7 +10,7 @@ import { figures } from "./src/figures.client.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const wrangler = join(here, "node_modules/wrangler/bin/wrangler.js");
 const store = mkdtempSync(join(tmpdir(), "tagd-test-"));
-const PORT = 8799, BASE = `http://127.0.0.1:${PORT}`, PASSWORD = "test-password-123", LIVE = "http://www.tagd.2bd.net";
+const PORT = 8799, BASE = `http://127.0.0.1:${PORT}`, PASSWORD = "test-password-123", LIVE = "https://tagdgame.com";
 const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
 
 execFileSync(process.execPath, [wrangler, "d1", "migrations", "apply", "tagd", "--local", "--persist-to", store], { cwd: here, env, stdio: "pipe" });

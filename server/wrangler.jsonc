@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.client.js"], "fallthrough": true }],
-  // The only sites allowed to send data. http is listed because the live site has no working https yet.
-  "vars": { "ALLOWED_ORIGINS": "http://www.tagd.2bd.net,https://www.tagd.2bd.net,http://tagd.2bd.net,https://tagd.2bd.net" },
+  // The only site allowed to send data. Other addresses of the game forward to it (see index.html).
+  "vars": { "ALLOWED_ORIGINS": "https://tagdgame.com,https://www.tagdgame.com" },
   // The live database. The id is not a secret; local testing uses its own copy.
   "d1_databases": [{ "binding": "DB", "database_name": "tagd", "database_id": "f48ce781-7888-4160-b228-2290cc98f3eb" }],
   "ratelimits": [
