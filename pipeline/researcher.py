@@ -11,7 +11,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 import store
-from cutouts import CUTOUT_CATEGORIES, make_cutout, measure, review, review_photo
+from cutouts import CUTOUT_CATEGORIES, make_cutout, measure, on_white_backdrop, review, review_photo
 from llm import ask_json, image_part, run_agent, text_part
 from tools import LISTING_CATEGORIES, MIN_PHOTO_SIDE, TOOL_DEFS, Session, is_index_page, is_single_listing, page_key
 
@@ -93,7 +93,8 @@ Allowed price: ${lo:,.0f} to ${hi:,.0f}"""
 CUTOUT_RULE = (
     "- The background is removed from the photo automatically, so pick one showing a single whole product, not cropped by the "
     "frame, on a plain background, with no hands or props. Exception: for a flat artwork or document (print, painting, poster, "
-    "photograph, map), set full_photo to true and pick an image showing just the whole piece, edge to edge."
+    "photograph, map), set full_photo to true and pick an image showing just the whole piece, edge to edge. Never set it for an object such as a book, card, comic, "
+    "coin, instrument or garment, even if its front is flat."
 )
 PHOTO_KIND = {
     "property": "It must show the outside of the home, with the home itself as the main subject. Reject it if trees, walls or cars hide most of the home. Reject a photo of a whole high-rise or skyline in which the home for sale cannot be picked out.",
@@ -286,6 +287,8 @@ def _pick_photo(category, s, session, current):
         why = check_photo(category, url, s, session)
         if not why:
             photo = session.photos[url]
+            if s.full_photo and on_white_backdrop(photo):
+                s.full_photo = False  # an object on white, whatever the model said: its background must go
             if category not in CUTOUT_CATEGORIES or s.full_photo:
                 flat = _flatten(photo, False)
                 verdict = review_photo(flat, s.title, s.tags, s.price, PHOTO_KIND.get(category, PHOTO_KIND["auction"]))

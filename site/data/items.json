@@ -476,11 +476,11 @@
     "url": "https://www.artnews.com/art-news/market/first-edition-of-the-hobbit-sells-for-record-price-at-sothebys-london-4273/",
     "category": "auction",
     "verified_at": "2026-12-25",
-    "full_photo": true,
-    "image": "data/img/auc-f225de7f59.jpg",
-    "cutout": false,
-    "img_v": "6cd15f4b",
-    "set": "2026-12-30"
+    "image": "images/cutouts/auc-f225de7f59_0.png",
+    "cutout": true,
+    "img_v": "e1118cbd",
+    "set": "2026-12-30",
+    "raw_image": "data/img/auc-f225de7f59.jpg"
   },
   "auc-fc8d15434c": {
     "id": "auc-fc8d15434c",

@@ -43,6 +43,16 @@ def has_transparent_background(img: Image.Image) -> bool:
     return (edge < 16).mean() > 0.5
 
 
+def on_white_backdrop(img: Image.Image) -> bool:
+    """True when nearly the whole border is pure white (or clear): a product shot, not an artwork filling its photo."""
+    rgba = img.convert("RGBA")
+    flat = Image.new("RGBA", rgba.size, "white")
+    flat.alpha_composite(rgba)
+    a = np.asarray(flat.convert("RGB")).min(axis=2)
+    border = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    return bool((border >= 248).mean() >= 0.95)
+
+
 def drop_specks(cut: Image.Image) -> Image.Image:
     """Clear faint dust and tiny islands that are not part of the product."""
     px = np.asarray(cut).copy()

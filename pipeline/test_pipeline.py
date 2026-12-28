@@ -145,6 +145,13 @@ class Pool(unittest.TestCase):
         self.assertEqual(plan, {c: int(c == "cars") for c in store.CATEGORIES})
         self.assertEqual(build_puzzles.even_plan(items, 2)["cars"], 3)
 
+    def test_object_on_white_is_not_a_flat_artwork(self):
+        import cutouts
+        book = Image.new("RGB", (100, 100), "white")
+        book.paste("green", (30, 10, 70, 90))
+        self.assertTrue(cutouts.on_white_backdrop(book))
+        self.assertFalse(cutouts.on_white_backdrop(Image.new("RGB", (100, 100), (238, 230, 215))))
+
     def test_flat_artwork_keeps_its_photo(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.multiple(
                 store, SITE=Path(d), IMG=Path(d) / "data/img", CUTOUTS=Path(d) / "images/cutouts"):

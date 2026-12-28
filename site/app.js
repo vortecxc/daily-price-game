@@ -536,6 +536,11 @@ function buildCategoryPools(rawData) {
 
   allItems.sort((a, b) => a.id.localeCompare(b.id));
   for (const pool of [...Object.values(catPools), ...Object.values(basePools)]) pool.sort((a, b) => a.id.localeCompare(b.id));
+
+  // A day without a set plays original items, so Unlimited holds those back too: today's and the next five days'.
+  const held = new Set();
+  for (let n = 0; n <= 5; n++) for (const it of getDailyItemsForDate(addDays(today, n))) held.add(it.id);
+  for (const cat of Object.keys(catPools)) catPools[cat] = catPools[cat].filter((it) => !held.has(it.id));
 }
 
 /* Unlimited remembers, per browser, which items were dealt and which combinations were played:
@@ -562,7 +567,7 @@ function saveUnlHistory(h) {
 function drawUnlimitedRound() {
   const h = loadUnlHistory();
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const pools = UNL_CAT_ORDER.map((cat) => (catPools[cat] || []).length ? catPools[cat] : allItems);
+  const pools = UNL_CAT_ORDER.map((cat) => (catPools[cat] || []).length ? catPools[cat] : Object.values(catPools).flat());
   if (pools.some((p) => !p.length)) return [];
 
   const fresh = UNL_CAT_ORDER.map((cat, i) => {
