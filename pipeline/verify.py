@@ -72,7 +72,7 @@ def _sizes(text: str) -> set[tuple[str, float]]:
 def proven(w: WrongTag, page: str) -> bool:
     """Whether an objection to a tag holds up: its quote must exist, and must not say the same in other units."""
     words = _norm(w.exact_words)
-    if not words or (w.seen_on.lower() != "photo" and words not in _norm(page)):
+    if len(words) < (3 if w.seen_on.lower() == "photo" else 5) or (w.seen_on.lower() != "photo" and words not in _norm(page)):
         return False
     if _norm(w.tag) in words:
         return False

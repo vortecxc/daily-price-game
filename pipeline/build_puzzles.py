@@ -229,7 +229,7 @@ def summary(started):
                 print(f"  - {row}")
     if USAGE:
         print(f"Gemini: {USAGE['gemini_calls']} requests, {USAGE['input_tokens']:,} input + {USAGE['output_tokens']:,} "
-              f"output tokens; Serper: {USAGE['serper_searches']} searches")
+              f"output tokens; Tavily: {USAGE['tavily_credits']} credits; Serper: {USAGE['serper_searches']} searches")
 
 
 def main():

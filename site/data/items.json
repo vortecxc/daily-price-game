@@ -292,6 +292,26 @@
     "verified_at": "2026-12-25",
     "img_v": "9ebb5b5f"
   },
+  "auc-637591668c": {
+    "id": "auc-637591668c",
+    "price": 55000.0,
+    "currency": "USD",
+    "title": "Steinway Model D Concert Grand",
+    "tags": [
+      "1962",
+      "9 ft",
+      "Satin Ebony"
+    ],
+    "url": "https://hamiltonpianoco.com/product/steinway-d-concert-grand-piano-376693",
+    "category": "auction",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-01",
+    "image": "images/cutouts/auc-637591668c_0.png",
+    "raw_image": "data/img/auc-637591668c.jpg",
+    "cutout": true,
+    "img_v": "f71f2d8c",
+    "checked": "2026-12-28"
+  },
   "auc-6f87fe2eae": {
     "id": "auc-6f87fe2eae",
     "price": 5175.0,
@@ -482,6 +502,27 @@
     "raw_image": "data/img/auc-ce1426b676.png",
     "cutout": true,
     "img_v": "74c98c24"
+  },
+  "auc-e42f4d5350": {
+    "id": "auc-e42f4d5350",
+    "price": 56000.0,
+    "currency": "USD",
+    "title": "Louis Vuitton Malle Haute Trunk",
+    "tags": [
+      "Monogram Canvas",
+      "Malle Haute 110",
+      "Brass Hardware",
+      "21st Century"
+    ],
+    "url": "https://www.1stdibs.com/furniture/more-furniture-collectibles/home-accents/trunks-luggage/extra-large-louis-vuitton-steamer-trunk-vuitton-malle-haute-110-trunk/id-f_48159182/",
+    "category": "auction",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/auc-e42f4d5350_0.png",
+    "raw_image": "data/img/auc-e42f4d5350.jpg",
+    "cutout": true,
+    "img_v": "b15ed57b",
+    "checked": "2026-12-28"
   },
   "auc-f225de7f59": {
     "id": "auc-f225de7f59",
@@ -951,6 +992,24 @@
     "image": "data/img/car-b437e952fc.jpg",
     "img_v": "6ef94bc8"
   },
+  "car-beec6bfc5f": {
+    "id": "car-beec6bfc5f",
+    "price": 56055.0,
+    "currency": "USD",
+    "title": "Dodge Charger",
+    "tags": [
+      "1969",
+      "32,000 mi",
+      "R/T"
+    ],
+    "url": "https://bringatrailer.com/listing/1969-dodge-charger-84/",
+    "category": "cars",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-01",
+    "image": "data/img/car-beec6bfc5f.jpg",
+    "img_v": "07c35b5c",
+    "checked": "2026-12-28"
+  },
   "car-bfcde34168": {
     "id": "car-bfcde34168",
     "price": 46250.0,
@@ -1040,6 +1099,24 @@
     "raw_image": "data/img/food-041aaf7af0.jpg",
     "cutout": true,
     "img_v": "442b8e46"
+  },
+  "food-262d82352b": {
+    "id": "food-262d82352b",
+    "price": 5.58,
+    "currency": "USD",
+    "title": "Chobani Non-Fat Greek Yogurt",
+    "tags": [
+      "907 g"
+    ],
+    "url": "https://www.walmart.com/ip/Chobani-Non-Fat-Greek-Yogurt-Plain-32-Oz-Tub/21291511",
+    "category": "food",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-01",
+    "image": "images/cutouts/food-262d82352b_0.png",
+    "raw_image": "data/img/food-262d82352b.jpg",
+    "cutout": true,
+    "img_v": "5edeb219",
+    "checked": "2026-12-28"
   },
   "food-32e09e0ba4": {
     "id": "food-32e09e0ba4",
@@ -1249,6 +1326,25 @@
     "raw_image": "data/img/food-f03346b819.jpg",
     "cutout": true,
     "img_v": "272d761f"
+  },
+  "food-f21fb6d082": {
+    "id": "food-f21fb6d082",
+    "price": 19.95,
+    "currency": "USD",
+    "title": "Runamok Sparkle Syrup",
+    "tags": [
+      "250 mL",
+      "Organic"
+    ],
+    "url": "https://runamokmaple.com/products/sparkle-syrup",
+    "category": "food",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/food-f21fb6d082_0.png",
+    "raw_image": "data/img/food-f21fb6d082.png",
+    "cutout": true,
+    "img_v": "9de9e3f7",
+    "checked": "2026-12-28"
   },
   "op-349537": {
     "id": "op-349537",
@@ -1883,6 +1979,25 @@
     "verified_at": "2026-12-25",
     "img_v": "56c3abb8"
   },
+  "prop-c60750f45b": {
+    "id": "prop-c60750f45b",
+    "price": 275000.0,
+    "currency": "USD",
+    "title": "Historic Victorian - Galveston, TX",
+    "tags": [
+      "4 Bed",
+      "2 Bath",
+      "2,090 sq ft",
+      "1903 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/1402-21st-St-Galveston-TX-77550/465929175_zpid",
+    "category": "property",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-01",
+    "image": "data/img/prop-c60750f45b.jpg",
+    "img_v": "67f69942",
+    "checked": "2026-12-28"
+  },
   "prop-cc84ac8e0c": {
     "id": "prop-cc84ac8e0c",
     "price": 13900000.0,
@@ -2245,6 +2360,25 @@
     "verified_at": "2026-12-25",
     "img_v": "62b1b540"
   },
+  "sc-69f9c54b34": {
+    "id": "sc-69f9c54b34",
+    "price": 329.99,
+    "currency": "USD",
+    "title": "Oral-B iO Series 9 Toothbrush",
+    "tags": [
+      "Electric toothbrush",
+      "Smart features"
+    ],
+    "url": "https://oralb.com/en-us/products/electric-toothbrushes/oralbio?_bc_fsnf=1&Shop+By+Price=Under+%24300",
+    "category": "selfcare",
+    "verified_at": "2026-12-28",
+    "set": "waiting",
+    "image": "images/cutouts/sc-69f9c54b34_0.png",
+    "raw_image": "data/img/sc-69f9c54b34.jpg",
+    "cutout": true,
+    "img_v": "e80f624a",
+    "checked": "2026-12-28"
+  },
   "sc-77700615b7": {
     "id": "sc-77700615b7",
     "price": 75.0,
@@ -2488,6 +2622,26 @@
     "cutout": true,
     "verified_at": "2026-12-25",
     "img_v": "8b554c94"
+  },
+  "sc-e1ab441584": {
+    "id": "sc-e1ab441584",
+    "price": 8.6,
+    "currency": "USD",
+    "title": "Aquaphor Healing Ointment",
+    "tags": [
+      "50 g",
+      "Fragrance free",
+      "Skin protectant"
+    ],
+    "url": "https://www.fwpharm.com/products/aquaphor-healing-ointment",
+    "category": "selfcare",
+    "verified_at": "2026-12-28",
+    "set": "2027-01-01",
+    "image": "images/cutouts/sc-e1ab441584_0.png",
+    "raw_image": "data/img/sc-e1ab441584.png",
+    "cutout": true,
+    "img_v": "5db45b05",
+    "checked": "2026-12-28"
   },
   "sc-e6050c6dc2": {
     "id": "sc-e6050c6dc2",

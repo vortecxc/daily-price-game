@@ -76,6 +76,14 @@ class Checks(unittest.TestCase):
         for part in ("model year", "mileage", "not the title"):
             self.assertIn(part, out)
 
+    def test_same_car_model_in_another_set(self):
+        url = "https://bringatrailer.com/listing/a/"
+        s = Submission("Toyota Tacoma", ["2015", "9,000 mi"], 4.99, url)
+        pool = {"car-1": {"category": "cars", "title": "Toyota Tacoma", "url": "https://bringatrailer.com/listing/b/"}}
+        self.assertNotIn("another model", " ".join(check("cars", s, session(url), pool)))
+        pool["car-1"]["set"] = "2026-12-31"
+        self.assertIn("another model", " ".join(check("cars", s, session(url), pool)))
+
     def test_pages_of_many_listings(self):
         many = "https://www.cargurus.com/Cars/l-Used-2015-Chevrolet-Corvette-c24340"
         car = food(title="Chevrolet Corvette", tags=["2014", "1,924 mi"], price=49702, source_url=many)
@@ -136,6 +144,57 @@ class Helpers(unittest.TestCase):
         self.assertEqual(cut.getpixel((6, 6))[3], 0)
         self.assertEqual(measure(cut), (None, []))
         self.assertEqual(trim(cut).size, (128, 128))
+
+
+class Tavily(unittest.TestCase):
+    ZILLOW = "https://www.zillow.com/homedetails/1-Elm-St-Troy-OH-45373/1_zpid/"
+
+    def setUp(self):
+        import tools
+        self.tools = tools
+        for p in (mock.patch.object(tools, "_tavily_out", False), mock.patch.dict("os.environ", {"TAVILY_API_KEY": "k", "SERPER_API_KEY": "s"})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def reply(self, status=200, **data):
+        return mock.Mock(status_code=status, text="limit", json=lambda: data, raise_for_status=lambda: None)
+
+    def test_foreign_shops_are_skipped(self):
+        for url in ("https://pricespy.co.nz/p", "https://www.kiehls.com.mx/", "https://www.shop.com/en-ca/p", "https://bringatrailer.com/es/listing/x", "https://www.shop.com/au/p/1"):
+            self.assertTrue(self.tools.is_foreign(url), url)
+        for url in (self.ZILLOW, "https://www.klarna.com/us/shopping/pl/1", "https://www.sothebys.com/en/buy/x"):
+            self.assertFalse(self.tools.is_foreign(url), url)
+
+    def test_full_size_photos(self):
+        big = "https://photos.zillowstatic.com/fp/03c5-cc_ft_1536.jpg"
+        for end in ("p_e.jpg", "p_d.webp", "cc_ft_768.webp", "cc_ft_1536.jpg", "uncropped_scaled_within_1536_1152.jpg"):
+            self.assertEqual(self.tools.larger(f"https://photos.zillowstatic.com/fp/03c5-{end}"), big)
+        self.assertEqual(self.tools.larger("https://m.media-amazon.com/images/I/71h._AC_UF894,1000_QL80_.jpg"), "https://m.media-amazon.com/images/I/71h.jpg")
+        self.assertEqual(self.tools.larger("https://x.com/cdn/shop/a.jpg?v=1&width=200"), "https://x.com/cdn/shop/a.jpg?v=1")
+
+    def test_estimate_of_an_off_market_home_is_no_price(self):
+        s = Session()
+        s._keep(self.ZILLOW, "Details: $210,400 | 3 beds Description: 1 Elm St Off market | Zestimate: $210,400", [])
+        self.assertEqual(s.prices[page_key(self.ZILLOW)], set())
+        s._keep(self.ZILLOW, "Details: $239,000 | 4 beds Description: 1 Elm St Active", ["https://photos.zillowstatic.com/fp/a-p_e.jpg"])
+        self.assertEqual(s.prices[page_key(self.ZILLOW)], {239000.0})
+
+    def test_serper_takes_over_when_credits_are_gone(self):
+        with mock.patch.object(self.tools.requests, "post", return_value=self.reply(432)) as post, \
+                mock.patch.object(self.tools, "serper", return_value={"organic": [{"title": "t", "link": "https://a.com/x", "snippet": "$5.00"}]}) as old, \
+                contextlib.redirect_stdout(io.StringIO()):
+            s = Session()
+            self.assertIn("a.com", s.search_web("q")[0]["text"])
+            s.search_web("q")
+        self.assertEqual((post.call_count, old.call_count), (1, 2))  # Tavily isn't asked again
+
+    def test_blocked_page_is_read_through_tavily(self):
+        s = Session()
+        result = self.reply(results=[{"url": URL, "raw_content": "Soup now $4.99 " * 40, "images": []}], usage={"credits": 1})
+        with mock.patch.object(s, "_read_direct", side_effect=ValueError("site answered HTTP 403")), \
+                mock.patch.object(self.tools.requests, "post", return_value=result):
+            self.assertIn("$4.99", s._read_page(URL)["text"])
+        self.assertEqual(s.prices[page_key(URL)], {4.99})
 
 
 class Pool(unittest.TestCase):
@@ -208,6 +267,7 @@ class FinalCheck(unittest.TestCase):
         self.assertFalse(ok("54,000 mi", "54k Miles Shown"))
         self.assertFalse(ok("54,000 mi", "61k Miles Shown"))  # not on the page
         self.assertTrue(ok("30,000 mi", "54k Miles Shown"))
+        self.assertFalse(ok("3 Bath", "54"))  # too little to prove anything
         self.assertFalse(ok("400 g", "14.1 OZ", "photo"))
         self.assertTrue(ok("20 g", "NET WT 8 g", "photo"))
         self.assertFalse(ok("473 mL", "16 FL OZ", "photo"))
@@ -425,7 +485,7 @@ class DailySets(unittest.TestCase):
         from llm import FatalError
         out = io.StringIO()
         with mock.patch.object(sys, "argv", ["daily.py"]), mock.patch.object(rates, "refresh", return_value=""), \
-                mock.patch.object(daily, "searches_left", return_value=9999), mock.patch.object(daily, "ALARM", 0), \
+                mock.patch.object(daily, "searches_left", return_value={"Tavily": 900, "Serper": None}), mock.patch.object(daily, "ALARM", 0), \
                 mock.patch.object(daily, "prepare", side_effect=FatalError("KEY is missing")), contextlib.redirect_stdout(out):
             self.assertEqual(daily.main(), 1)
         self.assertIn("::error::", out.getvalue())

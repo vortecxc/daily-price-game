@@ -8,6 +8,7 @@ import os
 import random
 import re
 import socket
+import time
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from urllib.parse import urljoin, urlsplit
@@ -24,7 +25,7 @@ UA = {
 }
 BLOCKED_IMAGE_DOMAINS = (
     "shutterstock.com", "gettyimages.com", "istockphoto.com", "alamy.com", "123rf.com",
-    "dreamstime.com", "depositphotos.com", "vecteezy.com", "fbsbx.com", "instagram.com",
+    "dreamstime.com", "depositphotos.com", "vecteezy.com", "fbsbx.com", "instagram.com", "maps.googleapis.com",
 )
 MIN_PHOTO_SIDE = 800
 MAX_BYTES = 25_000_000
@@ -139,6 +140,60 @@ def safe_get(url: str) -> tuple[str, str, bytes]:
     raise ValueError("too many redirects")
 
 
+# ---------- Tavily: the main search. 1,000 free credits every month; one search costs one credit ----------
+
+HOME_DOMAINS = (["zillow.com"], ["compass.com", "coldwellbankerhomes.com", "realtor.com", "homes.com", "sothebysrealty.com"])
+CAR_DOMAINS = ["bringatrailer.com", "carsandbids.com", "classiccars.com", "streetsideclassics.com", "hemmings.com", "mecum.com"]
+_NOT_A_PHOTO = re.compile(r"\.(?:svg|gif)\b|logo|sprite|icon|pixel|avatar|favicon|/header/|equal-housing", re.I)
+_OFF_MARKET = re.compile(r"\boff.?market\b|not (?:listed )?for sale", re.I)
+_tavily_out = False  # no key, or this month's credits are used up: Serper's leftover searches take over
+
+
+def tavily(endpoint: str, body: dict) -> dict | None:
+    """Call Tavily. None means it can't be used any more in this run."""
+    global _tavily_out
+    key = os.getenv("TAVILY_API_KEY", "").strip()
+    if not key or _tavily_out:
+        return None
+    for attempt in range(4):
+        r = requests.post(f"https://api.tavily.com/{endpoint}", headers={"Authorization": f"Bearer {key}"},
+                          json={**body, "include_usage": True}, timeout=60)
+        if r.status_code in (401, 403, 432, 433):  # bad key, or the plan's limit
+            if not _tavily_out:
+                print(f"search   Tavily can't be used ({r.status_code}): {r.text[:160]}. Using Serper instead.", flush=True)
+            _tavily_out = True
+            return None
+        if r.status_code == 429 or r.status_code >= 500:
+            time.sleep(3 * 2 ** attempt)
+            continue
+        r.raise_for_status()
+        data = r.json()
+        count("tavily_credits", int((data.get("usage") or {}).get("credits") or 0))
+        return data
+    r.raise_for_status()
+
+
+def is_foreign(url: str) -> bool:
+    """Shops outside the US, whose '$' can be another currency, and pages in another language."""
+    p = urlsplit(url)
+    tld = (p.hostname or "").rsplit(".", 1)[-1]
+    return (len(tld) == 2 and tld not in ("us", "co", "io", "me", "ai", "tv")) or bool(
+        re.search(r"/(?:[a-z]{2}[-_])?(?:ca|au|nz|mx|sg|hk|uk|gb|ie|in|za|es|fr|de|it|pt|ja)(?:[-_][a-z]{2})?/", p.path.lower() + "/"))
+
+
+def larger(url: str) -> str:
+    """The address of the full-size version of a photo, on sites where it can be told from the thumbnail's."""
+    if "zillowstatic.com/fp/" in url:
+        return re.sub(r"-[a-z_]+(?:_?\d+)*\.(?:jpg|webp)$", "-cc_ft_1536.jpg", url)
+    if "media-amazon.com" in url:
+        return re.sub(r"\._[^/]+_\.", ".", url)
+    if re.search(r"bringatrailer\.com|walmartimages\.com|cdn\.shopify\.com|/cdn/shop/", url):
+        base, _, query = url.partition("?")
+        keep = [q for q in query.split("&") if q and not re.match(r"(?:w|h|width|height|crop|fit|resize|odn\w+)=", q)]
+        return base + ("?" + "&".join(keep) if keep else "")
+    return url
+
+
 def serper(endpoint: str, query: str) -> dict:
     key = os.getenv("SERPER_API_KEY", "").strip()
     if not key:
@@ -167,9 +222,8 @@ def _fn(name, description, **props):
 
 _Q = {"type": "string", "description": "Search query"}
 TOOL_DEFS = [
-    _fn("search_web", "Google web search (US). Returns titles, links and snippets. Use plain words: site: filters return no usable links.", query=_Q),
-    _fn("search_shopping", "Google Shopping search (US). Returns products with prices, sellers and links.", query=_Q),
-    _fn("search_images", "Google Images search. Returns image URLs, sizes and the page each is from.", query=_Q),
+    _fn("search_web", "Web search (US). Returns links with the parts of each page that matter, such as prices. Use plain words, not site: filters.", query=_Q),
+    _fn("search_images", "Image search. Returns image URLs and the page each is from.", query=_Q),
     _fn(
         "open_page",
         "Open a web page. Returns its text, structured product data and image URLs. Some sites block this; use another source then.",
@@ -190,6 +244,41 @@ class Session:
         self.prices: dict[str, set[float]] = {}
         self.image_pages: dict[str, set[str]] = {}
         self.photos: dict[str, Image.Image] = {}
+        self.texts: dict[str, dict] = {}  # pages Tavily has already read for us
+
+    def _keep(self, url, text, images) -> dict:
+        """Remember a page as read by Tavily, in the same shape as one opened directly."""
+        text = re.sub(r"\s+", " ", text or "").strip()
+        found = []
+        for i in images or []:
+            i = larger(i if isinstance(i, str) else i.get("url", ""))
+            if i.startswith("http") and i not in found and not _NOT_A_PHOTO.search(i) and not any(d in i for d in BLOCKED_IMAGE_DOMAINS):
+                found.append(i)
+        found = found[:12]  # further down a page come photos of other items
+        for i in found:
+            self.image_pages.setdefault(i, set()).add(page_key(url))
+        self.prices.setdefault(page_key(url), set())
+        if not _OFF_MARKET.search(text[:400]):  # an off-market home shows an estimate as if it were its price
+            self._saw(url, text)
+        page = {"url": url, "meta": {}, "structured_data": "", "text": text[:8000] + (" [cut]" if len(text) > 8000 else ""), "images": found}
+        self.texts[page_key(url)] = page
+        return page
+
+    def _tavily_search(self, query, domains=None):
+        """Return (pages, other image addresses), or None if Tavily is unavailable."""
+        body = {"query": query[:390], "max_results": 20 if domains else 12, "include_raw_content": "text", "include_images": True}
+        data = tavily("search", {**body, "include_domains": domains} if domains else {**body, "country": "united states"})
+        if data is None:
+            return None
+        pages = []
+        for r in data.get("results") or []:
+            if r.get("url") and not is_foreign(r["url"]):
+                pages.append({"title": r.get("title", ""), **self._keep(r["url"], r.get("raw_content") or r.get("content"), r.get("images"))})
+        loose = [larger(i if isinstance(i, str) else i.get("url", "")) for i in data.get("images") or []]
+        loose = [i for i in loose if i.startswith("http") and not any(d in i for d in BLOCKED_IMAGE_DOMAINS)]
+        for i in loose:
+            self.image_pages.setdefault(i, set())
+        return pages, loose
 
     def _saw(self, url, text):
         self.prices.setdefault(page_key(url), set()).update(find_prices(text))
@@ -200,6 +289,10 @@ class Session:
         return getattr(self, name)(**args)
 
     def search_web(self, query):
+        found = self._tavily_search(query)
+        if found is not None:
+            return [text_part(json.dumps([{"title": p["title"], "link": p["url"], "text": digest(p["text"], 350, 100, 900)}
+                                          for p in found[0][:8]], ensure_ascii=False))]
         rows = []
         for r in serper("search", query).get("organic") or []:
             row = {k: r[k] for k in ("title", "link", "snippet", "price", "attributes") if r.get(k)}
@@ -219,6 +312,14 @@ class Session:
         return [text_part(json.dumps(rows, ensure_ascii=False))]
 
     def search_images(self, query):
+        found = self._tavily_search(query)
+        if found is not None:
+            rows = [{"image_url": i, "page": None} for i in found[1]]
+            rows += [{"image_url": i, "title": p["title"], "page": p["url"]} for p in found[0][:8] for i in p["images"][:3]]
+            return [text_part(json.dumps(rows, ensure_ascii=False))]
+        return self._serper_images(query)
+
+    def _serper_images(self, query):
         rows = []
         for r in serper("images", query).get("images") or []:
             url, page = r.get("imageUrl"), r.get("link")
@@ -233,6 +334,29 @@ class Session:
         return [text_part(json.dumps(self._read_page(url), ensure_ascii=False))]
 
     def _read_page(self, url) -> dict:
+        """Open a page directly or, where the site blocks that, through Tavily (a fifth of a credit)."""
+        page = error = None
+        try:
+            page = self._read_direct(url)
+            if len(page["text"]) >= 400 or page["structured_data"]:
+                return page
+        except Exception as e:
+            error = e
+        known = self.texts.get(page_key(url))
+        if known is None and not re.search(r"are allowed|not public", str(error or "")):
+            try:
+                data = tavily("extract", {"urls": [url], "include_images": True, "format": "text"})
+            except requests.RequestException:
+                data = None
+            for r in (data or {}).get("results") or []:
+                known = self._keep(url, r.get("raw_content"), r.get("images"))
+        if known and len(known["text"]) > len(page["text"] if page else ""):
+            return known
+        if page:
+            return page
+        raise error
+
+    def _read_direct(self, url) -> dict:
         final, ctype, body = safe_get(url)
         if "html" not in ctype:
             raise ValueError(f"not a web page ({ctype})")
@@ -280,6 +404,9 @@ class Session:
 
     def prefetch(self, query: str, category: str, min_price: float) -> list[dict]:
         """Search, open the best pages and load their photos, so the model can often answer straight away."""
+        packet = self._prefetch_tavily(query, category, min_price)
+        if packet is not None:
+            return packet
         if category == "property":
             return self._prefetch_homes(query, min_price)
         listing = category in LISTING_CATEGORIES
@@ -330,6 +457,49 @@ class Session:
         }
         return self._packet(searches["search_web"], packet, photos)
 
+    def _prefetch_tavily(self, query, category, min_price):
+        """One search gives the pages' text, prices and photo addresses together."""
+        def priced(p):
+            return any(x >= min_price for x in self.prices.get(page_key(p["url"]), ()))
+
+        listing = category in LISTING_CATEGORIES
+        if category == "property":
+            tries = [(f"homedetails {query} for sale beds baths sqft", d) for d in HOME_DOMAINS]
+        elif category == "cars":
+            tries = [(f"{query} sold for miles", CAR_DOMAINS), (f"{query} for sale price miles", None)]
+        else:
+            tries = [(f"{query} USD", None)]
+        pages, loose = [], []
+        for q, domains in tries:
+            found = self._tavily_search(q, domains)
+            if found is None:
+                return None
+            pages, loose = found
+            if listing:
+                pages, loose = [p for p in pages if is_single_listing(p["url"]) and priced(p) and p["images"]], []
+            if pages:
+                break
+        if category == "property":  # homes for sale now come before sold ones
+            pages.sort(key=lambda p: not re.search(r"\b(?:active|pending|contingent|coming soon|for sale)\b", p["text"][:300], re.I))
+        else:
+            pages.sort(key=lambda p: not priced(p))
+        pages = pages[:5 if listing else 8]
+
+        def load(url):
+            try:
+                img = self.fetch_photo(url)
+                return url if max(img.size) >= MIN_PHOTO_SIDE and min(img.size) >= 350 else None
+            except Exception:
+                return None
+
+        groups = [p["images"][:5 if listing else 3] for p in pages] + [loose]
+        with ThreadPoolExecutor(8) as ex:
+            groups = [[u for u in ex.map(load, g) if u] for g in groups]
+        if listing:  # a listing is only usable with its own photo
+            pages = [p for p, g in zip(pages, groups) if g]
+        packet = {"pages": [{"title": p["title"], "url": p["url"], "text": digest(p["text"], 700, 120, 1500)} for p in pages]}
+        return self._packet(query, packet, self._distinct([g for g in groups if g], 8 if listing else 6))
+
     def _distinct(self, groups, limit=6):
         """Take photos from each group in turn, skipping ones that look the same."""
         photos, seen = [], set()
@@ -364,7 +534,7 @@ class Session:
         def look_up(row):
             title, text, site = row
             homes = {}
-            for i in json.loads(self.search_images(title)[0]["text"]):
+            for i in json.loads(self._serper_images(title)[0]["text"]):
                 page = i["page"] or ""
                 if max(i["width"] or 0, i["height"] or 0) >= MIN_PHOTO_SIDE and is_single_listing(page) and same_address(title, page):
                     homes.setdefault(page, []).append(i["image_url"])

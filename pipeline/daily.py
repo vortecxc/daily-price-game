@@ -23,7 +23,7 @@ CHECKS = 3     # times a run replaces items that the final check refused
 ROUNDS = 6     # attempts per missing item in one run
 ALARM = 2      # with fewer sets than this ready, the run counts as failed and GitHub sends an email
 
-LOW_SEARCHES = 250  # about ten days of sets; below this every run also counts as failed
+LOW_SEARCHES = 60  # with fewer left in total, every run also counts as failed
 
 
 def utc_now() -> datetime.datetime:
@@ -158,15 +158,22 @@ def prepare(items, ahead=AHEAD, per_run=PER_RUN, start=None, workers=3):
             return
 
 
-def searches_left() -> int | None:
-    """Remaining Serper searches; they are a one-time allowance, not a daily one."""
+def searches_left() -> dict[str, int | None]:
+    """Searches that remain: Tavily's credits renew on the 1st of every month, Serper's are a one-time reserve."""
     import os
     import requests
-    try:
-        r = requests.get("https://google.serper.dev/account", headers={"X-API-KEY": os.getenv("SERPER_API_KEY", "")}, timeout=20)
-        return int(r.json()["balance"])
-    except (requests.RequestException, ValueError, KeyError, TypeError):
-        return None
+
+    def ask(url, headers, read):
+        try:
+            return int(read(requests.get(url, headers=headers, timeout=20).json()))
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            return None
+
+    return {
+        "Tavily": ask("https://api.tavily.com/usage", {"Authorization": f"Bearer {os.getenv('TAVILY_API_KEY', '')}"},
+                      lambda d: d["account"]["plan_limit"] - d["account"]["plan_usage"]),
+        "Serper": ask("https://google.serper.dev/account", {"X-API-KEY": os.getenv("SERPER_API_KEY", "")}, lambda d: d["balance"]),
+    }
 
 
 def progress(items) -> set:
@@ -213,10 +220,10 @@ def main():
     if stuck:  # "::error::" puts the reason on the run's page on GitHub
         print(f"::error::No new items this run, and only {n} of {a.ahead} days are ready. {stopped or 'Every item was rejected; see the log.'}")
     left = searches_left()
-    print(f"Serper searches left: {'unknown' if left is None else left}")
-    low = left is not None and left < LOW_SEARCHES
+    print("Searches left: " + ", ".join(f"{k} {'unknown' if v is None else v}" for k, v in left.items()))
+    low = any(v is not None for v in left.values()) and sum(v or 0 for v in left.values()) < LOW_SEARCHES
     if low:
-        print("ALARM    Serper searches are nearly used up (a set takes about 25). Buy more or use another key soon.")
+        print("ALARM    Searches are nearly used up. Tavily renews on the 1st of the month; Serper doesn't renew.")
     if n < ALARM:
         print("ALARM    Few sets are left. Until this is fixed, days without a set use items already in the game.")
     return 1 if stuck or low or n < ALARM else 0

@@ -158,6 +158,7 @@ _SIZE_RE = re.compile(r"^([\d,]+(?:\.\d+)?)\s*(ml|liter|l|fl\.?\s*oz|g|kg|oz|lbs
 def clean_tag(tag: str, metric: bool) -> str:
     """Tidy whitespace and, for groceries and toiletries, express sizes in mL or g."""
     tag = re.sub(r"\s+", " ", str(tag)).strip()
+    tag = re.sub(r"^\d{4,}(?= (?:sq ft|mi)$)", lambda n: f"{int(n[0]):,}", tag)
     m = _SIZE_RE.match(tag) if metric else None
     if m:
         factor, unit = _UNITS[re.sub(r"[\s.]", "", m.group(2).lower())]
@@ -255,6 +256,9 @@ def check(category: str, s: Submission, session: Session, pool: dict[str, dict],
         if category not in LISTING_CATEGORIES:
             a, c = _norm(s.title), _norm(other["title"])
             same = same or SequenceMatcher(None, a, c).ratio() > 0.9
+        if category == "cars" and other.get("set") and _norm(s.title) == _norm(other["title"]):
+            bad.append(f"a recent daily set already has a {other['title']}; pick another model")
+            break
         if same:
             bad.append(f"already in the game as '{other['title']}'; find something different")
             break
