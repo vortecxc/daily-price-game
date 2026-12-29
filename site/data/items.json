@@ -1696,22 +1696,23 @@
     "verified_at": "2026-12-25",
     "img_v": "31192986"
   },
-  "prop-13bb5cb45b": {
-    "id": "prop-13bb5cb45b",
-    "price": 975000.0,
+  "prop-10968706ad": {
+    "id": "prop-10968706ad",
+    "price": 2090000.0,
     "currency": "USD",
-    "title": "Greek Revival Plantation Home - Natchez, MS",
+    "title": "Victorian Home - San Jose, CA",
     "tags": [
       "4 Bed",
-      "3 Bath",
-      "6,676 sq ft",
-      "1860 Built"
+      "2 Bath",
+      "2,446 sq ft",
+      "1904 Built"
     ],
-    "url": "https://www.zillow.com/homedetails/131-Winchester-Rd-Natchez-MS-39120/77921309_zpid/",
+    "url": "https://www.zillow.com/homedetails/102-S-12th-St-San-Jose-CA-95112/19710684_zpid",
     "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-13bb5cb45b.jpg",
-    "img_v": "30c6e0b5"
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-10968706ad.jpg",
+    "img_v": "0fb02123",
+    "checked": "2026-12-29"
   },
   "prop-14782fdd7d": {
     "id": "prop-14782fdd7d",
@@ -1800,22 +1801,6 @@
     "verified_at": "2026-12-25",
     "img_v": "1233e541"
   },
-  "prop-49c6b8b1ef": {
-    "id": "prop-49c6b8b1ef",
-    "price": 615000.0,
-    "currency": "USD",
-    "title": "Log Cabin - Gatlinburg, TN",
-    "tags": [
-      "3 Bed",
-      "2 Bath",
-      "1,650 sq ft"
-    ],
-    "url": "https://www.zillow.com/homedetails/1706-Mountain-Shadow-Way-Gatlinburg-TN-37738/466869479_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-49c6b8b1ef.jpg",
-    "img_v": "fe9172e4"
-  },
   "prop-4e9c4cc4b7": {
     "id": "prop-4e9c4cc4b7",
     "price": 2695000.0,
@@ -1834,21 +1819,23 @@
     "img_v": "07a25533",
     "set": "2026-12-26"
   },
-  "prop-550ba55c39": {
-    "id": "prop-550ba55c39",
-    "price": 1835000.0,
+  "prop-559aa2003c": {
+    "id": "prop-559aa2003c",
+    "price": 305800.0,
     "currency": "USD",
-    "title": "Coastal Modern Home - Cannon Beach, OR",
+    "title": "Single-Family Home - Minneapolis, MN",
     "tags": [
-      "4 Bed",
-      "4 Bath",
-      "3,162 sq ft"
+      "2 Bed",
+      "1 Bath",
+      "1,394 sq ft",
+      "1952 Built"
     ],
-    "url": "https://www.zillow.com/homedetails/750-Monica-Ct-Cannon-Beach-OR-97110/349645382_zpid/",
+    "url": "https://www.zillow.com/homedetails/582-36-1-2-Ave-NE-Minneapolis-MN-55418/1706672_zpid",
     "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-550ba55c39.jpg",
-    "img_v": "0eaead6f"
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-559aa2003c.jpg",
+    "img_v": "1cb4985f",
+    "checked": "2026-12-29"
   },
   "prop-566313c5c8": {
     "id": "prop-566313c5c8",
@@ -1920,22 +1907,6 @@
     "image": "data/img/prop-66dd3fc4c5.jpg",
     "img_v": "ad69dfc5"
   },
-  "prop-69fd85350c": {
-    "id": "prop-69fd85350c",
-    "price": 4200000.0,
-    "currency": "USD",
-    "title": "Mediterranean Revival - Coral Gables, FL",
-    "tags": [
-      "5 Bed",
-      "4.5 Bath",
-      "3,386 sq ft"
-    ],
-    "url": "https://www.zillow.com/homedetails/1140-Asturia-Ave-Coral-Gables-FL-33134/43909719_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-69fd85350c.jpg",
-    "img_v": "6f670f6e"
-  },
   "prop-72e3495e43": {
     "id": "prop-72e3495e43",
     "price": 710000.0,
@@ -1954,22 +1925,41 @@
     "img_v": "1b0d54d0",
     "checked": "2026-12-28"
   },
-  "prop-73e958f018": {
-    "id": "prop-73e958f018",
-    "price": 692000.0,
+  "prop-76f2459bf1": {
+    "id": "prop-76f2459bf1",
+    "price": 3367750.0,
     "currency": "USD",
-    "title": "Craftsman Home - Portland, OR",
+    "title": "Penthouse Condo - Chicago, IL",
     "tags": [
-      "4 Bed",
-      "2 Bath",
-      "2,580 sq ft",
-      "1920 Built"
+      "5 Bed",
+      "5 Bath",
+      "8,400 sq ft",
+      "2000 Built"
     ],
-    "url": "https://www.zillow.com/homedetails/5465-SW-Scholls-Ferry-Rd-Portland-OR-97225/48628815_zpid/",
+    "url": "https://www.atproperties.com/12593204/800-n-michigan-avenue-63ph-chicago-illinois-60611-nei",
     "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-73e958f018.jpg",
-    "img_v": "29d0c53f"
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-76f2459bf1.jpg",
+    "img_v": "1303dc45",
+    "checked": "2026-12-29"
+  },
+  "prop-784bc4ff16": {
+    "id": "prop-784bc4ff16",
+    "price": 785000.0,
+    "currency": "USD",
+    "title": "Adobe Home - Taos, NM",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "2,445 sq ft",
+      "1957 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/302-Saavedra-St-Taos-NM-87571/239677665_zpid",
+    "category": "property",
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-784bc4ff16.jpg",
+    "img_v": "ced599c4",
+    "checked": "2026-12-29"
   },
   "prop-86c1324ed3": {
     "id": "prop-86c1324ed3",
@@ -2004,6 +1994,24 @@
     "verified_at": "2026-12-25",
     "img_v": "cbd20bf8"
   },
+  "prop-8cce6af17b": {
+    "id": "prop-8cce6af17b",
+    "price": 18000000.0,
+    "currency": "USD",
+    "title": "Chateau Estate - Newport, RI",
+    "tags": [
+      "12 Bed",
+      "13 Bath",
+      "16,601 sq ft",
+      "1929 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/601-Bellevue-Ave-Newport-RI-02840/65922153_zpid",
+    "category": "property",
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-8cce6af17b.jpg",
+    "img_v": "05bde87d",
+    "checked": "2026-12-29"
+  },
   "prop-9364f1ac61": {
     "id": "prop-9364f1ac61",
     "price": 649000.0,
@@ -2022,6 +2030,24 @@
     "image": "data/img/prop-9364f1ac61.jpg",
     "img_v": "4973a636",
     "checked": "2026-12-28"
+  },
+  "prop-98efb9c652": {
+    "id": "prop-98efb9c652",
+    "price": 370000.0,
+    "currency": "USD",
+    "title": "Tudor Revival - Kansas City, MO",
+    "tags": [
+      "3 Bed",
+      "2 Bath",
+      "1,541 sq ft",
+      "1933 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/7551-Grand-Ave-Kansas-City-MO-64114/2424201_zpid",
+    "category": "property",
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-98efb9c652.jpg",
+    "img_v": "0e0024ad",
+    "checked": "2026-12-29"
   },
   "prop-9ecfe1324e": {
     "id": "prop-9ecfe1324e",
@@ -2075,21 +2101,23 @@
     "image": "data/img/prop-a10cbf2b85.jpg",
     "img_v": "b7fdc572"
   },
-  "prop-a87334a7e7": {
-    "id": "prop-a87334a7e7",
-    "price": 180000.0,
+  "prop-c4646151f3": {
+    "id": "prop-c4646151f3",
+    "price": 285000.0,
     "currency": "USD",
-    "title": "Single-Family Home - Savannah, GA",
+    "title": "Split-Level Home - Des Moines, IA",
     "tags": [
-      "6 Bed",
+      "3 Bed",
       "3 Bath",
-      "1,632 sq ft"
+      "1,492 sq ft",
+      "1994 Built"
     ],
-    "url": "https://www.zillow.com/homedetails/1000-Googe-St-Savannah-GA-31415/14158146_zpid/",
-    "image": "data/img/prop-a87334a7e7.jpg",
+    "url": "https://www.zillow.com/homedetails/3304-SE-19th-Ct-Des-Moines-IA-50320/769173_zpid",
     "category": "property",
-    "verified_at": "2026-12-25",
-    "img_v": "56c3abb8"
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-c4646151f3.jpg",
+    "img_v": "9515e0ed",
+    "checked": "2026-12-29"
   },
   "prop-c60750f45b": {
     "id": "prop-c60750f45b",
@@ -2109,24 +2137,6 @@
     "image": "data/img/prop-c60750f45b.jpg",
     "img_v": "67f69942",
     "checked": "2026-12-28"
-  },
-  "prop-cc84ac8e0c": {
-    "id": "prop-cc84ac8e0c",
-    "price": 13900000.0,
-    "currency": "USD",
-    "title": "Mountain Chalet - Aspen, CO",
-    "tags": [
-      "2 Bed",
-      "2 Bath",
-      "1,136 sq ft",
-      "10.38 acres",
-      "2026 Built"
-    ],
-    "url": "https://www.christyaspen.com/property/1221-richmond-hill-road-aspen-co-81611/113219744/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-cc84ac8e0c.jpg",
-    "img_v": "e21fccef"
   },
   "prop-d741b91ce3": {
     "id": "prop-d741b91ce3",
@@ -2160,22 +2170,23 @@
     "image": "data/img/prop-db25c80a70.jpg",
     "img_v": "3688ce96"
   },
-  "prop-df0435df56": {
-    "id": "prop-df0435df56",
-    "price": 839900.0,
+  "prop-de9f13ada3": {
+    "id": "prop-de9f13ada3",
+    "price": 1030000.0,
     "currency": "USD",
-    "title": "Ranch Style Home - Boise, ID",
+    "title": "Historic Farmhouse - Bethlehem, PA",
     "tags": [
-      "3 Bed",
-      "2 Bath",
-      "1,557 sq ft",
-      "1957"
+      "5 Bed",
+      "3.5 Bath",
+      "5,769 sq ft",
+      "1850 Built"
     ],
-    "url": "https://www.zillow.com/homedetails/1317-W-Ranch-Rd-Boise-ID-83702/79595040_zpid/",
+    "url": "https://www.zillow.com/homedetails/2505-Black-River-Rd-Bethlehem-PA-18015/10165733_zpid",
     "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-df0435df56.jpg",
-    "img_v": "3dc5d5c0"
+    "verified_at": "2026-12-29",
+    "image": "data/img/prop-de9f13ada3.jpg",
+    "img_v": "b90ca9ce",
+    "checked": "2026-12-29"
   },
   "prop-e062223e00": {
     "id": "prop-e062223e00",
@@ -2194,23 +2205,6 @@
     "image": "data/img/prop-e062223e00.jpg",
     "img_v": "b8670535"
   },
-  "prop-e1526d6f55": {
-    "id": "prop-e1526d6f55",
-    "price": 124900.0,
-    "currency": "USD",
-    "title": "Creole Cottage - New Orleans, LA",
-    "tags": [
-      "3 Bed",
-      "1 Bath",
-      "1,411 sq ft",
-      "1912 Built"
-    ],
-    "url": "https://www.zillow.com/homedetails/1935-Lapeyrouse-St-New-Orleans-LA-70116/148978966_zpid/",
-    "category": "property",
-    "verified_at": "2026-12-25",
-    "image": "data/img/prop-e1526d6f55.jpg",
-    "img_v": "3fd74fe8"
-  },
   "prop-e34f41ec76": {
     "id": "prop-e34f41ec76",
     "price": 182900.0,
@@ -2226,6 +2220,24 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "5453ac56"
+  },
+  "prop-f01d64bfeb": {
+    "currency": "USD",
+    "category": "property",
+    "verified_at": "2026-12-29",
+    "checked": "2026-12-29",
+    "id": "prop-f01d64bfeb",
+    "price": 1519900.0,
+    "title": "Mid-Century Home - Seattle, WA",
+    "tags": [
+      "4 Bed",
+      "3 Bath",
+      "2,120 sq ft",
+      "1942 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/4331-NE-57th-St-Seattle-WA-98105/48980944_zpid/",
+    "image": "data/img/prop-f01d64bfeb.jpg",
+    "img_v": "92aaa00f"
   },
   "prop-f4b6c472b0": {
     "id": "prop-f4b6c472b0",
