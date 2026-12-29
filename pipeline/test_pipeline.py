@@ -312,6 +312,8 @@ class FinalCheck(unittest.TestCase):
         self.assertIn("isn't on its page", fix(5.2, '"price": 4.96 "price": 5.50')[1])        # two sizes
         self.assertEqual(fix(8.99, "Choose a store to see prices. $25 off your first order"), (8.99, ""))
         self.assertEqual(fix(8.99, ""), (8.99, ""))
+        self.assertEqual(fix(5.99, '"priceCurrency": "CAD", "price": "6.49"'), (5.99, ""))
+        self.assertEqual(fix(5.99, '"priceCurrency": "USD", "price": "6.49"'), (6.49, ""))
 
     def test_page_facts_are_applied(self):
         page = ("shown to the model", "Current price is $4.50", {4.5})

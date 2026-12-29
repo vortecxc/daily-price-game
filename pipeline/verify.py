@@ -60,6 +60,7 @@ def _page(item) -> tuple[str, str, set[float]]:
     shown = json.dumps({"meta": page["meta"], "structured_data": page["structured_data"][:2500],
                         "text": page["text"]}, ensure_ascii=False)
     meta = " ".join(f'"price": "{v}"' for k, v in page["meta"].items() if re.search(r"price(?::amount)?$", k))
+    meta += "".join(f' "priceCurrency": "{v}"' for k, v in page["meta"].items() if k.endswith("price:currency"))
     plain = " ".join([meta, page["structured_data"], page["text"]])
     return shown, plain, find_prices(plain) | session.prices.get(page_key(item["url"]), set())
 
@@ -97,10 +98,13 @@ _OFFER = re.compile(r'"price"\s*:\s*"?\$?(\d[\d,]*(?:\.\d+)?)"?')
 _ON_SALE = re.compile(r"\b(?:was|reg(?:ular)?\.?(?: price)?|list price|you save)\s*:?\s*(?:USD)?\s*\$", re.I)
 
 
+_FOREIGN = re.compile(r'"priceCurrency"\s*:\s*"(?!USD)[A-Z]{3}"')  # shops may show their local site, depending on where this runs
+
+
 def price_fix(price: float, page: str, seen: set[float], low: float, high: float) -> tuple[float, str]:
     """The price its shop page gives now, or why the item can't be used. Nothing changes if the page shows the item's
-    price anywhere, or doesn't clearly label one."""
-    if any(abs(price - p) < 0.01 for p in seen):
+    price anywhere, doesn't clearly label one, or is in another currency."""
+    if any(abs(price - p) < 0.01 for p in seen) or _FOREIGN.search(page):
         return price, ""
     now = _NOW.search(page)
     found = {float(p.replace(",", "")) for p in ([now[1]] if now else _OFFER.findall(page))} - {0.0}

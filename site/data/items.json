@@ -1284,7 +1284,7 @@
   },
   "food-71e82b2c74": {
     "id": "food-71e82b2c74",
-    "price": 9.99,
+    "price": 7.33,
     "currency": "USD",
     "title": "Rao's Homemade Marinara Sauce",
     "tags": [
@@ -2482,7 +2482,8 @@
     "title": "Glossier You",
     "tags": [
       "100 mL",
-      "Eau de Parfum"
+      "Perfume",
+      "Eau de parfum"
     ],
     "url": "https://www.glossier.com/products/glossier-you",
     "image": "images/cutouts/sc-6620022eec_0.png",
