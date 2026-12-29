@@ -365,9 +365,8 @@ body.on-results .app {
   font-size: calc(var(--d) * .15);
   white-space: nowrap;
 }
-.readout-price { position: absolute; top: 50%; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: .16em; transform: translateY(-50%); text-align: center; }
+.readout-price { position: absolute; top: 50%; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; transform: translateY(-50%); text-align: center; }
 .readout b { font-weight: 700; }
-.readout span { color: var(--muted); font-size: .68em; }
 .readout-meta { position: absolute; top: calc(50% + .9em); left: 0; right: 0; display: flex; justify-content: center; line-height: 1; }
 .readout .wheel-cur { color: var(--muted); font-size: clamp(8px, .3em, 11px); line-height: 1; letter-spacing: .14em; }
 .readout.s1 { font-size: calc(var(--d) * .108); }
@@ -397,8 +396,7 @@ body.on-results .app {
 .wheelWrap.is-typing .typeWrap { top: calc(50% + 25px); transform: translate(-50%, -50%) scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s ease, transform .28s cubic-bezier(.2, .8, .2, 1), top .28s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 .typeInput { position: relative; width: 100%; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: #120d26; border: var(--px) solid var(--edge); padding: 10px 14px; font-size: clamp(24px, 3.8vh, 38px); font-weight: 700; transition: border-color .2s; }
 .typeInput:focus-within { border-color: var(--pink); }
-.typeInput span { position: absolute; left: 14px; color: var(--muted); }
-.typeInput input { flex: 1; min-width: 0; padding: 0 1.5em; background: none; border: 0; outline: 0; color: var(--text); font: inherit; text-align: center; }
+.typeInput input { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0; color: var(--text); font: inherit; text-align: center; }
 .typeInput input::selection { background: var(--pink); color: var(--ink); }
 .typed-cur { color: var(--muted); text-align: center; font-size: 12px; }
 

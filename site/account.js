@@ -1,6 +1,6 @@
 /* The account panel: sign in with Google, and keep this browser's progress in step with the account.
    Without an account nothing here contacts any server, and the game plays the same if the account server is down. */
-import { clean, merge } from "./progress.js?v=20261229-4";
+import { clean, merge } from "./progress.js?v=20261229-5";
 
 const KEY = "tagd-account"; // { id, nickname, created_at, expired }: who this browser's progress belongs to
 const SYNC_AFTER_MS = 1500, RETRY_MS = 60_000, STALE_MS = 5 * 60_000;

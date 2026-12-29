@@ -48,7 +48,6 @@ const compactMoney = (n, c) => {
     : { style: "currency", currency: c, notation: "compact", compactDisplay: "short", maximumFractionDigits: 2 };
   return new Intl.NumberFormat(cfg.locale, options).format(n);
 };
-const sym = (c) => (new Intl.NumberFormat(cfg.locale, { style: "currency", currency: c }).formatToParts(1).find((p) => p.type === "currency") || { value: c }).value;
 
 /* Every stored price and guess is in US dollars. `cur` is only the currency shown on screen and used by the dial. */
 let rates = { USD: 1 }, ratesDate = "", cur = "USD";
@@ -1094,11 +1093,9 @@ function updateDots() {
 function render() {
   const t = fmt(val());
   $("#num").textContent = t;
-  const symbol = sym(cur);
-  $("#cur").textContent = symbol;
   if ($("#wheelCur")) $("#wheelCur").textContent = cur;
 
-  const scale = Math.min(1, 6.8 / (t.length + 0.5 + symbol.length));
+  const scale = Math.min(1, 6.8 / (t.length + 0.5));
   $("#readout").style.fontSize = `calc(var(--d) * ${(0.15 * scale).toFixed(4)})`;
 
   const rad = (cum * Math.PI) / 180;
@@ -1295,7 +1292,6 @@ function setTyping(on, preserveVal = false) {
   $("#dialStage").setAttribute("aria-hidden", String(on));
   $("#typeWrap").inert = !on;
   $("#typeWrap").setAttribute("aria-hidden", String(!on));
-  $("#typeSym").textContent = sym(cur);
   $("#typedCur").textContent = cur;
   if (on && !preserveVal) {
     $("#typed").value = val() > 0 ? fmt(val()) : "";
@@ -1325,7 +1321,6 @@ function setCurrency(next) {
   ana("player", { currency: cur });
   lastDot = Math.round(cum / DOT_STEP);
   $("#typed").value = g.typedText;
-  $("#typeSym").textContent = sym(cur);
   $("#typedCur").textContent = cur;
   render();
   if (!$("#game").hidden) {
