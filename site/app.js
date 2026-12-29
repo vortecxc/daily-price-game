@@ -2481,32 +2481,42 @@ function getLifetimeStats() {
   };
 }
 
+const STAT_CATS = { property: "Properties", food: "Food", selfcare: "Self care", cars: "Cars", auction: "Auction" };
+/* An error above 100% can only be a guess that was too high, which is easier to picture as a multiple of the price. */
+const missText = (pct) => pct > 100 ? `usually guessed at ${(1 + pct / 100).toFixed(pct < 900 ? 1 : 0).replace(/\.0$/, "")}× the price` : `usually off by ${Math.round(pct)}%`;
 function renderStats() {
   const h = loadHistory(), body = $("#statsBody");
-  if (!h.length) { body.innerHTML = `<p class="muted">No games yet. Finish a round of five and your averages show up here.</p>`; return; }
-  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
-  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
-  const max = h[h.length - 1].max, daily = h.filter((g) => g.mode === "daily"), unl = h.filter((g) => g.mode === "unlimited");
-  const card = (k, v) => `<div class="stat-card"><small>${k}</small><b>${v}</b></div>`;
-  const ppr = cfg.pointsPerRound;
+  if (!h.length) { body.innerHTML = `<p class="muted">No games yet. Finish a game and your stats show up here.</p>`; return; }
+  const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const max = h[h.length - 1].max, ppr = cfg.pointsPerRound, streak = currentStreak();
+  const daily = h.filter((g) => g.mode === "daily"), unl = h.filter((g) => g.mode === "unlimited"), both = daily.length && unl.length;
+  const mean = (list) => Math.round(avg(list.map((g) => g.total)));
+  const games = (n) => `${n} ${n === 1 ? "game" : "games"}`;
+  const card = (k, v, of = "") => `<div class="stat-card"><small>${k}</small><b>${v}</b>${of && ` <span>${of}</span>`}</div>`;
   const cats = UNL_CAT_ORDER.map((c) => {
-    const rs = h.flatMap((g) => g.rounds.filter((r) => r.c === c));
+    const rs = h.flatMap((g) => (g.rounds || []).filter((r) => r.c === c));
     if (!rs.length) return "";
     const a = avg(rs.map((r) => r.p));
-    return `<div class="cat-row"><span>${cfg.categories[c]?.label || c}</span><i class="cat-bar"><u style="width:${Math.min(100, (a / ppr) * 100)}%"></u></i><b>${a.toFixed(0)} / ${ppr}</b><small>typical miss ${med(rs.map((r) => r.pct))}%</small></div>`;
+    return `<div class="cat-row"><span>${STAT_CATS[c]}</span><i class="cat-bar"><u style="width:${Math.min(100, (a / ppr) * 100)}%"></u></i><b>${Math.round(a)}</b><small>${missText(med(rs.map((r) => r.pct)))}</small></div>`;
   }).join("");
-  const recent = h.slice(-12).map((g) => `<i title="${g.total}/${g.max}" style="height:${Math.max(4, (g.total / g.max) * 100)}%"></i>`).join("");
+  const last = h.slice(innerWidth <= 520 ? -7 : -10);
+  const recent = last.map((g) => {
+    const [, m, d] = (g.date || "").split("-"), day = m ? `${+m}-${+d}` : "";
+    return `<div class="recent-game ${g.mode === "daily" ? "" : "unl"}" title="${g.mode === "daily" ? "Daily" : "Unlimited"}, ${day}: ${g.total} out of ${g.max}"><b>${g.total}</b><i><u style="height:${(g.total / g.max) * 100}%"></u></i><small>${day}</small></div>`;
+  }).join("");
   body.innerHTML = `
     <div class="stat-grid">
-      ${card("AVERAGE SCORE", `${Math.round(avg(h.map((g) => g.total)))} / ${max}`)}
-      ${card("AVERAGE", `${Math.round(avg(h.map((g) => (g.total / g.max) * 100)))}%`)}
-      ${card("BEST", Math.max(...h.map((g) => g.total)))}
-      ${card("GAMES", h.length)}
-      ${card("DAILY AVG", daily.length ? Math.round(avg(daily.map((g) => g.total))) : "-")}
-      ${card("UNLIMITED AVG", unl.length ? Math.round(avg(unl.map((g) => g.total))) : "-")}
+      ${card("Games played", h.length)}
+      ${card("Daily streak", streak, streak === 1 ? "day" : "days")}
+      ${card("Average score", mean(h), `/ ${max}`)}
+      ${card("Best score", Math.max(...h.map((g) => g.total)), `/ ${max}`)}
     </div>
-    <small class="muted">BY CATEGORY</small><div class="cat-list">${cats}</div>
-    <small class="muted">LAST ${Math.min(12, h.length)} GAMES</small><div class="recent-bars">${recent}</div>`;
+    ${both ? `<p class="stat-modes">Average score by mode: <b>${mean(daily)}</b> in Daily (${games(daily.length)}), <b>${mean(unl)}</b> in Unlimited (${games(unl.length)})</p>` : ""}
+    <section><h4>Average points by category</h4><p class="muted">Each item is worth up to ${ppr} points.</p><div class="cat-list">${cats}</div></section>
+    <section><h4>${last.length === 1 ? "Your last game" : `Your last ${last.length} games`}</h4>
+      <p class="muted">Score out of ${max}, newest on the right.${both ? ` <span class="key">Daily</span> <span class="key unl">Unlimited</span>` : ""}</p>
+      <div class="recent">${recent}</div></section>`;
 }
 
 /* ---------- How to play ---------- */
