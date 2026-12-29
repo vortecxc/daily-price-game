@@ -1,5 +1,6 @@
+import { account } from "./account.js";
 import { collect } from "./collect.js";
-import { rows } from "./rows.js";
+import { accounts, rows } from "./rows.js";
 import dashboard from "./dashboard.html";
 import figures from "./figures.client.js"; // as text: it runs in the dashboard page
 
@@ -8,8 +9,8 @@ const json = (data, status = 200, headers = {}) =>
 
 const isLocal = (host) => host === "localhost" || host === "127.0.0.1";
 
-async function limited(limiter, request) {
-  return !(await limiter.limit({ key: request.headers.get("cf-connecting-ip") || "local" })).success;
+async function limited(limiter, request, group = "") {
+  return !(await limiter.limit({ key: group + (request.headers.get("cf-connecting-ip") || "local") })).success;
 }
 
 async function samePassword(a, b) {
@@ -36,6 +37,7 @@ async function admin(request, env, url) {
     const out = await rows(env.DB, url.searchParams);
     return out ? json(out) : json({ error: "unknown table" }, 400);
   }
+  if (url.pathname === "/admin/api/accounts") return json(await accounts(env.DB, url.searchParams));
   if (url.pathname !== "/admin") return json({ error: "not found" }, 404);
   const nonce = crypto.randomUUID();
   return new Response(dashboard.replace("__NONCE__", nonce).replace("/*__FIGURES__*/", () => figures), {
@@ -50,7 +52,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
-    if (url.pathname !== "/api/collect") return json({ error: "not found" }, 404);
+    const action = url.pathname.startsWith("/api/account/") ? url.pathname.slice("/api/account/".length) : null;
+    if (url.pathname !== "/api/collect" && action === null) return json({ error: "not found" }, 404);
 
     const origin = request.headers.get("origin") || "";
     let originHost = "";
@@ -59,10 +62,22 @@ export default {
     if (!test && !env.ALLOWED_ORIGINS.split(",").includes(origin)) return json({ error: "origin not allowed" }, 403);
 
     const cors = { "access-control-allow-origin": origin, vary: "Origin" };
+    // Only account requests carry a cookie. The origin check above is what stops other websites from using it.
+    if (action !== null) Object.assign(cors, { "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type" });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST" } });
     if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
     // The address is used for this check only and is never stored.
-    if (await limited(env.LIMITER, request)) return json({ error: "slow down" }, 429, cors);
+    if (await limited(env.LIMITER, request, action === null ? "" : "account:")) return json({ error: "slow down" }, 429, cors);
+
+    if (action !== null) {
+      try {
+        const out = await account(request, env, action, test);
+        return json(out.body, out.status, out.cookie ? { ...cors, "set-cookie": out.cookie } : cors);
+      } catch (e) {
+        console.error("account", action, e && e.message);
+        return json({ error: "try again" }, 500, cors); // with the CORS headers, so the page can read it
+      }
+    }
 
     const { status, body } = await collect(request, env.DB, test ? "test" : "live");
     return json(body, status, cors);

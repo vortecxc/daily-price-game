@@ -5,6 +5,8 @@
   "pointsPerRound": 100,
   "tolerance": 10,
   "collectUrl": "https://tagd-data.amanmisra2010.workers.dev",
+  "accountUrl": "https://api.tagdgame.com",
+  "googleClientId": "23482663463-fp4l8cfoc63aise6covp5u10len4jeo5.apps.googleusercontent.com",
   "categories": {
     "property": { "label": "Properties",   "short": "PROPERTIES", "start": 0 },
     "food":     { "label": "Food item",    "short": "FOOD", "start": 0 },

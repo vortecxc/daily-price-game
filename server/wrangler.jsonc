@@ -4,9 +4,15 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // Accounts need an address under tagdgame.com, or browsers treat the sign-in cookie as third-party and may block it.
+  "routes": [{ "pattern": "api.tagdgame.com", "custom_domain": true }],
+  "dev": { "host": "localhost" }, // otherwise local requests look like they came to api.tagdgame.com
   "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.client.js"], "fallthrough": true }],
   // The only site allowed to send data. Other addresses of the game forward to it (see index.html).
-  "vars": { "ALLOWED_ORIGINS": "https://tagdgame.com,https://www.tagdgame.com" },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://tagdgame.com,https://www.tagdgame.com",
+    "GOOGLE_CLIENT_ID": "23482663463-fp4l8cfoc63aise6covp5u10len4jeo5.apps.googleusercontent.com" // public, same as in site/config.json
+  },
   // The live database. The id is not a secret; local testing uses its own copy.
   "d1_databases": [{ "binding": "DB", "database_name": "tagd", "database_id": "f48ce781-7888-4160-b228-2290cc98f3eb" }],
   "ratelimits": [

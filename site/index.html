@@ -8,6 +8,8 @@
 /* One address for everyone: browsers keep streaks and stats separately for each address. */
 if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io"].includes(location.hostname) ||
     (location.hostname === "tagdgame.com" && location.protocol === "http:")) location.replace("https://tagdgame.com/");
+// Local testing: Google sign-in accepts localhost but not 127.0.0.1.
+if (location.hostname === "127.0.0.1") location.hostname = "localhost";
 </script>
 <link rel="canonical" href="https://tagdgame.com/">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
@@ -15,8 +17,8 @@ if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261228-3">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="1eeac5c2-0352-4b4d-9d54-943d8ff5b354" data-domains="tagdgame.com"></script>
+<link rel="stylesheet" href="theme.css?v=20261229-1">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="804a1afd-09c4-45d2-9933-c7d70e221588" data-domains="tagdgame.com"></script>
 </head>
 <body>
 <div id="wipe"></div>
@@ -27,6 +29,9 @@ if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io
     </button>
     <div class="top-right">
       <span id="date" class="date"></span>
+      <button id="accountBtn" class="icon-btn" type="button" aria-label="Account" title="Account" hidden>
+        <svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1z"/></svg>
+      </button>
       <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1z"/></svg>
       </button>
@@ -242,6 +247,46 @@ if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io
   </div>
 </div>
 
+<!-- ACCOUNT (filled in by account.js), SUPPORT, FAQ, PRIVACY (text from privacy.html) -->
+<div id="accountOverlay" class="info-overlay" hidden>
+  <div class="box info-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="info-head"><h3 id="accountTitle">ACCOUNT</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div id="accountBody" class="info-body"></div>
+  </div>
+</div>
+<div id="supportOverlay" class="info-overlay" hidden>
+  <div class="box info-modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="info-head"><h3 id="supportTitle">SUPPORT</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div class="info-body">
+      <p class="m0">Something wrong, or an idea for the game? Send us an email.</p>
+      <div class="sup-mail">
+        <a id="supportEmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support@tagdgame.com" target="_blank" rel="noopener">support@tagdgame.com</a>
+        <button id="supportCopy" class="btn alt" type="button">Copy</button>
+        <a id="supportWrite" class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support@tagdgame.com" target="_blank" rel="noopener">Write email</a>
+      </div>
+      <p class="m0 muted">It helps to include the item's name or the puzzle's date, your device and browser, and a screenshot.</p>
+    </div>
+  </div>
+</div>
+<div id="faqOverlay" class="info-overlay" hidden>
+  <div class="box info-modal" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+    <div class="info-head"><h3 id="faqTitle">FAQ</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div class="info-body">
+      <details class="faq"><summary>A price or photo looks wrong</summary><p>Prices are checked against a source when an item is added, and can change afterwards. Send us the item's name and what you think is off.</p></details>
+      <details class="faq"><summary>My streak or stats are missing</summary><p>Without an account they live only in the browser you played in, and clearing its data erases them. If you have an account, sign in with the same Google account you used before.</p></details>
+      <details class="faq"><summary>How do I play on another device?</summary><p>Sign in with the account button at the top right on both devices. Your streak, stats and today's puzzle follow you. If you play the same daily twice, the first result counts.</p></details>
+      <details class="faq"><summary>When is the next daily puzzle?</summary><p>At midnight in your own time zone.</p></details>
+      <details class="faq"><summary>How do I delete my account?</summary><p>Open the account button at the top right and choose Delete account. It is removed immediately.</p></details>
+    </div>
+  </div>
+</div>
+<div id="privacyOverlay" class="info-overlay" hidden>
+  <div class="box info-modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="info-head"><h3 id="privacyTitle">PRIVACY POLICY</h3><button class="btn alt" data-close-info type="button">✕ CLOSE</button></div>
+    <div id="privacyBody" class="info-body policy" tabindex="0"></div>
+  </div>
+</div>
+
 <!-- SETTINGS -->
 <div id="settingsOverlay" class="info-overlay" hidden>
   <div class="box info-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -275,16 +320,22 @@ if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io
         <span><b>Reduce motion</b></span>
         <input id="setMotion" class="set-check" type="checkbox">
       </label>
+      <div class="set-links">
+        <button class="link" type="button" data-open-info="#supportOverlay">Support</button>
+        <button class="link" type="button" data-open-info="#faqOverlay">FAQ</button>
+        <button class="link" type="button" data-open-info="#privacyOverlay">Privacy policy</button>
+      </div>
     </div>
   </div>
   <div id="currencyList" class="pick-list" role="listbox" aria-labelledby="setCurrencyLabel" hidden></div>
 </div>
 
-<script src="settings.js?v=20261228-3"></script>
-<script src="sound.js?v=20261228-3"></script>
-<script src="collect.js?v=20261228-3"></script>
-<script src="analytics.js?v=20261228-3"></script>
-<script src="app.js?v=20261228-3"></script>
-<script src="winter.js?v=20261228-3"></script>
+<script src="settings.js?v=20261229-1"></script>
+<script src="sound.js?v=20261229-1"></script>
+<script src="collect.js?v=20261229-1"></script>
+<script src="analytics.js?v=20261229-1"></script>
+<script src="app.js?v=20261229-1"></script>
+<script src="winter.js?v=20261229-1"></script>
+<script type="module" src="account.js?v=20261229-1"></script>
 </body>
 </html>

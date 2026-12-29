@@ -4,17 +4,25 @@ import { rmSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
+import { generateKeyPairSync, sign } from "node:crypto";
 import assert from "node:assert/strict";
+import { merge } from "../site/progress.js";
 import { figures } from "./src/figures.client.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const wrangler = join(here, "node_modules/wrangler/bin/wrangler.js");
 const store = mkdtempSync(join(tmpdir(), "tagd-test-"));
 const PORT = 8799, BASE = `http://127.0.0.1:${PORT}`, PASSWORD = "test-password-123", LIVE = "https://tagdgame.com";
+// Stands in for Google: the Worker checks sign-ins against these keys, exactly as it checks real ones against Google's.
+const CLIENT = "test-client.apps.googleusercontent.com", [google, stranger] = [0, 0].map(() => generateKeyPairSync("rsa", { modulusLength: 2048 }));
+const certs = createServer((_, res) => res.end(JSON.stringify({ keys: [{ ...google.publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" }] })));
+await new Promise((r) => certs.listen(0, "127.0.0.1", r));
+const CERTS = `http://127.0.0.1:${certs.address().port}/`;
 const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
 
 execFileSync(process.execPath, [wrangler, "d1", "migrations", "apply", "tagd", "--local", "--persist-to", store], { cwd: here, env, stdio: "pipe" });
-const server = spawn(process.execPath, [wrangler, "dev", "--port", PORT, "--persist-to", store, "--var", `ADMIN_PASSWORD:${PASSWORD}`], { cwd: here, env, stdio: "pipe" });
+const server = spawn(process.execPath, [wrangler, "dev", "--port", PORT, "--persist-to", store, "--var", `ADMIN_PASSWORD:${PASSWORD}`, "--var", `GOOGLE_CLIENT_ID:${CLIENT}`, "--var", `GOOGLE_CERTS_URL:${CERTS}`], { cwd: here, env, stdio: "pipe" });
 let log = "";
 server.stdout.on("data", (d) => (log += d)); server.stderr.on("data", (d) => (log += d));
 
@@ -77,7 +85,7 @@ check("bad, oversized and foreign messages are refused", async () => {
   assert.deepEqual(await r.json(), { saved: 1, rejected: bad.length });
 });
 check("the dashboard needs the password", async () => {
-  for (const path of ["/admin", "/admin/api/rows?table=guesses"]) {
+  for (const path of ["/admin", "/admin/api/rows?table=guesses", "/admin/api/accounts"]) {
     assert.equal((await admin(path, "")).status, 401); assert.equal((await admin(path, "wrong-password")).status, 401);
   }
   const page = await admin("/admin"), html = await page.text();
@@ -137,6 +145,116 @@ check("dashboard figures match ones worked out separately from 300 made-up games
   assert.ok(guesses.length > 1000, "more than one page"); assert.equal(new Set(all.guesses.map((g) => g.id)).size, guesses.length);
   assert.equal(figures(await load("live")).overview.games, 2);
 });
+
+/* ---------- Accounts ---------- */
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+function token(sub, claims = {}, { key = google, head = {} } = {}) {
+  const s = Math.floor(Date.now() / 1000), body = `${b64({ alg: "RS256", kid: "k1", ...head })}.${b64({ iss: "https://accounts.google.com", aud: CLIENT, sub, iat: s, exp: s + 3600, email: "someone@example.com", name: "Real Name", ...claims })}`;
+  return `${body}.${sign("RSA-SHA256", Buffer.from(body), key.privateKey).toString("base64url")}`;
+}
+const call = async (action, body = {}, cookie = "", origin = LIVE) => {
+  const r = await fetch(`${BASE}/api/account/${action}`, { method: "POST", headers: { origin, "content-type": "application/json", ...(cookie && { cookie }) }, body: typeof body === "string" ? body : JSON.stringify(body) });
+  return { status: r.status, headers: r.headers, set: r.headers.get("set-cookie") || "", cookie: (r.headers.get("set-cookie") || "").split(";")[0], body: await r.json() };
+};
+const signIn = (sub) => call("signin", { credential: token(sub) });
+const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const played = (n, total, mode = "daily", late = 0) => ({ t: Date.parse(day(n)) + 3_600_000 + late, date: day(n), mode, total, max: 500, rounds: [{ c: "cars", p: total / 5, pct: 10 }] });
+const progress = (history, n = 0, last = "", daily = null) => ({ history, streak: { n, last }, daily });
+
+check("only a valid Google token made for this game signs in", async () => {
+  const s = Math.floor(Date.now() / 1000), [h, , sig] = token("a").split(".");
+  const bad = ["", "a.b.c", token("a", { aud: "another-app" }), token("a", { iss: "https://evil.example" }), token("a", { exp: s - 5 }), token("a", {}, { key: stranger }),
+    token("a", {}, { head: { alg: "none" } }), token("a", {}, { head: { kid: "k2" } }), `${h}.${b64({ iss: "accounts.google.com", aud: CLIENT, sub: "b", iat: s, exp: s + 99 })}.${sig}`];
+  for (const credential of bad) { const r = await call("signin", { credential }); assert.deepEqual([r.status, r.set], [401, ""], credential.slice(0, 60)); }
+  assert.equal((await call("signin", { credential: token("a") }, "", "https://elsewhere.example")).status, 403);
+});
+check("signing in gives a protected cookie, and the same person always gets the same account", async () => {
+  const a = await signIn("person-1"), b = await signIn("person-1"), c = await signIn("person-2");
+  assert.deepEqual([a.status, a.body.is_new, b.body.is_new], [200, true, false]);
+  assert.match(a.set, /^__Host-tagd_session=[0-9a-f]{64}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+  assert.equal(a.headers.get("access-control-allow-credentials"), "true"); assert.equal(a.headers.get("access-control-allow-origin"), LIVE);
+  assert.equal(a.body.account.id, b.body.account.id); assert.notEqual(a.body.account.id, c.body.account.id);
+  assert.match((await call("signin", { credential: token("person-1") }, "", "http://localhost:8000")).set, /^tagd_session=[^;]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+$/);
+  const pre = await fetch(`${BASE}/api/account/sync`, { method: "OPTIONS", headers: { origin: LIVE } });
+  assert.deepEqual([pre.status, pre.headers.get("access-control-allow-headers")], [204, "content-type"]);
+});
+check("progress from two devices becomes one, and the first daily result counts", async () => {
+  const a = await signIn("person-3"), b = await signIn("person-3");
+  await call("sync", { progress: progress([played(-3, 300), played(-2, 250), played(-1, 200, "unlimited", -1000)], 5, day(-2)) }, a.cookie);
+  const r = await call("sync", { progress: progress([played(-2, 499, "daily", 9e6), played(-1, 400)], 1, day(-1)) }, b.cookie);
+  assert.deepEqual(r.body.progress.history.map((g) => g.total), [300, 250, 200, 400]);
+  assert.deepEqual(r.body.progress.streak, { n: 6, last: day(-1) });
+  assert.deepEqual((await call("sync", { progress: {} }, a.cookie)).body.progress, r.body.progress);
+  const other = await signIn("person-4");
+  assert.deepEqual((await call("sync", {}, other.cookie)).body.progress, { history: [], streak: { n: 0, last: "" }, daily: null });
+});
+check("two devices saving at the same moment both keep their games", async () => {
+  const s = await Promise.all(Array.from({ length: 4 }, () => signIn("person-5")));
+  const r = await Promise.all(s.map((x, i) => call("sync", { progress: progress([played(-i - 1, 100 + i)]) }, x.cookie)));
+  const again = await Promise.all(r.map((x, i) => (x.status === 503 ? call("sync", { progress: progress([played(-i - 1, 100 + i)]) }, s[i].cookie) : x)));
+  assert.ok(again.every((x) => x.status === 200));
+  assert.equal((await call("sync", {}, s[0].cookie)).body.progress.history.length, 4);
+});
+check("nicknames are checked, sign-out ends one device, and deleting removes everything", async () => {
+  const a = await signIn("person-6"), b = await signIn("person-6");
+  for (const nickname of ["", "x", "<b>hi</b>", "a".repeat(21), " .", 5]) assert.equal((await call("nickname", { nickname }, a.cookie)).status, 400, String(nickname));
+  assert.equal((await call("nickname", { nickname: "  Zo\u00eb   the_2nd " }, a.cookie)).body.account.nickname, "Zo\u00eb the_2nd");
+  assert.equal((await call("sync", {}, b.cookie)).body.account.nickname, "Zo\u00eb the_2nd");
+  assert.match((await call("signout", {}, a.cookie)).set, /Max-Age=0/);
+  assert.deepEqual([(await call("sync", {}, a.cookie)).status, (await call("sync", {}, b.cookie)).status], [401, 200]);
+  await call("sync", { progress: progress([played(-1, 5)], 1, day(-1)) }, b.cookie);
+  assert.equal((await call("delete", {}, b.cookie)).status, 200);
+  assert.equal((await call("sync", {}, b.cookie)).status, 401);
+  const fresh = await signIn("person-6");
+  assert.notEqual(fresh.body.account.id, a.body.account.id);
+  assert.equal((await call("sync", {}, fresh.cookie)).body.progress.history.length, 0);
+});
+check("no two players can have the same username", async () => {
+  const [a, b] = await Promise.all([signIn("person-8"), signIn("person-9")]), name = (nickname, c) => call("nickname", { nickname }, c.cookie);
+  assert.equal((await name("Price Hawk", a)).status, 200);
+  for (const same of ["Price Hawk", "price hawk", "PRICE_HAWK", "Price.Haw-k", "\uff30rice Hawk"]) assert.equal((await name(same, b)).status, 409, same);
+  assert.equal((await call("sync", {}, b.cookie)).body.account.nickname, b.body.account.nickname);
+  assert.equal((await name("price-hawk", a)).body.account.nickname, "price-hawk");
+  assert.deepEqual((await Promise.all([name("Same Time", a), name("same time", b)])).map((r) => r.status).sort(), [200, 409]);
+  await call("delete", {}, a.cookie);
+  assert.equal((await name("Price Hawk", b)).status, 200);
+});
+check("the dashboard lists accounts, without Google's id", async () => {
+  const a = await signIn("person-10"), before = await (await admin("/admin/api/accounts")).json();
+  await call("nickname", { nickname: "Dash Board" }, a.cookie);
+  await call("sync", { progress: progress([played(-2, 10), played(-1, 20)], 2, day(-1)) }, a.cookie);
+  const text = await (await admin("/admin/api/accounts")).text(), d = JSON.parse(text), row = d.list.find((x) => x.username === "Dash Board");
+  assert.deepEqual([row.games, row.streak, row.streak_last, d.total, d.list[0].id], [2, 2, day(-1), before.total, row.id]);
+  assert.equal(d.total, d.list.length); assert.equal(d.joined, d.total); assert.ok(!text.includes("person-10"));
+  const none = await (await admin(`/admin/api/accounts?from=${Date.now() + 60_000}`)).json();
+  assert.deepEqual([none.total, none.joined, none.active], [d.total, 0, 0]);
+});
+check("account requests without a session, or with bad data, are refused safely", async () => {
+  for (const action of ["sync", "nickname", "delete"]) assert.equal((await call(action)).status, 401);
+  assert.equal((await call("sync", {}, "__Host-tagd_session=" + "0".repeat(64))).status, 401);
+  const a = await signIn("person-7");
+  assert.equal((await call("sync", "nope", a.cookie)).status, 400);
+  assert.equal((await call("sync", { x: "x".repeat(400_001) }, a.cookie)).status, 413);
+  assert.equal((await call("else", {}, a.cookie)).status, 404);
+  const junk = { history: [null, 7, { t: 1 }, { ...played(-1, 9999), extra: "<img>", rounds: [{ c: "<b>cars", p: "x", pct: Infinity }] }, played(300, 1)], streak: { n: 1e9, last: day(400) }, daily: { puzzleKey: day(-1), rnd: 0, res: "x" } };
+  assert.deepEqual((await call("sync", { progress: junk }, a.cookie)).body.progress,
+    { history: [{ t: played(-1, 0).t, date: day(-1), mode: "daily", total: 500, max: 500, rounds: [{ c: "bcars", p: 0, pct: 0 }] }], streak: { n: 0, last: "" }, daily: null });
+});
+check("streaks and saved dailies merge correctly", async () => {
+  const st = (n, last) => progress([], n, last), m = (a, b) => { const x = merge(a, b).streak, y = merge(b, a).streak; assert.deepEqual(x, y); return x; };
+  assert.deepEqual(m(st(10, day(-1)), st(1, day(0))), { n: 11, last: day(0) });
+  assert.deepEqual(m(st(10, day(-3)), st(1, day(0))), { n: 1, last: day(0) });
+  assert.deepEqual(m(st(3, day(0)), st(8, day(0))), { n: 8, last: day(0) });
+  assert.deepEqual(m(st(3, day(0)), st(4, day(-1))), { n: 5, last: day(0) });
+  assert.deepEqual(m(st(0, ""), st(4, day(-1))), { n: 4, last: day(-1) });
+  const d = (n, done, pts = 50, date = day(0)) => ({ puzzleKey: date, rnd: Math.max(0, n - 1), res: Array(n).fill({ pts }), completed: done, run: { id: "anonymous" } }), md = (a, b, h = []) => merge(progress(h, 0, "", a), progress([], 0, "", b)).daily;
+  assert.equal(md(d(2, false), d(5, true)).completed, true); assert.equal(md(d(3, false), d(2, false)).res.length, 3);
+  assert.equal(md(d(5, true, 50, day(-1)), d(1, false)).puzzleKey, day(0));
+  assert.equal(md(d(5, true, 90), d(5, true, 20), [played(0, 100)]).res[0].pts, 20);
+  assert.equal("run" in md(d(1, false), null), false);
+  const x = merge(progress([played(-1, 10)], 1, day(-1), d(2, false)), progress([played(-2, 20)], 1, day(-2)));
+  assert.deepEqual(merge(x, x), x);
+});
 check("too many requests are slowed down", async () => {
   const codes = await Promise.all(Array.from({ length: 130 }, () => send("x").then((r) => r.status)));
   assert.ok(codes.includes(429));
@@ -153,6 +271,7 @@ try {
 } catch (e) { failed++; console.log(e.message); } finally {
   if (process.platform === "win32") { try { execFileSync("taskkill", ["/pid", String(server.pid), "/T", "/F"], { stdio: "ignore" }); } catch {} } else server.kill();
   await new Promise((r) => setTimeout(r, 1000));
+  certs.close();
   try { rmSync(store, { recursive: true, force: true }); } catch {}
 }
 if (failed) console.log(log.slice(-3000));

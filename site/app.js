@@ -1559,6 +1559,7 @@ function lock(submitMethod = "button") {
   playGuessFeedback(feedback);
 
   saveProgress(false);
+  if (mode === "daily") progressChanged();
   flyPointsToScore(pts, prevTotal, newTotal);
 }
 
@@ -1776,6 +1777,7 @@ function results(fromSaved = false) {
   $("#best").textContent = best ? (cfg.categories[best.category]?.short || best.category) : "-";
 
   if (!fromSaved && mode === "daily") extendStreak(runDate);
+  if (!fromSaved && mode !== "preview") progressChanged();
   const n = currentStreak();
   $("#streak").textContent = `${n} ${n === 1 ? "DAY" : "DAYS"}`;
 
@@ -2401,6 +2403,9 @@ function initDevInspector() {
   });
 }
 
+/* Tells account.js there is something new to save. */
+const progressChanged = () => document.dispatchEvent(new Event("tagd:progress"));
+
 /* ---------- Stats history ---------- */
 const HIST_KEY = "tagd-history-v1";
 function loadHistory() {
@@ -2515,15 +2520,14 @@ function renderHow() {
       <li><b>Scoring is about how many times off you are, not dollars.</b> A $4 snack and a $400,000 house are judged fairly. Missing by ${cfg.tolerance}x or more scores zero.</li>
       <li><b>Daily and Unlimited.</b> The daily puzzle is the same for everyone and resets at midnight. Unlimited deals fresh random items any time. Both count toward your stats.</li>
       <li><b>Your currency.</b> Open Settings (the gear, top right) to play in another currency. Scoring is the same in all of them.</li>
-      ${Collect.configured ? "<li><b>Data.</b> The game records anonymous scores and guess times to improve the puzzles. No names or emails.</li>" : ""}
+      ${Collect.configured ? "<li><b>Data.</b> The game records anonymous scores and guess times to improve the puzzles. <button class=\"link\" type=\"button\" data-open-info=\"#privacyOverlay\">Privacy policy</button></li>" : ""}
     </ol>`;
 }
 
+const INFO_NAMES = { "#howOverlay": "how_to_play", "#statsOverlay": "stats", "#settingsOverlay": "settings", "#accountOverlay": "account", "#supportOverlay": "support", "#faqOverlay": "faq", "#privacyOverlay": "privacy" };
 let infoOpener = null;
 function closeInfo() {
-  if (!$("#howOverlay").hidden) ana("modalClose", "how_to_play");
-  if (!$("#statsOverlay").hidden) ana("modalClose", "stats");
-  if (!$("#settingsOverlay").hidden) ana("modalClose", "settings");
+  for (const [id, name] of Object.entries(INFO_NAMES)) if (!$(id).hidden) ana("modalClose", name);
   if (infoOpener) { infoOpener.focus({ preventScroll: true }); infoOpener = null; }
   document.querySelectorAll(".info-overlay").forEach((o) => (o.hidden = true));
 }
@@ -2532,18 +2536,33 @@ function openInfo(id) {
   $(id).hidden = false;
   infoOpener = document.activeElement;
   $(id).querySelector("[data-close-info]").focus({ preventScroll: true });
-  if (id === "#howOverlay") {
-    ana("modalOpen", "how_to_play");
-  } else if (id === "#settingsOverlay") {
-    ana("modalOpen", "settings");
-  } else if (id === "#statsOverlay") {
-    ana("modalOpen", "stats");
-  }
+  ana("modalOpen", INFO_NAMES[id]);
+  if (id === "#privacyOverlay") loadPolicy();
+}
+async function loadPolicy() {
+  const body = $("#privacyBody");
+  if (body.childElementCount) return;
+  try {
+    const r = await fetch("privacy.html", { cache: "no-cache" });
+    if (!r.ok) throw 0;
+    const page = new DOMParser().parseFromString(await r.text(), "text/html");
+    body.replaceChildren(...page.querySelector("#policy").childNodes);
+  } catch { body.textContent = "The policy couldn't be loaded. Check your connection, close this panel and try again."; }
+}
+async function copyEmail() {
+  const button = $("#supportCopy"), email = $("#supportEmail");
+  try {
+    await navigator.clipboard.writeText(email.textContent);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 2000);
+  } catch { getSelection().selectAllChildren(email); } // not allowed here: leave it selected for the player to copy
 }
 function initInfo() {
   renderHow();
   $("#btn-how").onclick = () => openInfo("#howOverlay");
   $("#btn-stats").onclick = () => { renderStats(); openInfo("#statsOverlay"); };
+  $("#supportCopy").onclick = copyEmail;
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-open-info]"); if (b) openInfo(b.dataset.openInfo); });
   document.querySelectorAll("[data-close-info]").forEach((b) => (b.onclick = closeInfo));
   document.querySelectorAll(".info-overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeInfo(); }));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInfo(); });
@@ -2675,6 +2694,8 @@ async function main() {
     if (b && !b.matches("#lock,#next,#setMute")) sfx("click");
   };
   document.addEventListener("pointerdown", clickSound);
+  // Pictures and links can't be dragged out of the game.
+  document.addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest("img, a, svg")) e.preventDefault(); });
   // Pressed with the keyboard: there is no pointerdown, and the click has a count of 0.
   document.addEventListener("click", (e) => { if (e.isTrusted && e.detail === 0) clickSound(e); }, true);
   // Keep the thinking time of a round left open. A tab closed in the background must not overwrite a newer save from another tab.
@@ -2685,4 +2706,4 @@ async function main() {
   tick(); setInterval(tick, 1000);
   menu();
 }
-main();
+const started = main(); // account.js waits for this

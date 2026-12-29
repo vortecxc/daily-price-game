@@ -4,6 +4,19 @@ const TIME = { games: "started_at", guesses: "at" };
 const TABLES = ["games", "guesses", "players", "events"];
 const SIZE = 1000;
 
+/* The players with accounts, most recently active first. Google's id stays out of it: the dashboard has no use for it. */
+export async function accounts(db, q) {
+  const from = Number(q.get("from")) || 0;
+  const [totals, list] = await db.batch([
+    db.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(created_at >= ?1), 0) AS joined, COALESCE(SUM(last_seen >= ?1), 0) AS active FROM accounts").bind(from),
+    db.prepare(
+      `SELECT id, nickname AS username, created_at, last_seen, COALESCE(json_array_length(progress, '$.history'), 0) AS games,
+         COALESCE(json_extract(progress, '$.streak.n'), 0) AS streak, COALESCE(json_extract(progress, '$.streak.last'), '') AS streak_last
+       FROM accounts ORDER BY last_seen DESC, id LIMIT 500`),
+  ]);
+  return { ...totals.results[0], list: list.results };
+}
+
 export async function rows(db, q) {
   const table = q.get("table"), env = q.get("env") === "test" ? "test" : "live", from = Number(q.get("from")) || 0, after = q.get("after") || "";
   if (!TABLES.includes(table)) return null;

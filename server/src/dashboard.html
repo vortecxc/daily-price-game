@@ -67,6 +67,7 @@
     <section class="card"><h2>Categories</h2><p class="note">Guess time leaves out time with the tab hidden. Median miss is how far off the middle guess was.</p><div id="categories" class="scroll"></div></section>
     <section class="card"><h2>Items</h2><p class="note">Click a heading to sort. Grey rows have fewer than 10 guesses, so read them loosely. <span class="flag">⚠ check price</span> means 10 or more guesses, at least 90% missing the same way, and a typical guess at least 3 times off.</p><div id="items" class="scroll"></div></section>
     <section class="card"><h2>Daily puzzles</h2><p class="note">Scores are for finished games</p><div id="daily" class="scroll"></div></section>
+    <section class="card"><h2>Players with accounts</h2><p id="accountsNote" class="note"></p><div id="accounts" class="scroll"></div></section>
     <section class="card"><h2>Players</h2><p class="note">The 200 seen most recently. IDs are random and stay with one browser. Pick one to see every guess in the chosen dates.</p><div id="players" class="scroll"></div>
       <div id="history" hidden><h2 id="historyTitle"></h2><div id="historyRows" class="scroll"></div></div></section>
     <section class="card"><h2>Download everything</h2><p class="note">All dates, for a spreadsheet. Follows the Live/Test choice above, but not the other filters.</p><div class="bar" id="downloads"></div></section>
@@ -163,6 +164,22 @@ async function fetchRows(table, env, from, onPage) {
     if (onPage) onPage(list.length);
   } while (after);
   return { columns, list };
+}
+
+async function loadAccounts() {
+  const from = startOfRange();
+  try {
+    const d = await get(`/admin/api/accounts?${new URLSearchParams({ from })}`);
+    if (from !== startOfRange()) return; // the dates were changed meanwhile
+    $("#accountsNote").textContent = `${num(d.total)} in total. In the chosen dates: ${num(d.joined)} new, ${num(d.active)} active. The other filters don't apply here.`
+      + (d.total > d.list.length ? ` The list shows the ${num(d.list.length)} most recently active.` : "");
+    // A streak ends after a missed day. One more is allowed here, because players' days start at different times.
+    const alive = (r) => (r.streak_last && Date.now() - Date.parse(r.streak_last) < 3 * DAY ? r.streak : 0);
+    table("#accounts", [
+      col("Username", "username", null, { left: true }), col("Joined", "created_at", date), col("Last active", "last_seen", date), { name: "Streak", get: alive, fmt: num },
+      col("Games", "games", (n) => (n >= 500 ? "500+" : num(n))),
+    ], d.list);
+  } catch (e) { $("#accountsNote").textContent = `Couldn't load accounts: ${e.message}`; }
 }
 
 // Kept after the first download, so changing a filter needs nothing from the database.
@@ -264,8 +281,10 @@ for (const name of ["guesses", "games", "players", "events"]) {
   $("#downloads").append(b);
 }
 ["range", "mode", "category", "device", "env"].forEach((k) => ($(`#${k}`).onchange = load));
+$("#range").addEventListener("change", loadAccounts);
 if (["localhost", "127.0.0.1"].includes(location.hostname)) $("#env").value = "test";
 load();
+loadAccounts();
 </script>
 </body>
 </html>
