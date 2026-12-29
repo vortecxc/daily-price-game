@@ -83,6 +83,26 @@
     "verified_at": "2026-12-25",
     "img_v": "b3e9d61a"
   },
+  "auc-2501bf0308": {
+    "id": "auc-2501bf0308",
+    "price": 8700.0,
+    "currency": "USD",
+    "title": "Kobe Bryant Signed Lakers Jersey",
+    "tags": [
+      "Mitchell & Ness",
+      "Panini Auth",
+      "Numbered /50"
+    ],
+    "url": "https://www.fanaticscollect.com/buy-now/51261da3-0210-432e-a8c5-45e0f51e2744/kobe-bryant-signed-autographed-mitchell-ness-lakers-jersey-50-winscription---panini-auth",
+    "category": "auction",
+    "verified_at": "2026-12-29",
+    "set": "2027-01-03",
+    "image": "images/cutouts/auc-2501bf0308_0.png",
+    "raw_image": "data/img/auc-2501bf0308.png",
+    "cutout": true,
+    "img_v": "a8197f2a",
+    "checked": "2026-12-29"
+  },
   "auc-2c6c83a87f": {
     "id": "auc-2c6c83a87f",
     "price": 2999.0,
@@ -743,6 +763,24 @@
     "category": "cars",
     "img_v": "efb6c7bc"
   },
+  "car-55ce9b050e": {
+    "id": "car-55ce9b050e",
+    "price": 23800.0,
+    "currency": "USD",
+    "title": "Honda Civic Si",
+    "tags": [
+      "2022",
+      "31,000 mi",
+      "Manual"
+    ],
+    "url": "https://carsandbids.com/auctions/3B5gbZgE/2022-honda-civic-si-sedan",
+    "category": "cars",
+    "verified_at": "2026-12-29",
+    "set": "2027-01-03",
+    "image": "data/img/car-55ce9b050e.jpg",
+    "img_v": "5293a025",
+    "checked": "2026-12-29"
+  },
   "car-597208f1fe": {
     "id": "car-597208f1fe",
     "price": 626000.0,
@@ -1135,6 +1173,24 @@
     "cutout": true,
     "img_v": "5edeb219",
     "checked": "2026-12-28"
+  },
+  "food-2a4732dbdd": {
+    "id": "food-2a4732dbdd",
+    "price": 4.68,
+    "currency": "USD",
+    "title": "Nestle Toll House Semi-Sweet Chips",
+    "tags": [
+      "340 g"
+    ],
+    "url": "https://www.walmart.com/ip/Nestle-Toll-House-Semi-Sweet-Chocolate-Baking-Chips-Morsels-12-oz-Bag/10291379",
+    "category": "food",
+    "verified_at": "2026-12-29",
+    "set": "2027-01-03",
+    "image": "images/cutouts/food-2a4732dbdd_0.png",
+    "raw_image": "data/img/food-2a4732dbdd.jpg",
+    "cutout": true,
+    "img_v": "2149ef1b",
+    "checked": "2026-12-29"
   },
   "food-32e09e0ba4": {
     "id": "food-32e09e0ba4",
@@ -1656,6 +1712,25 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-13bb5cb45b.jpg",
     "img_v": "30c6e0b5"
+  },
+  "prop-14782fdd7d": {
+    "id": "prop-14782fdd7d",
+    "price": 3600000.0,
+    "currency": "USD",
+    "title": "Federal Style Home - Portsmouth, NH",
+    "tags": [
+      "6 Bed",
+      "6 Bath",
+      "7,648 sq ft",
+      "Built in 1801"
+    ],
+    "url": "https://www.zillow.com/homedetails/53-Austin-St-Portsmouth-NH-03801/119032266_zpid",
+    "category": "property",
+    "verified_at": "2026-12-29",
+    "set": "2027-01-03",
+    "image": "data/img/prop-14782fdd7d.jpg",
+    "img_v": "69395507",
+    "checked": "2026-12-29"
   },
   "prop-2cec0c66e8": {
     "id": "prop-2cec0c66e8",
@@ -2364,6 +2439,26 @@
     "raw_image": "data/img/sc-52ce6866a1.jpg",
     "verified_at": "2026-12-25",
     "img_v": "42fc4d52"
+  },
+  "sc-5979a05c59": {
+    "id": "sc-5979a05c59",
+    "price": 49.0,
+    "currency": "USD",
+    "title": "Summer Fridays Jet Lag Mask",
+    "tags": [
+      "64 g",
+      "Face Mask",
+      "Hydrating"
+    ],
+    "url": "https://www.sephora.com/product/jet-lag-mask-P429952",
+    "category": "selfcare",
+    "verified_at": "2026-12-29",
+    "set": "2027-01-03",
+    "image": "images/cutouts/sc-5979a05c59_0.png",
+    "raw_image": "data/img/sc-5979a05c59.jpg",
+    "cutout": true,
+    "img_v": "cb4f02c8",
+    "checked": "2026-12-29"
   },
   "sc-6": {
     "id": "sc-6",
