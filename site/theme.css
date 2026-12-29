@@ -1302,9 +1302,10 @@ body.on-results .app {
 #statsBody > * { flex-shrink: 0; }
 #statsBody h4 { margin: 0; font-size: 16px; color: var(--text); }
 #statsBody p { margin: 2px 0 12px; font-size: 13px; }
-#statsBody .stat-modes { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
-.stat-modes b { color: var(--gold); }
+.stat-tabs { align-self: stretch; }
+.stat-tabs button { flex: 1; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat-grid.three { grid-template-columns: repeat(3, 1fr); }
 .stat-card { background: #1c1638; border: var(--px) solid var(--edge); padding: 8px 10px; white-space: nowrap; }
 .stat-card small { display: block; color: var(--muted); font-size: 12px; }
 .stat-card b { font-size: 24px; color: var(--gold); }
@@ -1321,9 +1322,6 @@ body.on-results .app {
 .recent-game small { font-size: 11px; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
 .recent-game i { position: relative; width: 100%; max-width: 32px; height: 90px; background: #120d26; }
 .recent-game u { position: absolute; left: 0; right: 0; bottom: 0; min-height: var(--px); background: var(--pink); }
-.recent-game.unl u, .key.unl::before { background: var(--gold); }
-.key { white-space: nowrap; margin-right: 8px; }
-.key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; background: var(--pink); }
 
 /* ===== Settings ===== */
 .settings-modal { width: min(94vw, 520px); }
@@ -1409,7 +1407,7 @@ a.btn { text-decoration: none; text-align: center; }
 .doc h1 { margin: 18px 0; color: var(--text); }
 .doc .policy { display: flex; flex-direction: column; gap: 12px; }
 .doc-logo img { display: block; width: 128px; }
-@media (max-width: 520px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } .cat-row { grid-template-columns: 90px 1fr 30px; } .stat-card { min-width: 0; padding: 8px; } .stat-card small { letter-spacing: 0; } .acct-stats { grid-template-columns: repeat(2, 1fr); } .top-right { gap: 9px; } }
+@media (max-width: 520px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } .stat-grid.three > :first-child { grid-column: 1 / -1; } .stat-grid.three { grid-template-columns: repeat(2, 1fr); } .cat-row { grid-template-columns: 90px 1fr 30px; } .stat-card { min-width: 0; padding: 8px; } .stat-card small { letter-spacing: 0; } .acct-stats { grid-template-columns: repeat(2, 1fr); } .top-right { gap: 9px; } }
 .usd-note { margin: 3px 0 0 !important; font-size: 12px; }
 
 /* ===== Dev: font picker row ===== */
