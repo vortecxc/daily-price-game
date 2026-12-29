@@ -1293,7 +1293,8 @@ body.on-results .app {
 .info-modal { width: min(94vw, 640px); max-height: 88dvh; display: flex; flex-direction: column; gap: 12px; }
 .info-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .info-head h3 { margin: 0; letter-spacing: 3px; color: var(--pink-lt); }
-.info-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 15px; padding-right: 8px; }
+/* The scroll area cuts off what leaves it, so its padding leaves room for buttons that grow on hover. */
+.info-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 15px; padding: 10px; margin: -10px; }
 .how-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
 .how-list li::marker { color: var(--pink-lt); font-weight: 700; }
 .how-list b { color: var(--gold); }
