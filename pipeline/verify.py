@@ -14,7 +14,7 @@ import store
 from cutouts import CUTOUT_CATEGORIES, review, review_photo
 from llm import FatalError, ask_json, image_part, text_part
 from researcher import BRIEFS, MAX_TITLE, PHOTO_KIND, _norm, check_text, clean_tag, tidy_tags
-from tools import Session, find_prices
+from tools import Session, find_prices, page_key
 
 
 class WrongTag(BaseModel):
@@ -46,17 +46,71 @@ def shorter(old: str, new: str) -> str:
     return new if kept and 4 <= len(new) < len(old) else old
 
 
-def _page(item) -> str:
+def _page(item) -> tuple[str, str, set[float]]:
+    """The item's source page: worded for the model, as plain text, and every price on it."""
     if not item.get("url"):
-        return "No source page is recorded."
+        return "No source page is recorded.", "", set()
+    session = Session()
     try:
-        page = Session()._read_page(item["url"])
+        page = session._read_page(item["url"])
     except FatalError:
         raise
     except Exception as e:
-        return f"The source page could not be opened by this check ({str(e)[:80]}). That says nothing about the item."
-    return json.dumps({"meta": page["meta"], "structured_data": page["structured_data"][:2500],
-                       "text": page["text"]}, ensure_ascii=False)
+        return f"The source page could not be opened by this check ({str(e)[:80]}). That says nothing about the item.", "", set()
+    shown = json.dumps({"meta": page["meta"], "structured_data": page["structured_data"][:2500],
+                        "text": page["text"]}, ensure_ascii=False)
+    meta = " ".join(f'"price": "{v}"' for k, v in page["meta"].items() if re.search(r"price(?::amount)?$", k))
+    plain = " ".join([meta, page["structured_data"], page["text"]])
+    return shown, plain, find_prices(plain) | session.prices.get(page_key(item["url"]), set())
+
+
+_N = r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![.,]?\d)"  # the whole number, never just its start
+_MILEAGE = [re.compile(p, re.I) for p in (
+    r"\b(?:mileage|miles|odometer)\s*:\s*" + _N + r"(k?)\b(?!\s*(?:km|kilomet|-|–))",         # Miles: 103,875
+    r"\b(?:mileage|odometer)\s+" + _N + r"(k?)\s*(?:miles|mi)\b(?!\s*[-–])",                # Mileage 39,522 miles
+    r"\b(?:mileage|odometer)\s+(\d{1,3}(?:,\d{3})+)()(?!\s*(?:km|kilomet|-|–))",            # Mileage 35,100
+    r"\bodometer (?:currently )?(?:shows|indicates|reads|displays) (?:[\d,.]+k? kilometers \(~)?" + _N + r"(k?) miles",
+    r"\b" + _N + r"(k?) miles shown\b",
+    r'"mileageFromOdometer"\s*:\s*(?:\{(?![^}]*KMT)[^}]*?"value"\s*:\s*)?"?' + _N + r'()\b(?!\s*(?:km|kilomet))',
+)]
+_UNSURE_MILEAGE = re.compile(r"rolled over|roll(?:ed)?-?over|true mileage|\bTMU\b|not (?:accurate|actual)|replace(?:d|ment) (?:odometer|speedometer|gauge)", re.I)
+
+
+def mileage_fix(tags: list[str], page: str) -> tuple[list[str], str]:
+    """The tags with the mileage its page states, or why the car can't be used. Only the car's stated mileage counts, not
+    ones from its service history or other cars on the page. Nothing changes if the page doesn't state it clearly."""
+    tag = next((t for t in tags if re.fullmatch(r"[\d,]+ mi", t)), None)
+    said = [(float(m[1].replace(",", "")) * (1000 if m[2] else 1), bool(m[2])) for r in _MILEAGE for m in r.finditer(page)]
+    if not tag or not said or _UNSURE_MILEAGE.search(page):
+        return tags, ""
+    mine = float(tag[:-3].replace(",", ""))
+    if any(abs(mine - n) <= max(600 if rounded else 50, 0.02 * n) for n, rounded in said):
+        return tags, ""
+    exact = {n for n, rounded in said if not rounded} or {n for n, _ in said}
+    if len(exact) > 1:
+        return tags, f"its page doesn't say {tag}, but " + " and ".join(f"{n:,.0f}" for n in sorted(exact))
+    return [f"{exact.copy().pop():,.0f} mi" if t == tag else t for t in tags], ""
+
+
+_NOW = re.compile(r"\bcurrent price is:?\s*(?:USD)?\s*\$\s*(\d[\d,]*\.\d\d)", re.I)
+_OFFER = re.compile(r'"price"\s*:\s*"?\$?(\d[\d,]*(?:\.\d+)?)"?')
+_ON_SALE = re.compile(r"\b(?:was|reg(?:ular)?\.?(?: price)?|list price|you save)\s*:?\s*(?:USD)?\s*\$", re.I)
+
+
+def price_fix(price: float, page: str, seen: set[float], low: float, high: float) -> tuple[float, str]:
+    """The price its shop page gives now, or why the item can't be used. Nothing changes if the page shows the item's
+    price anywhere, or doesn't clearly label one."""
+    if any(abs(price - p) < 0.01 for p in seen):
+        return price, ""
+    now = _NOW.search(page)
+    found = {float(p.replace(",", "")) for p in ([now[1]] if now else _OFFER.findall(page))} - {0.0}
+    if not found:
+        return price, ""
+    new = found.copy().pop()
+    # A large gap usually means another size or seller, and a sale price isn't the usual one, so neither is copied.
+    if len(found) > 1 or _ON_SALE.search(page) or abs(new - price) > 0.25 * price or not low <= new <= high:
+        return price, f"${price:,.2f} isn't on its page, which shows " + ", ".join(f"${p:,.2f}" for p in sorted(found)[:4])
+    return new, ""
 
 
 def _sizes(text: str) -> set[tuple[str, float]]:
@@ -155,7 +209,18 @@ def verify(item) -> tuple[dict, str]:
     photo = photo.convert("RGB")
     photo.thumbnail((1200, 1200))
 
-    page = _page(item)
+    page, plain, seen = _page(item)
+    b, price = BRIEFS[item["category"]], item["price"]
+    why = ""
+    if item["category"] == "cars":
+        tags, why = mileage_fix(item["tags"], plain)
+        item = {**item, "tags": tags}
+    elif item["category"] in ("food", "selfcare"):
+        price, why = price_fix(price, plain, seen, b.min_price, b.max_price)
+        item = {**item, "price": price}
+    if why:
+        return {}, why
+
     f = ask_facts(item, photo, page)
     if not f.photo_matches:
         return {}, f"photo doesn't match: {f.problem or f.seen_in_photo}"
@@ -178,7 +243,7 @@ def verify(item) -> tuple[dict, str]:
     why = photo_problem(item, photo, shown)
     if why:
         return {}, f"photo: {why}"
-    return {"title": title, "tags": tags, "checked": datetime.date.today().isoformat()}, ""
+    return {"title": title, "tags": tags, "price": price, "checked": datetime.date.today().isoformat()}, ""
 
 
 def verify_items(items, todo, workers=3) -> dict[str, str]:

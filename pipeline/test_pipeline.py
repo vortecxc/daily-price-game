@@ -238,13 +238,13 @@ class Pool(unittest.TestCase):
 class FinalCheck(unittest.TestCase):
     ITEM = {"id": "x", "category": "food", "title": "Acme Organic Tomato Soup", "tags": ["300 g", "Organic"], "price": 4.0, "url": None}
 
-    def run_verify(self, item=None, photo="", **facts):
+    def run_verify(self, item=None, photo="", page=None, **facts):
         import verify
         f = dict(seen_in_photo="soup", photo_matches=True, title_accurate=True, wrong_tags=[], other_price_quote="",
                  short_title="", problem="") | facts
         with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "SITE", Path(d)), \
                 mock.patch.object(verify, "ask_facts", return_value=verify.Facts(**f)), \
-                mock.patch.object(verify, "_page", return_value="Net weight 500 g. Regular price $9.00"), \
+                mock.patch.object(verify, "_page", return_value=page or ("Net weight 500 g. Regular price $9.00", "", set())), \
                 mock.patch.object(verify, "photo_problem", return_value=photo):
             Image.new("RGB", (20, 20)).save(Path(d) / "a.jpg")
             return verify.verify({**self.ITEM, **(item or {}), "image": "a.jpg"})
@@ -279,6 +279,47 @@ class FinalCheck(unittest.TestCase):
         no, yes = Verdict(acceptable=False, problem="logo"), Verdict(acceptable=True, problem="")
         self.assertEqual(verify._refused_twice(mock.Mock(side_effect=[no, yes])), "")
         self.assertEqual(verify._refused_twice(mock.Mock(side_effect=[no, no])), "logo")
+
+    def test_mileage_comes_from_the_page(self):
+        import verify
+        def fix(tag, page):
+            return verify.mileage_fix(["2022", tag, "Manual"], page)
+        listing = "Mileage 35,100 Transmission Manual. January 2025 (30,612 miles): oil changed. 2017 GT-R 28k Miles"
+        self.assertEqual(fix("31,000 mi", listing), (["2022", "35,100 mi", "Manual"], ""))
+        self.assertEqual(fix("31,000 mi", "The odometer shows 35k miles")[0][1], "35,000 mi")
+        self.assertEqual(fix("900 mi", '"mileageFromOdometer": {"@type": "QuantitativeValue", "value": "130", "unitCode": "SMI"}')[0][1], "130 mi")
+        self.assertIn("doesn't say", fix("31,000 mi", "Mileage: 35,100 ... Odometer: 52,000")[1])
+        for tag, page in (("35,000 mi", listing),                                        # rounded
+                          ("54,000 mi", "54k Miles Shown"),
+                          ("7,000 mi", "odometer shows 12k kilometers (~7k miles)"),
+                          ("32,000 mi", "odometer shows 10k miles and has rolled over; 22k miles have been added"),
+                          ("31,000 mi", "Mileage: 56,000 km"),
+                          ("31,000 mi", '"mileageFromOdometer": {"value": "56000", "unitCode": "KMT"}'),
+                          ("31,000 mi", "Mileage: 0 - 180,000 miles. 12,000 miles since the engine rebuild"),
+                          ("31,000 mi", ""), ("New", listing)):
+            self.assertEqual(fix(tag, page), (["2022", tag, "Manual"], ""), page)
+
+    def test_price_comes_from_the_page(self):
+        import verify
+        def fix(price, page):
+            return verify.price_fix(price, page, find_prices(page), 1, 60)
+        shop = "Current price is USD$4.96 41.3 c/oz. Similar: other chips, current price $11.68"
+        self.assertEqual(fix(4.68, shop), (4.96, ""))
+        self.assertEqual(fix(4.96, shop), (4.96, ""))
+        self.assertEqual(fix(5.99, '"offers": {"price": "6.49"}'), (6.49, ""))
+        self.assertIn("isn't on its page", fix(9.99, "Current price is $4.96")[1])            # too far off: another size
+        self.assertIn("isn't on its page", fix(5.2, "Current price is $4.96, was $6.99")[1])  # a sale
+        self.assertIn("isn't on its page", fix(5.2, '"price": 4.96 "price": 5.50')[1])        # two sizes
+        self.assertEqual(fix(8.99, "Choose a store to see prices. $25 off your first order"), (8.99, ""))
+        self.assertEqual(fix(8.99, ""), (8.99, ""))
+
+    def test_page_facts_are_applied(self):
+        page = ("shown to the model", "Current price is $4.50", {4.5})
+        self.assertEqual(self.run_verify(page=page)[0]["price"], 4.5)
+        self.assertIn("isn't on", self.run_verify(page=("x", "Current price is $9.00", {9.0}))[1])
+        car = {"category": "cars", "title": "Honda Civic Si", "tags": ["2022", "31,000 mi"], "price": 23800.0}
+        changes, why = self.run_verify(item=car, page=("x", "Mileage 35,100", {23800.0}))
+        self.assertEqual((changes["tags"], changes["price"], why), (["2022", "35,100 mi"], 23800.0, ""))
 
     def test_faults_are_refused(self):
         self.assertIn("match", self.run_verify(photo_matches=False)[1])
