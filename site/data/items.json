@@ -564,6 +564,26 @@
     "raw_image": "data/img/auc-f225de7f59.jpg",
     "checked": "2026-12-28"
   },
+  "auc-f28f46ae05": {
+    "id": "auc-f28f46ae05",
+    "price": 399.0,
+    "currency": "USD",
+    "title": "Polaroid SX-70 Camera",
+    "tags": [
+      "1972",
+      "Folding SLR",
+      "Instant Camera"
+    ],
+    "url": "https://retrospekt.com/products/polaroid-sx-70-camera-original",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "set": "2027-01-04",
+    "image": "images/cutouts/auc-f28f46ae05_0.png",
+    "raw_image": "data/img/auc-f28f46ae05.jpg",
+    "cutout": true,
+    "img_v": "b4d456ec",
+    "checked": "2026-12-30"
+  },
   "auc-fc8d15434c": {
     "id": "auc-fc8d15434c",
     "price": 1560000.0,
@@ -1067,6 +1087,24 @@
     "img_v": "9926a9ac",
     "checked": "2026-12-28"
   },
+  "car-c09cd0f357": {
+    "id": "car-c09cd0f357",
+    "price": 3800000.0,
+    "currency": "USD",
+    "title": "Bugatti Chiron Pur Sport",
+    "tags": [
+      "2021",
+      "517 mi",
+      "AWD"
+    ],
+    "url": "https://bringatrailer.com/listing/2021-bugatti-chiron/",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "set": "2027-01-04",
+    "image": "data/img/car-c09cd0f357.jpg",
+    "img_v": "f2675be7",
+    "checked": "2026-12-30"
+  },
   "car-d660f47023": {
     "id": "car-d660f47023",
     "price": 109500.0,
@@ -1227,6 +1265,26 @@
     "raw_image": "data/img/food-44c45cfa18.png",
     "cutout": true,
     "img_v": "13815d19"
+  },
+  "food-4fdb0c05ab": {
+    "id": "food-4fdb0c05ab",
+    "price": 4.98,
+    "currency": "USD",
+    "title": "Kettle Sea Salt Potato Chips",
+    "tags": [
+      "368 g",
+      "Party Size",
+      "Gluten-Free"
+    ],
+    "url": "https://www.walmart.com/ip/Kettle-Brand-Potato-Chips-Sea-Salt-Kettle-Chips-Party-Size-13-oz/22259152",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "set": "2027-01-04",
+    "image": "images/cutouts/food-4fdb0c05ab_0.png",
+    "raw_image": "data/img/food-4fdb0c05ab.jpg",
+    "cutout": true,
+    "img_v": "e0970c09",
+    "checked": "2026-12-30"
   },
   "food-5adc4aa378": {
     "id": "food-5adc4aa378",
@@ -2012,6 +2070,25 @@
     "img_v": "05bde87d",
     "checked": "2026-12-29"
   },
+  "prop-8d72049c9e": {
+    "id": "prop-8d72049c9e",
+    "price": 1099000.0,
+    "currency": "USD",
+    "title": "Craftsman Bungalow - Seattle, WA",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "1,970 sq ft",
+      "1926 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/2068108505_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "set": "2027-01-04",
+    "image": "data/img/prop-8d72049c9e.jpg",
+    "img_v": "f48ff3ed",
+    "checked": "2026-12-30"
+  },
   "prop-9364f1ac61": {
     "id": "prop-9364f1ac61",
     "price": 649000.0,
@@ -2405,6 +2482,25 @@
     "cutout": true,
     "raw_image": "data/img/sc-38229eb45f.jpg",
     "img_v": "faef6437"
+  },
+  "sc-44a6ace8db": {
+    "id": "sc-44a6ace8db",
+    "price": 37.0,
+    "currency": "USD",
+    "title": "Paula's Choice 2% BHA Liquid Exfoliant",
+    "tags": [
+      "118 mL",
+      "Salicylic Acid"
+    ],
+    "url": "https://www.paulaschoice.com/skin-perfecting-2pct-bha-liquid-exfoliant/201-2010.html",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "set": "2027-01-04",
+    "image": "images/cutouts/sc-44a6ace8db_0.png",
+    "raw_image": "data/img/sc-44a6ace8db.png",
+    "cutout": true,
+    "img_v": "a1ed06dd",
+    "checked": "2026-12-30"
   },
   "sc-4a6ca49e51": {
     "id": "sc-4a6ca49e51",
