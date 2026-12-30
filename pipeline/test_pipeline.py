@@ -42,6 +42,12 @@ class Checks(unittest.TestCase):
     def test_invented_price(self):
         self.assertIn("was not found", self.problems("food", food(price=5.49)))
 
+    def test_foreign_shop_page(self):
+        url = "https://shop.com/en-ca/products/soup"
+        ses = session()
+        ses.prices[page_key(url)] = {4.98}
+        self.assertIn("outside the US", " ".join(check("food", food(source_url=url), ses, {})))
+
     def test_unseen_source(self):
         self.assertIn("not opened", self.problems("food", food(source_url="https://other.com/x")))
 
@@ -359,9 +365,12 @@ class FinalCheck(unittest.TestCase):
             return verify.sale_price(verify.Sale(**f), pages, address, today)
         self.assertEqual(price(), 305800)
         self.assertEqual(price(price_words="Sold: July 20, 2026"), 305800)  # the price stands next to the date
-        for wrong in (dict(sold=False), dict(price=315000), dict(link="https://x.com/b"), dict(date_words="August 2, 2026"), dict(year=2025),
+        for wrong in (dict(sold=False), dict(price=315000), dict(date_words="August 2, 2026"), dict(year=2025),
                       dict(price_words="$250,000", date_words="May 1, 2019", month=5, year=2019, price=250000), dict(month=0)):
             self.assertIsNone(price(**wrong), wrong)
+        pages["z.com/210-oak-ave-n"] = "Off market. Last price $299,000"
+        self.assertEqual(price(price_words="Last price $299,000", price=299000), 299000)  # price and date on two pages about the home
+        pages["z.com/210-oak-ave-n"] = ""
         pages["x.com/a"] = pages["x.com/a"].replace("210 Oak", "214 Oak")  # a neighbour
         self.assertIsNone(price())
 

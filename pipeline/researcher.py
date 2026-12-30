@@ -13,7 +13,7 @@ from pydantic import BaseModel
 import store
 from cutouts import CUTOUT_CATEGORIES, make_cutout, measure, on_white_backdrop, plain_backdrop, review, review_photo
 from llm import ask_json, image_part, run_agent, text_part
-from tools import LISTING_CATEGORIES, MIN_PHOTO_SIDE, TOOL_DEFS, Session, is_index_page, is_single_listing, page_key
+from tools import LISTING_CATEGORIES, MIN_PHOTO_SIDE, TOOL_DEFS, Session, is_foreign, is_index_page, is_single_listing, page_key
 
 STORE_PHOTO_SIDE = 1600
 
@@ -241,6 +241,9 @@ def check(category: str, s: Submission, session: Session, pool: dict[str, dict],
 
     if category in LISTING_CATEGORIES and not is_single_listing(s.source_url):
         bad.append("source_url is a page about many listings; use the page of one specific listing")
+
+    if is_foreign(s.source_url):
+        bad.append("source_url is a shop outside the US or its page for another country, where prices may not be US dollars; use a US page")
 
     if is_index_page(s.source_url):
         bad.append("source_url is a shop page with many products; use the page of this exact item")

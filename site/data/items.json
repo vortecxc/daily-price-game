@@ -17,6 +17,25 @@
     "verified_at": "2026-12-25",
     "img_v": "f6ae96fe"
   },
+  "auc-0c371382cf": {
+    "id": "auc-0c371382cf",
+    "price": 8199.0,
+    "currency": "USD",
+    "title": "Hasselblad Camera",
+    "tags": [
+      "2022",
+      "100MP",
+      "Medium Format"
+    ],
+    "url": "https://store-na.hasselblad.com/products/x2d-100c",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-0c371382cf_0.png",
+    "raw_image": "data/img/auc-0c371382cf.png",
+    "cutout": true,
+    "img_v": "c2eff14c",
+    "checked": "2026-12-30"
+  },
   "auc-1": {
     "id": "auc-1",
     "price": 9000.0,
@@ -48,6 +67,25 @@
     "raw_image": "data/img/auc-10.jpg",
     "cutout": true,
     "img_v": "d34e04a0"
+  },
+  "auc-116a9805c5": {
+    "id": "auc-116a9805c5",
+    "price": 1799.0,
+    "currency": "USD",
+    "title": "Gibson SG Standard Guitar",
+    "tags": [
+      "Electric Guitar",
+      "Heritage Cherry",
+      "Mahogany"
+    ],
+    "url": "https://shop.rockhall.com/products/gibson-sg-standard-electric-guitar-heritage-cherry",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-116a9805c5_0.png",
+    "raw_image": "data/img/auc-116a9805c5.jpg",
+    "cutout": true,
+    "img_v": "c85238a2",
+    "checked": "2026-12-30"
   },
   "auc-1d1bd70333": {
     "id": "auc-1d1bd70333",
@@ -399,6 +437,25 @@
     "cutout": true,
     "img_v": "74b400f6"
   },
+  "auc-849b0dc12e": {
+    "id": "auc-849b0dc12e",
+    "price": 2700.0,
+    "currency": "USD",
+    "title": "Cartier Tank Solo Watch",
+    "tags": [
+      "Quartz",
+      "Stainless Steel",
+      "24 mm"
+    ],
+    "url": "https://www.ebay.com/itm/227252092810",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-849b0dc12e_0.png",
+    "raw_image": "data/img/auc-849b0dc12e.jpg",
+    "cutout": true,
+    "img_v": "2ce2e611",
+    "checked": "2026-12-30"
+  },
   "auc-9": {
     "id": "auc-9",
     "price": 3499.0,
@@ -485,6 +542,26 @@
     "cutout": true,
     "img_v": "6b41dcec"
   },
+  "auc-ad546ecc4e": {
+    "id": "auc-ad546ecc4e",
+    "price": 4750.0,
+    "currency": "USD",
+    "title": "Eames Lounge Chair and Ottoman",
+    "tags": [
+      "Mid-Century Modern",
+      "Herman Miller",
+      "Walnut and Leather",
+      "Model 670 671"
+    ],
+    "url": "https://bostonmcm.com/products/eames-lounge-chair-and-ottoman-model-670-671-in-walnut-black-leather-a1818",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-ad546ecc4e_0.png",
+    "raw_image": "data/img/auc-ad546ecc4e.jpg",
+    "cutout": true,
+    "img_v": "7ae97c00",
+    "checked": "2026-12-30"
+  },
   "auc-afbbc34663": {
     "id": "auc-afbbc34663",
     "price": 2200.0,
@@ -503,6 +580,44 @@
     "raw_image": "data/img/auc-afbbc34663.jpg",
     "cutout": true,
     "img_v": "463d9a3d"
+  },
+  "auc-b2b23fcc5f": {
+    "id": "auc-b2b23fcc5f",
+    "price": 30000.0,
+    "currency": "USD",
+    "title": "1999 Charizard Holo Pokemon Card",
+    "tags": [
+      "1999",
+      "Base Set",
+      "PSA 10"
+    ],
+    "url": "https://www.fanaticscollect.com/buy-now/060a5dc6-7589-4823-83a9-d9569ca0d42f/1999-pokemon-base-set-holo-charizard-4-psa-10-gem-mint",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-b2b23fcc5f_0.png",
+    "raw_image": "data/img/auc-b2b23fcc5f.jpg",
+    "cutout": true,
+    "img_v": "cae3afdc",
+    "checked": "2026-12-30"
+  },
+  "auc-cabe4522eb": {
+    "id": "auc-cabe4522eb",
+    "price": 550.0,
+    "currency": "USD",
+    "title": "Technics Turntable",
+    "tags": [
+      "1979",
+      "Direct Drive",
+      "Used"
+    ],
+    "url": "https://deckandgroove.com/products/technics-sl-1200mk2-turntable-used",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-cabe4522eb_0.png",
+    "raw_image": "data/img/auc-cabe4522eb.jpg",
+    "cutout": true,
+    "img_v": "c7e3ef6f",
+    "checked": "2026-12-30"
   },
   "auc-ce1426b676": {
     "id": "auc-ce1426b676",
@@ -544,6 +659,25 @@
     "img_v": "b15ed57b",
     "checked": "2026-12-28"
   },
+  "auc-e7fc24b883": {
+    "id": "auc-e7fc24b883",
+    "price": 35200.0,
+    "currency": "USD",
+    "title": "Pablo Picasso Vase aux Chèvres",
+    "tags": [
+      "1952",
+      "Ceramic",
+      "Madoura"
+    ],
+    "url": "https://doyle.com/auction/lot/lot-64---pablo-picasso-1881-1973?lot=1465742&so=0&st=&sto=0&au=9161&ef=&et=&ic=False&sd=1&mc=409&mc=9&mc=4&mc=25&mc=167&mc=5&mc=173&mc=410&mc=554&mc=3&mc=209&mc=31&mc=219&mc=188&mc=325&mc=190&mc=146&pp=96&pn=1&g=1",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-e7fc24b883_0.png",
+    "raw_image": "data/img/auc-e7fc24b883.jpg",
+    "cutout": true,
+    "img_v": "ce1e16c2",
+    "checked": "2026-12-30"
+  },
   "auc-f225de7f59": {
     "id": "auc-f225de7f59",
     "price": 210500.0,
@@ -584,6 +718,25 @@
     "img_v": "b4d456ec",
     "checked": "2026-12-30"
   },
+  "auc-f9b997f80d": {
+    "id": "auc-f9b997f80d",
+    "price": 1000.0,
+    "currency": "USD",
+    "title": "Walliserops Hammi Trilobite Fossil",
+    "tags": [
+      "Devonian trilobite",
+      "Moroccan fossil",
+      "Museum-grade"
+    ],
+    "url": "https://www.fossilpaleo.com/product/walliserops-hammi-trilobite-fossil-rare-collector-specimen/",
+    "category": "auction",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/auc-f9b997f80d_0.png",
+    "raw_image": "data/img/auc-f9b997f80d.jpg",
+    "cutout": true,
+    "img_v": "f29fe547",
+    "checked": "2026-12-30"
+  },
   "auc-fc8d15434c": {
     "id": "auc-fc8d15434c",
     "price": 1560000.0,
@@ -619,6 +772,23 @@
     "category": "cars",
     "verified_at": "2026-12-25",
     "img_v": "134dce48"
+  },
+  "car-057caac015": {
+    "id": "car-057caac015",
+    "price": 19500.0,
+    "currency": "USD",
+    "title": "Subaru Impreza WRX STi",
+    "tags": [
+      "2004",
+      "37,000 mi",
+      "AWD"
+    ],
+    "url": "https://bringatrailer.com/listing/2004-subaru-impreza-wrx-sti-135",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-057caac015.jpg",
+    "img_v": "a62a13d5",
+    "checked": "2026-12-30"
   },
   "car-0a90ac74c1": {
     "id": "car-0a90ac74c1",
@@ -703,6 +873,22 @@
     "category": "cars",
     "verified_at": "2026-12-25",
     "img_v": "65ef1dd2"
+  },
+  "car-2a2b7c8c30": {
+    "id": "car-2a2b7c8c30",
+    "price": 504369.0,
+    "currency": "USD",
+    "title": "Ford GT",
+    "tags": [
+      "2005",
+      "2,700 mi"
+    ],
+    "url": "https://bringatrailer.com/listing/2005-ford-gt-223",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-2a2b7c8c30.jpg",
+    "img_v": "ddfc8129",
+    "checked": "2026-12-30"
   },
   "car-2eb6b3b761": {
     "id": "car-2eb6b3b761",
@@ -883,6 +1069,40 @@
     "image": "data/img/car-7.jpg",
     "category": "cars",
     "img_v": "114bcf70"
+  },
+  "car-7984722d6a": {
+    "id": "car-7984722d6a",
+    "price": 79500.0,
+    "currency": "USD",
+    "title": "DeLorean DMC-12",
+    "tags": [
+      "1981",
+      "1,700 mi",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1981-delorean-dmc-12-95",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-7984722d6a.jpg",
+    "img_v": "b788b05c",
+    "checked": "2026-12-30"
+  },
+  "car-7b04bdc0b9": {
+    "id": "car-7b04bdc0b9",
+    "price": 11500.0,
+    "currency": "USD",
+    "title": "Ford Fusion",
+    "tags": [
+      "2012",
+      "14,000 mi",
+      "SE"
+    ],
+    "url": "https://bringatrailer.com/listing/2012-ford-fusion-3/",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-7b04bdc0b9.jpg",
+    "img_v": "8d3a2e12",
+    "checked": "2026-12-30"
   },
   "car-7b1d8fb8fa": {
     "id": "car-7b1d8fb8fa",
@@ -1068,6 +1288,23 @@
     "image": "data/img/car-af22a4f9c7.jpg",
     "img_v": "622f549f"
   },
+  "car-ba2c202954": {
+    "id": "car-ba2c202954",
+    "price": 106000.0,
+    "currency": "USD",
+    "title": "Acura NSX",
+    "tags": [
+      "1993",
+      "12,000 mi",
+      "5-Speed"
+    ],
+    "url": "https://bringatrailer.com/listing/1993-acura-nsx-46",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-ba2c202954.jpg",
+    "img_v": "cb8f7b89",
+    "checked": "2026-12-30"
+  },
   "car-bebd64b817": {
     "id": "car-bebd64b817",
     "price": 715000.0,
@@ -1124,6 +1361,24 @@
     "img_v": "9926a9ac",
     "checked": "2026-12-28"
   },
+  "car-c15fca3514": {
+    "id": "car-c15fca3514",
+    "price": 146500.0,
+    "currency": "USD",
+    "title": "Aston Martin Vantage",
+    "tags": [
+      "2021",
+      "2,500 mi",
+      "Coupe",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/2021-aston-martin-vantage-coupe-8-2/",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-c15fca3514.jpg",
+    "img_v": "ea486146",
+    "checked": "2026-12-30"
+  },
   "car-d660f47023": {
     "id": "car-d660f47023",
     "price": 109500.0,
@@ -1141,6 +1396,22 @@
     "image": "data/img/car-d660f47023.jpg",
     "img_v": "a8f58c53",
     "checked": "2026-12-28"
+  },
+  "car-d8c5f3a0f4": {
+    "id": "car-d8c5f3a0f4",
+    "price": 35000.0,
+    "currency": "USD",
+    "title": "Datsun 240Z",
+    "tags": [
+      "1972",
+      "86,000 mi"
+    ],
+    "url": "https://bringatrailer.com/listing/1972-datsun-240z-391?switch_language=1",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-d8c5f3a0f4.jpg",
+    "img_v": "e6829248",
+    "checked": "2026-12-30"
   },
   "car-ee212662e6": {
     "id": "car-ee212662e6",
@@ -1179,6 +1450,24 @@
     "img_v": "a8b1fbae",
     "set": "2026-12-26"
   },
+  "car-f1fee6a571": {
+    "id": "car-f1fee6a571",
+    "price": 31000.0,
+    "currency": "USD",
+    "title": "Toyota Land Cruiser",
+    "tags": [
+      "1994",
+      "71,000 mi",
+      "FZJ80",
+      "AWD"
+    ],
+    "url": "https://bringatrailer.com/listing/1994-toyota-land-cruiser-fzj80-129",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-f1fee6a571.jpg",
+    "img_v": "8a749b19",
+    "checked": "2026-12-30"
+  },
   "food-041aaf7af0": {
     "id": "food-041aaf7af0",
     "price": 13.48,
@@ -1196,6 +1485,24 @@
     "raw_image": "data/img/food-041aaf7af0.jpg",
     "cutout": true,
     "img_v": "442b8e46"
+  },
+  "food-0d7a4e82eb": {
+    "id": "food-0d7a4e82eb",
+    "price": 3.98,
+    "currency": "USD",
+    "title": "St. Dalfour Four Fruits Preserves",
+    "tags": [
+      "284 g",
+      "Fruit Spread"
+    ],
+    "url": "https://www.walmart.com/c/kp/st-dalfour-four-fruits-spread",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-0d7a4e82eb_0.png",
+    "raw_image": "data/img/food-0d7a4e82eb.png",
+    "cutout": true,
+    "img_v": "b073bbd5",
+    "checked": "2026-12-30"
   },
   "food-262d82352b": {
     "id": "food-262d82352b",
@@ -1250,6 +1557,25 @@
     "raw_image": "data/img/food-32e09e0ba4.jpg",
     "verified_at": "2026-12-25",
     "img_v": "598a021e"
+  },
+  "food-3cd11605ef": {
+    "id": "food-3cd11605ef",
+    "price": 15.99,
+    "currency": "USD",
+    "title": "La Tourangelle Roasted Pistachio Oil",
+    "tags": [
+      "250 mL",
+      "Gourmet Oil",
+      "Gluten-Free"
+    ],
+    "url": "https://latourangelle.com/products/roasted-pistachio-oil",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-3cd11605ef_0.png",
+    "raw_image": "data/img/food-3cd11605ef.jpg",
+    "cutout": true,
+    "img_v": "5267b99c",
+    "checked": "2026-12-30"
   },
   "food-44c45cfa18": {
     "id": "food-44c45cfa18",
@@ -1307,6 +1633,24 @@
     "cutout": true,
     "img_v": "9ced39cd"
   },
+  "food-5b2f3088f8": {
+    "id": "food-5b2f3088f8",
+    "price": 49.99,
+    "currency": "USD",
+    "title": "Manuka Health MGO 400+ Honey",
+    "tags": [
+      "250 g",
+      "Raw"
+    ],
+    "url": "https://nutriessential.com/products/mgo-400-manuka-honey",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-5b2f3088f8_0.png",
+    "raw_image": "data/img/food-5b2f3088f8.jpg",
+    "cutout": true,
+    "img_v": "ec1a9cb3",
+    "checked": "2026-12-30"
+  },
   "food-63340bb4df": {
     "id": "food-63340bb4df",
     "price": 8.99,
@@ -1360,6 +1704,42 @@
     "cutout": true,
     "img_v": "bc0172d8"
   },
+  "food-8681c2e949": {
+    "id": "food-8681c2e949",
+    "price": 9.99,
+    "currency": "USD",
+    "title": "Spicely Ground Cinnamon",
+    "tags": [
+      "39 g",
+      "Organic"
+    ],
+    "url": "https://www.spicely.com/products/organic-cassia-cinnamon-ground",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-8681c2e949_0.png",
+    "raw_image": "data/img/food-8681c2e949.jpg",
+    "cutout": true,
+    "img_v": "da09b908",
+    "checked": "2026-12-30"
+  },
+  "food-8be23a72d5": {
+    "id": "food-8be23a72d5",
+    "price": 3.49,
+    "currency": "USD",
+    "title": "Barilla Protein+ Spaghetti",
+    "tags": [
+      "411 g",
+      "Multigrain"
+    ],
+    "url": "https://www.elsupermarkets.com/store/el-super/products/88739-barilla-protein-grain-legume-pasta-spaghetti-14-5-oz",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-8be23a72d5_0.png",
+    "raw_image": "data/img/food-8be23a72d5.jpg",
+    "cutout": true,
+    "img_v": "7fabab1e",
+    "checked": "2026-12-30"
+  },
   "food-8dd8237ef6": {
     "id": "food-8dd8237ef6",
     "price": 5.99,
@@ -1397,6 +1777,23 @@
     "img_v": "bddb4f43",
     "checked": "2026-12-28"
   },
+  "food-9f7c006e37": {
+    "id": "food-9f7c006e37",
+    "price": 10.0,
+    "currency": "USD",
+    "title": "Maldon Sea Salt Flakes",
+    "tags": [
+      "240 g"
+    ],
+    "url": "https://www.cheeseshopsb.com/products/baguette-yrhxe-jxzgf-ss8lg-pnc7k-ydplt-ppy92-dxhr7-5aag4-ckd82-5r639-6a8rc-dfjzr-fch6f",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-9f7c006e37_0.png",
+    "raw_image": "data/img/food-9f7c006e37.jpg",
+    "cutout": true,
+    "img_v": "bef65ad6",
+    "checked": "2026-12-30"
+  },
   "food-d3bb3139ae": {
     "id": "food-d3bb3139ae",
     "price": 10.75,
@@ -1428,6 +1825,23 @@
     "verified_at": "2026-12-25",
     "img_v": "a6d42993"
   },
+  "food-e1926e0be6": {
+    "id": "food-e1926e0be6",
+    "price": 5.19,
+    "currency": "USD",
+    "title": "Mutti Whole Peeled Tomatoes",
+    "tags": [
+      "800 g"
+    ],
+    "url": "https://shop.pricechopper.com/store/price-chopper-ny/products/229725-mutti-tomatoes-whole-peeled-28-oz",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-e1926e0be6_0.png",
+    "raw_image": "data/img/food-e1926e0be6.jpg",
+    "cutout": true,
+    "img_v": "270bd94d",
+    "checked": "2026-12-30"
+  },
   "food-e4db1d4840": {
     "id": "food-e4db1d4840",
     "price": 1.88,
@@ -1444,6 +1858,24 @@
     "raw_image": "data/img/food-e4db1d4840.jpg",
     "cutout": true,
     "img_v": "2a9a4bad"
+  },
+  "food-ee59a387cc": {
+    "id": "food-ee59a387cc",
+    "price": 29.75,
+    "currency": "USD",
+    "title": "Fattoria Estense Balsamic Vinegar",
+    "tags": [
+      "250 mL",
+      "IGP"
+    ],
+    "url": "https://wearegourmetfoods.com/products/fattoria-estense-balsamic-vinegar-gold-label-8oz",
+    "category": "food",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/food-ee59a387cc_0.png",
+    "raw_image": "data/img/food-ee59a387cc.jpg",
+    "cutout": true,
+    "img_v": "73bd7608",
+    "checked": "2026-12-30"
   },
   "food-f03346b819": {
     "id": "food-f03346b819",
@@ -1775,6 +2207,24 @@
     "img_v": "0fb02123",
     "checked": "2026-12-29"
   },
+  "prop-146d2f096e": {
+    "id": "prop-146d2f096e",
+    "price": 699900.0,
+    "currency": "USD",
+    "title": "Craftsman Home - Oak Park, IL",
+    "tags": [
+      "5 Bed",
+      "2.5 Bath",
+      "2,650 sq ft",
+      "1909 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/838-Clinton-Ave-Oak-Park-IL-60304/3815637_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-146d2f096e.jpg",
+    "img_v": "b7143b6b",
+    "checked": "2026-12-30"
+  },
   "prop-14782fdd7d": {
     "id": "prop-14782fdd7d",
     "price": 3600000.0,
@@ -1793,6 +2243,24 @@
     "image": "data/img/prop-14782fdd7d.jpg",
     "img_v": "69395507",
     "checked": "2026-12-29"
+  },
+  "prop-1a52a9710e": {
+    "id": "prop-1a52a9710e",
+    "price": 4950000.0,
+    "currency": "USD",
+    "title": "Greek Revival - Savannah, GA",
+    "tags": [
+      "4 Bed",
+      "6 Bath",
+      "7,162 sq ft",
+      "1855 built"
+    ],
+    "url": "https://circaoldhouses.com/?p=813083",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-1a52a9710e.jpg",
+    "img_v": "6f5e5a89",
+    "checked": "2026-12-30"
   },
   "prop-2cec0c66e8": {
     "id": "prop-2cec0c66e8",
@@ -1898,6 +2366,24 @@
     "img_v": "1cb4985f",
     "checked": "2026-12-29"
   },
+  "prop-55c9bf9255": {
+    "id": "prop-55c9bf9255",
+    "price": 1185000.0,
+    "currency": "USD",
+    "title": "Queen Anne Victorian - Denver, CO",
+    "tags": [
+      "5 Bed",
+      "3 Bath",
+      "4,687 sq ft",
+      "1889 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/1629-N-Ogden-St-Denver-CO-80218/13321391_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-55c9bf9255.jpg",
+    "img_v": "3035e4ce",
+    "checked": "2026-12-30"
+  },
   "prop-566313c5c8": {
     "id": "prop-566313c5c8",
     "price": 547900.0,
@@ -1916,6 +2402,24 @@
     "image": "data/img/prop-566313c5c8.jpg",
     "img_v": "ea6b6a8f",
     "checked": "2026-12-28"
+  },
+  "prop-5b85fb7369": {
+    "id": "prop-5b85fb7369",
+    "price": 305000.0,
+    "currency": "USD",
+    "title": "Split-Level - Omaha, NE",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "1,546 sq ft",
+      "1984 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/13612-Birchwood-Ave-Omaha-NE-68137/75808458_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-5b85fb7369.jpg",
+    "img_v": "fa4fe58f",
+    "checked": "2026-12-30"
   },
   "prop-5d9e823f51": {
     "id": "prop-5d9e823f51",
@@ -1986,6 +2490,24 @@
     "verified_at": "2026-12-25",
     "image": "data/img/prop-66dd3fc4c5.jpg",
     "img_v": "ad69dfc5"
+  },
+  "prop-66de31f0fd": {
+    "id": "prop-66de31f0fd",
+    "price": 1300000.0,
+    "currency": "USD",
+    "title": "Colonial Home - Litchfield, CT",
+    "tags": [
+      "3 Bed",
+      "5 Bath",
+      "3,579 sq ft",
+      "2004 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/68-South-St-Litchfield-CT-06759/197802981_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-66de31f0fd.jpg",
+    "img_v": "24a6ece9",
+    "checked": "2026-12-30"
   },
   "prop-72e3495e43": {
     "id": "prop-72e3495e43",
@@ -2181,6 +2703,42 @@
     "image": "data/img/prop-a10cbf2b85.jpg",
     "img_v": "b7fdc572"
   },
+  "prop-a1702f8a24": {
+    "id": "prop-a1702f8a24",
+    "price": 795000.0,
+    "currency": "USD",
+    "title": "Victorian Home - Portland, ME",
+    "tags": [
+      "3 Bed",
+      "1.5 Bath",
+      "2,006 sq ft",
+      "1894 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/15-Cottage-St-Portland-ME-04103/84891342_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-a1702f8a24.jpg",
+    "img_v": "1e2be213",
+    "checked": "2026-12-30"
+  },
+  "prop-a957cc1aaf": {
+    "id": "prop-a957cc1aaf",
+    "price": 850000.0,
+    "currency": "USD",
+    "title": "A-Frame Cabin - Girdwood, AK",
+    "tags": [
+      "2 Bed",
+      "2 Bath",
+      "1,537 sq ft",
+      "1981 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/114-Saint-Moritz-Dr-Girdwood-AK-99587/64212_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-a957cc1aaf.jpg",
+    "img_v": "8e6d12df",
+    "checked": "2026-12-30"
+  },
   "prop-c4646151f3": {
     "id": "prop-c4646151f3",
     "price": 285000.0,
@@ -2301,6 +2859,23 @@
     "verified_at": "2026-12-25",
     "img_v": "5453ac56"
   },
+  "prop-e399fc65b8": {
+    "id": "prop-e399fc65b8",
+    "price": 7700000.0,
+    "currency": "USD",
+    "title": "Shingle Style Home - East Hampton, NY",
+    "tags": [
+      "4 Bed",
+      "5.5 Bath",
+      "3,288 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/16-Amys-Ln-East-Hampton-NY-11937/32650525_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-e399fc65b8.jpg",
+    "img_v": "c5f51ffc",
+    "checked": "2026-12-30"
+  },
   "prop-f01d64bfeb": {
     "currency": "USD",
     "category": "property",
@@ -2369,6 +2944,25 @@
     "verified_at": "2026-12-25",
     "img_v": "8876b158"
   },
+  "sc-0173454f6b": {
+    "id": "sc-0173454f6b",
+    "price": 39.0,
+    "currency": "USD",
+    "title": "Sol de Janeiro Cheirosa 62",
+    "tags": [
+      "240 mL",
+      "Hair & Body Mist",
+      "Pistachio & Salted Caramel"
+    ],
+    "url": "https://www.sephora.com/product/brazilian-crush-body-fragrance-mist-P417312",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-0173454f6b_0.png",
+    "raw_image": "data/img/sc-0173454f6b.jpg",
+    "cutout": true,
+    "img_v": "8bc9c4a8",
+    "checked": "2026-12-30"
+  },
   "sc-05a4603cd8": {
     "id": "sc-05a4603cd8",
     "price": 135.0,
@@ -2421,6 +3015,25 @@
     "verified_at": "2026-12-25",
     "img_v": "7aa3752d"
   },
+  "sc-137e4698ef": {
+    "id": "sc-137e4698ef",
+    "price": 19.97,
+    "currency": "USD",
+    "title": "Neutrogena Hydro Boost Water Gel",
+    "tags": [
+      "50 mL",
+      "Oil-free",
+      "Hyaluronic Acid"
+    ],
+    "url": "https://www.walmart.com/c/kp/neutrogena-hydro-boost-water-gel",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-137e4698ef_0.png",
+    "raw_image": "data/img/sc-137e4698ef.jpg",
+    "cutout": true,
+    "img_v": "bae48dba",
+    "checked": "2026-12-30"
+  },
   "sc-2": {
     "id": "sc-2",
     "price": 390.0,
@@ -2471,6 +3084,25 @@
     "verified_at": "2026-12-25",
     "img_v": "79ca275f"
   },
+  "sc-3513669420": {
+    "id": "sc-3513669420",
+    "price": 10.67,
+    "currency": "USD",
+    "title": "PanOxyl Acne Foaming Wash",
+    "tags": [
+      "156 g",
+      "10% Benzoyl Peroxide",
+      "Maximum Strength"
+    ],
+    "url": "https://www.walmart.com/ip/PanOxyl-Foaming-Acne-Wash-10-Benzoyl-Peroxide-Maximum-Strength-5-5-oz/803154651?classType=VARIANT&athbdg=L1600",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-3513669420_0.png",
+    "raw_image": "data/img/sc-3513669420.jpg",
+    "cutout": true,
+    "img_v": "323a72a6",
+    "checked": "2026-12-30"
+  },
   "sc-38229eb45f": {
     "id": "sc-38229eb45f",
     "price": 59.0,
@@ -2503,6 +3135,44 @@
     "raw_image": "data/img/sc-44a6ace8db.png",
     "cutout": true,
     "img_v": "a1ed06dd",
+    "checked": "2026-12-30"
+  },
+  "sc-46c589aa1e": {
+    "id": "sc-46c589aa1e",
+    "price": 44.0,
+    "currency": "USD",
+    "title": "Clinique Take The Day Off Cleansing Balm",
+    "tags": [
+      "125 mL",
+      "Fragrance Free",
+      "Non-Comedogenic"
+    ],
+    "url": "https://www.clinique.com/product/20011/6424/skincare/makeup-removers/take-the-day-off-cleansing-balm",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-46c589aa1e_0.png",
+    "raw_image": "data/img/sc-46c589aa1e.png",
+    "cutout": true,
+    "img_v": "9628a757",
+    "checked": "2026-12-30"
+  },
+  "sc-47317f138e": {
+    "id": "sc-47317f138e",
+    "price": 240.0,
+    "currency": "USD",
+    "title": "Dr. Barbara Sturm Face Cream",
+    "tags": [
+      "50 mL",
+      "Anti-Aging",
+      "Hydrating"
+    ],
+    "url": "https://www.dermstore.com/p/dr.-barbara-sturm-face-cream-50ml/13310086",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-47317f138e_0.png",
+    "raw_image": "data/img/sc-47317f138e.jpg",
+    "cutout": true,
+    "img_v": "02a885a9",
     "checked": "2026-12-30"
   },
   "sc-4a6ca49e51": {
@@ -2725,6 +3395,25 @@
     "verified_at": "2026-12-25",
     "img_v": "70bde405"
   },
+  "sc-a2fd7918be": {
+    "id": "sc-a2fd7918be",
+    "price": 211.5,
+    "currency": "USD",
+    "title": "Le Labo Santal 33",
+    "tags": [
+      "50 mL",
+      "Unisex",
+      "Eau de Parfum"
+    ],
+    "url": "https://www.libertylondon.com/us/santal-33-eau-de-parfum-50ml-1001225080.html",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-a2fd7918be_0.png",
+    "raw_image": "data/img/sc-a2fd7918be.jpg",
+    "cutout": true,
+    "img_v": "5762c900",
+    "checked": "2026-12-30"
+  },
   "sc-a878061856": {
     "id": "sc-a878061856",
     "price": 399.99,
@@ -2851,6 +3540,24 @@
     "cutout": true,
     "img_v": "0b3019ca"
   },
+  "sc-d00c519e9c": {
+    "id": "sc-d00c519e9c",
+    "price": 510.0,
+    "currency": "USD",
+    "title": "Creed Aventus Eau de Parfum",
+    "tags": [
+      "100 mL",
+      "Men's Fragrance"
+    ],
+    "url": "https://comredix.com/review/creed-aventus",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-d00c519e9c_0.png",
+    "raw_image": "data/img/sc-d00c519e9c.jpg",
+    "cutout": true,
+    "img_v": "74f3b0f6",
+    "checked": "2026-12-30"
+  },
   "sc-d5ca6a7afa": {
     "id": "sc-d5ca6a7afa",
     "price": 14.8,
@@ -2866,6 +3573,24 @@
     "cutout": true,
     "verified_at": "2026-12-25",
     "img_v": "8b554c94"
+  },
+  "sc-d92db89e07": {
+    "id": "sc-d92db89e07",
+    "price": 175.0,
+    "currency": "USD",
+    "title": "Jo Malone Wood Sage & Sea Salt",
+    "tags": [
+      "100 mL",
+      "Unisex"
+    ],
+    "url": "https://www.jomalone.com/product/25946/32241/colognes/wood-sage-sea-salt-cologne?size=9ml",
+    "category": "selfcare",
+    "verified_at": "2026-12-30",
+    "image": "images/cutouts/sc-d92db89e07_0.png",
+    "raw_image": "data/img/sc-d92db89e07.png",
+    "cutout": true,
+    "img_v": "9edf4f04",
+    "checked": "2026-12-30"
   },
   "sc-e1ab441584": {
     "id": "sc-e1ab441584",

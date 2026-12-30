@@ -1,6 +1,7 @@
 """Reading and writing site/data/items.json and the image files that belong to each item."""
 import json
 import os
+import time
 import threading
 import zlib
 from io import BytesIO
@@ -27,7 +28,14 @@ def _write_atomic(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(data)
-    os.replace(tmp, path)
+    for attempt in range(20):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:  # Windows: another program, such as an editor, is reading the file at this moment
+            if attempt == 19:
+                raise
+            time.sleep(0.25)
 
 
 def image_version(item: dict) -> str:
