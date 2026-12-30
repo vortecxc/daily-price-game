@@ -1914,6 +1914,25 @@
     "img_v": "ea6b6a8f",
     "checked": "2026-12-28"
   },
+  "prop-5d9e823f51": {
+    "id": "prop-5d9e823f51",
+    "price": 1699900.0,
+    "currency": "USD",
+    "title": "Desert Home - Phoenix, AZ",
+    "tags": [
+      "4 Bed",
+      "3 Bath",
+      "3,060 sq ft",
+      "1972"
+    ],
+    "url": "https://www.zillow.com/homedetails/9607-N-40th-St-Phoenix-AZ-85028/7829354_zpid",
+    "category": "property",
+    "verified_at": "2026-12-30",
+    "image": "data/img/prop-5d9e823f51.jpg",
+    "img_v": "6cece4e2",
+    "set": "2027-01-04",
+    "checked": "2026-12-30"
+  },
   "prop-6334e2c2bc": {
     "id": "prop-6334e2c2bc",
     "price": 3750000.0,
@@ -2069,25 +2088,6 @@
     "image": "data/img/prop-8cce6af17b.jpg",
     "img_v": "05bde87d",
     "checked": "2026-12-29"
-  },
-  "prop-8d72049c9e": {
-    "id": "prop-8d72049c9e",
-    "price": 1099000.0,
-    "currency": "USD",
-    "title": "Craftsman Bungalow - Seattle, WA",
-    "tags": [
-      "3 Bed",
-      "3 Bath",
-      "1,970 sq ft",
-      "1926 Built"
-    ],
-    "url": "https://www.zillow.com/homedetails/2068108505_zpid",
-    "category": "property",
-    "verified_at": "2026-12-30",
-    "set": "2027-01-04",
-    "image": "data/img/prop-8d72049c9e.jpg",
-    "img_v": "f48ff3ed",
-    "checked": "2026-12-30"
   },
   "prop-9364f1ac61": {
     "id": "prop-9364f1ac61",
