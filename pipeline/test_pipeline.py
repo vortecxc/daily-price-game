@@ -99,7 +99,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(check_photo("food", "big", food(), ses), "")
         self.assertIn("not from source_url", check_photo("cars", "big", food(), ses))
         ses.image_pages["big"] = {page_key(URL)}
-        self.assertEqual(check_photo("cars", "big", food(), ses), "")
+        self.assertEqual(check_photo("property", "big", food(), ses), "")
 
 
 class Helpers(unittest.TestCase):
@@ -210,6 +210,24 @@ class Pool(unittest.TestCase):
         book.paste("green", (30, 10, 70, 90))
         self.assertTrue(cutouts.on_white_backdrop(book))
         self.assertFalse(cutouts.on_white_backdrop(Image.new("RGB", (100, 100), (238, 230, 215))))
+
+    def test_cars_need_a_real_background(self):
+        import cutouts
+        import numpy as np
+        import researcher
+        import verify
+        studio = Image.new("RGB", (1200, 800), (238, 238, 240))
+        studio.paste((20, 80, 200), (250, 250, 950, 600))
+        noise = np.random.default_rng(1).integers(60, 200, (800, 1200, 3), dtype=np.uint8)
+        street = Image.fromarray(np.repeat(np.repeat(noise[::8, ::8], 8, 0), 8, 1))
+        street.paste((120, 170, 230), (0, 0, 1200, 300))  # a clear blue sky is not a backdrop
+        self.assertTrue(cutouts.plain_backdrop(studio))
+        self.assertFalse(cutouts.plain_backdrop(street))
+        session = mock.Mock(photos={"u": studio}, image_pages={"u": {researcher.page_key("https://x.com/a")}})
+        s = mock.Mock(source_url="https://x.com/a")
+        self.assertIn("backdrop", researcher.check_photo("cars", "u", s, session))
+        self.assertEqual(researcher.check_photo("property", "u", s, session), "")
+        self.assertIn("backdrop", verify.photo_problem({"category": "cars"}, studio, studio))
 
     def test_product_cropped_by_the_photo_is_refused(self):
         import cutouts

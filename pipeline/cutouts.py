@@ -53,6 +53,20 @@ def on_white_backdrop(img: Image.Image) -> bool:
     return bool((border >= 248).mean() >= 0.95)
 
 
+def smooth_border(img: Image.Image) -> float:
+    """Share of the photo's outer edge that is smooth and has no real colour, like a studio wall or added bars. Ground, trees and buildings have texture; sky has colour."""
+    a = np.asarray(img.convert("RGB").resize((320, 240), Image.LANCZOS), dtype=float)
+    blocks = a.reshape(12, 20, 16, 20, 3)
+    edge = [(r, c) for r in range(12) for c in range(16) if r in (0, 11) or c in (0, 15)]
+    plain = [blocks[r, :, c].std(axis=(0, 1)).max() < 5 and np.ptp(blocks[r, :, c].mean(axis=(0, 1))) < 14 for r, c in edge]
+    return sum(plain) / len(plain)
+
+
+def plain_backdrop(img: Image.Image) -> bool:
+    """True for a car in a studio or photo booth. Of the first 34 cars, such photos scored 0.58 or more and real places 0.29 or less."""
+    return smooth_border(img) >= 0.45
+
+
 def drop_specks(cut: Image.Image) -> Image.Image:
     """Clear faint dust and tiny islands that are not part of the product."""
     px = np.asarray(cut).copy()
@@ -173,8 +187,8 @@ def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, 
             "pink line), then the middle of its left and right sides, where faint see-through lettering such as 'Stellar MLS' can lie over "
             "plants, walls or roofs, and last the four corners, enlarged. In a corner, look for part of a logo or label that the frame cut off: a "
             "flat, straight-edged block or strip of one colour, or pieces of letters, lying on top of the scene. Search each one for small or faint letters and digits. Reject it too if a dealer or agent added a frame, banner, "
-            "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. Plain "
-            "studio backdrops are fine, and so are plates, house numbers, signs and lettering that are physically in the scene. "
+            "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. "
+            "Fine are plates, house numbers, signs and lettering that are physically in the scene. "
             "Give the problem in a few words, or an empty string."
         ),
         image_part(photo, 1024),

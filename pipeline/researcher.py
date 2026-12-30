@@ -11,7 +11,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 import store
-from cutouts import CUTOUT_CATEGORIES, make_cutout, measure, on_white_backdrop, review, review_photo
+from cutouts import CUTOUT_CATEGORIES, make_cutout, measure, on_white_backdrop, plain_backdrop, review, review_photo
 from llm import ask_json, image_part, run_agent, text_part
 from tools import LISTING_CATEGORIES, MIN_PHOTO_SIDE, TOOL_DEFS, Session, is_index_page, is_single_listing, page_key
 
@@ -56,7 +56,7 @@ BRIEFS = {
         "One specific car, truck or SUV for sale or sold at a public price in the US, with its own listing page. Vary era, "
         "country, body style and price: ordinary used cars as well as classics and exotics. Never a review, a model overview "
         "or a page of many cars. Dealer sites and online auctions usually work. The photo shows the whole exterior of that "
-        "exact car, without a dealer's frame, banner, logo or text added over it. Title: make and model only, no year.",
+        "exact car in a real place (street, driveway, field, garage), never on a plain studio backdrop or in a blank photo booth, and without a dealer's frame, banner, logo or text added over it. Title: make and model only, no year.",
         "The 4-digit model year and the mileage as '<n,nnn> mi' (or 'New' for an unused car) are required. Up to two more, "
         "such as trim, 'AWD' or 'Manual'.",
     ),
@@ -98,8 +98,8 @@ CUTOUT_RULE = (
 )
 PHOTO_KIND = {
     "property": "It must show the outside of the home, with the home itself as the main subject. Reject it if trees, walls or cars hide most of the home. Reject a photo of a whole high-rise or skyline in which the home for sale cannot be picked out.",
-    "cars": "It must show the outside of the whole car.",
-    "auction": "It must show the original piece itself. Reject a modern reprint, reproduction or shop mock-up of it. Its own signature or edition number is fine.",
+    "cars": "It must show the outside of the whole car in a real place, such as a street, driveway, car park, field, garage or showroom. Reject a plain white, grey or black studio backdrop, a dealer's photo booth with blank walls, a background that was removed or replaced, and blank bars added around the photo.",
+    "auction": "It must show the original piece itself. Reject a modern reprint, reproduction or shop mock-up of it. Its own signature or edition number is fine, and so is a plain studio backdrop.",
 }
 LISTING_RULE = "- The photo must come from the listing itself: an image found on source_url or an image result from that page."
 
@@ -274,6 +274,8 @@ def check_photo(category: str, url: str, s: Submission, session: Session) -> str
         return f"only {img.width}x{img.height}, needs {MIN_PHOTO_SIDE}px on the longest side"
     if category in LISTING_CATEGORIES and page_key(s.source_url) not in session.image_pages.get(url, ()):
         return "not from source_url, so it may show a different one"
+    if category == "cars" and plain_backdrop(img):
+        return "plain studio backdrop or blank bars; the car must stand in a real place"
     return ""
 
 

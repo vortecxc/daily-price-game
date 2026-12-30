@@ -13,7 +13,7 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel
 
 import store
-from cutouts import CUTOUT_CATEGORIES, review, review_photo
+from cutouts import CUTOUT_CATEGORIES, plain_backdrop, review, review_photo
 from llm import FatalError, ask_json, image_part, text_part
 from researcher import BRIEFS, MAX_TITLE, PHOTO_KIND, _norm, check_text, clean_tag, tidy_tags
 from tools import Session, find_prices, page_key
@@ -281,6 +281,8 @@ def _refused_twice(look) -> str:
 
 
 def photo_problem(item, photo, shown) -> str:
+    if item["category"] == "cars" and plain_backdrop(photo):
+        return "plain studio backdrop"
     if item["category"] not in CUTOUT_CATEGORIES or item.get("full_photo"):
         kind = PHOTO_KIND.get(item["category"], PHOTO_KIND["auction"])
         return _refused_twice(lambda: review_photo(photo, item["title"], item["tags"], item["price"], kind))
