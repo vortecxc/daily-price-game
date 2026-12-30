@@ -10,6 +10,12 @@ if (["www.tagdgame.com", "tagd.2bd.net", "www.tagd.2bd.net", "vortecxc.github.io
     (location.hostname === "tagdgame.com" && location.protocol === "http:")) location.replace("https://tagdgame.com/");
 // Local testing: Google sign-in accepts localhost but not 127.0.0.1.
 if (location.hostname === "127.0.0.1") location.hostname = "localhost";
+// Opened by "Mark this browser as mine" in the owner's dashboard, which can't read this browser's random player ID itself.
+if (location.hash === "#my-browser") {
+  let id = "";
+  try { id = localStorage.getItem("tagd-player-id") || ""; } catch {}
+  location.replace(`${location.hostname === "localhost" ? location.origin : "https://api.tagdgame.com"}/admin#browser=${encodeURIComponent(id)}`);
+}
 </script>
 <link rel="canonical" href="https://tagdgame.com/">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">

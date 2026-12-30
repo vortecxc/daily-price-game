@@ -323,6 +323,36 @@ class FinalCheck(unittest.TestCase):
         changes, why = self.run_verify(item=car, page=("x", "Mileage 35,100", {23800.0}))
         self.assertEqual((changes["tags"], changes["price"], why), (["2022", "35,100 mi"], 23800.0, ""))
 
+    def test_sold_homes_get_their_sale_price(self):
+        import datetime
+        import verify
+        home = {"category": "property", "title": "Farmhouse - St. Paul, MN", "tags": ["3 Bed", "2 Bath"], "price": 320000.0, "url": "https://x.com/a"}
+        self.assertEqual(verify.address_of(home, "from $547,900 210 Oak Ave N #A,St. Paul, MN 55101"), "210 Oak Ave N #A, St. Paul, MN")
+        link = {"title": home["title"], "url": "https://z.com/homedetails/582-36-1-2-Ave-NE-St.-Paul-MN-55418/1_zpid"}
+        self.assertEqual(verify.address_of(link, ""), "582 36 1/2 Ave NE, St. Paul, MN")
+        self.assertEqual(verify.address_of({**link, "url": None}, "no address"), "")
+
+        today, address = datetime.date(2026, 12, 30), "210 Oak Ave N, St. Paul, MN"
+        pages = {"x.com/a": "210 Oak Ave N, St. Paul. Sold: July 20, 2026 for $305,800. Sold: May 1, 2019 for $250,000."}
+
+        def price(**k):
+            f = dict(price_words="for $305,800", date_words="July 20, 2026", link="https://www.x.com/a", sold=True, month=7, year=2026, price=305800) | k
+            return verify.sale_price(verify.Sale(**f), pages, address, today)
+        self.assertEqual(price(), 305800)
+        self.assertEqual(price(price_words="Sold: July 20, 2026"), 305800)  # the price stands next to the date
+        for wrong in (dict(sold=False), dict(price=315000), dict(link="https://x.com/b"), dict(date_words="August 2, 2026"), dict(year=2025),
+                      dict(price_words="$250,000", date_words="May 1, 2019", month=5, year=2019, price=250000), dict(month=0)):
+            self.assertIsNone(price(**wrong), wrong)
+        pages["x.com/a"] = pages["x.com/a"].replace("210 Oak", "214 Oak")  # a neighbour
+        self.assertIsNone(price())
+
+        shown = ("x", "210 Oak Ave N, St. Paul, MN. Listed at $320,000", {320000.0})
+        for sold, result in ((305800, 305800), (None, 320000), (40000, None)):
+            with mock.patch.object(verify, "ask_sale"), mock.patch.object(verify, "sale_price", return_value=sold), \
+                    mock.patch.object(verify.Session, "_tavily_search", return_value=None):
+                changes, why = self.run_verify(item=home, page=shown, other_price_quote="Listed at $320,000")
+            self.assertEqual((changes.get("price"), bool(why)), (result, result is None), why)
+
     def test_faults_are_refused(self):
         self.assertIn("match", self.run_verify(photo_matches=False)[1])
         self.assertIn("title", self.run_verify(title_accurate=False)[1])

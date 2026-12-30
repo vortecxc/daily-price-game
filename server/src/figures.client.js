@@ -15,11 +15,14 @@ function groupBy(list, key) {
 const counts = (list, key, name) => [...groupBy(list, key)].map(([k, g]) => ({ [name]: k, games: g.length }));
 const localDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
-export function figures(data, { from = 0, mode = "", device = "", category = "" } = {}) {
-  const match = (r) => (!mode || r.mode === mode) && (!device || r.device === device);
+export function figures(data, { from = 0, mode = "", device = "", category = "", own = "" } = {}) {
+  // `own`: "hide" leaves out the browsers marked as the owner's, "only" shows nothing else.
+  const mine = new Set(data.players.filter((p) => p.mine).map((p) => p.id));
+  const match = (r) => (!own || mine.has(r.player_id) === (own === "only")) && (!mode || r.mode === mode) && (!device || r.device === device);
   const games = data.games.filter((g) => g.started_at >= from && match(g));
   const guesses = data.guesses.filter((g) => g.at >= from && match(g) && (!category || g.category === category));
   const finished = games.filter((g) => g.status === "completed");
+  const timed = groupBy(data.guesses.filter((g) => g.at >= from && match(g) && g.think_ms !== null), (g) => g.player_id);
   const byPlayer = groupBy(games, (g) => g.player_id);
   const players = data.players.filter((p) => byPlayer.has(p.id));
   const scores = (list) => list.filter((g) => g.status === "completed").map((g) => g.score);
@@ -48,8 +51,9 @@ export function figures(data, { from = 0, mode = "", device = "", category = "" 
       return { date, started: list.length, completed: s.length, avg_score: mean(s), low: s.length ? Math.min(...s) : null, high: s.length ? Math.max(...s) : null };
     }).sort((a, b) => (a.date < b.date ? 1 : -1)),
     players: players.sort((a, b) => b.last_seen - a.last_seen).slice(0, 200).map((p) => {
-      const list = byPlayer.get(p.id), s = scores(list);
-      return { ...p, games: list.length, completed: s.length, avg_score: mean(s), best: s.length ? Math.max(...s) : null };
+      const list = byPlayer.get(p.id), s = scores(list), all = timed.get(p.id) || [];
+      // Most guesses made within 2 seconds: likely someone clicking through to test something.
+      return { ...p, rushed: all.length >= 5 && share(all, (g) => g.think_ms < 2000) >= 50, games: list.length, completed: s.length, avg_score: mean(s), best: s.length ? Math.max(...s) : null };
     }),
   };
 }

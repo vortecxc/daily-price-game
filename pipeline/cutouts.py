@@ -153,6 +153,13 @@ def _edges(photo: Image.Image) -> list[dict]:
     for x in (0, w - w // 3):
         strip = ImageOps.autocontrast(photo.crop((x, h * 2 // 5, x + w // 3, h * 3 // 5)).convert("RGB"), cutoff=2)
         parts.append(image_part(strip.resize((1000, max(1, strip.height * 1000 // strip.width)), Image.LANCZOS), 1000))
+    # All four corners, enlarged further: a logo cropped by the frame is often just a small block of one colour.
+    cw, ch = max(1, w // 6), max(1, h // 6)
+    sheet = Image.new("RGB", (2 * cw + 8, 2 * ch + 8), (255, 0, 255))
+    for x, left in ((0, 0), (cw + 8, w - cw)):
+        for y, top in ((0, 0), (ch + 8, h - ch)):
+            sheet.paste(photo.crop((left, top, left + cw, top + ch)), (x, y))
+    parts.append(image_part(sheet.resize((1000, max(1, sheet.height * 1000 // sheet.width)), Image.LANCZOS), 1000))
     return parts
 
 
@@ -164,7 +171,8 @@ def review_photo(photo: Image.Image, title: str, tags: list[str], price: float, 
             f"{kind} Also reject it if anything was added on top of the photo, however small or faint: a watermark, copyright line, year, website, photographer's name, or listing-service or company logo (such as MLS, REALTORS, Hive), even part of one cut off "
             "at an edge. The other images are close-ups: the photo's top and bottom edges (left half above right half, split by a "
             "pink line), then the middle of its left and right sides, where faint see-through lettering such as 'Stellar MLS' can lie over "
-            "plants, walls or roofs. Search each one for small or faint letters and digits. Reject it too if a dealer or agent added a frame, banner, "
+            "plants, walls or roofs, and last the four corners, enlarged. In a corner, look for part of a logo or label that the frame cut off: a "
+            "flat, straight-edged block or strip of one colour, or pieces of letters, lying on top of the scene. Search each one for small or faint letters and digits. Reject it too if a dealer or agent added a frame, banner, "
             "logo or price, if it is blurry, blocky, enlarged from a small picture or heavily over-processed, if it is a collage or an obvious drawing or computer rendering, or if it clearly shows something else than described. Plain "
             "studio backdrops are fine, and so are plates, house numbers, signs and lettering that are physically in the scene. "
             "Give the problem in a few words, or an empty string."

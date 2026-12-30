@@ -17,6 +17,12 @@ export async function accounts(db, q) {
   return { ...totals.results[0], list: list.results };
 }
 
+/* Marks a browser as the owner's own, or takes the mark off. False if there is no such player. */
+export async function setMine(db, body) {
+  if (!body || typeof body.player !== "string" || typeof body.mine !== "boolean") return false;
+  return (await db.prepare("UPDATE players SET mine = ? WHERE id = ?").bind(body.mine ? 1 : 0, body.player).run()).meta.changes > 0;
+}
+
 export async function rows(db, q) {
   const table = q.get("table"), env = q.get("env") === "test" ? "test" : "live", from = Number(q.get("from")) || 0, after = q.get("after") || "";
   if (!TABLES.includes(table)) return null;

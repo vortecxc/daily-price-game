@@ -219,6 +219,23 @@ check("no two players can have the same username", async () => {
   await call("delete", {}, a.cookie);
   assert.equal((await name("Price Hawk", b)).status, 200);
 });
+check("browsers marked as the owner's can be left out", async () => {
+  const mark = (body, headers = { "sec-fetch-site": "same-origin" }, password = PASSWORD) => fetch(`${BASE}/admin/api/mine`, { method: "POST", body: JSON.stringify(body), headers: { authorization: `Basic ${btoa(`me:${password}`)}`, ...headers } });
+  const id = "owner-browser-1", g = "owner-game-0001";
+  await send(from(id, [game({ id: g }), ...[1, 2, 3, 4, 5].map((round) => guess({ game: g, round, think_ms: 700 })), game({ id: g, status: "completed", rounds_done: 5, at: now })]));
+  const all = await load("live"), n = figures(all).overview.games, row = (d) => d.players.find((p) => p.id === id);
+  assert.equal(row(figures(all)).rushed, true); assert.equal(row(figures(all)).mine, 0);
+  assert.equal(figures(all, { own: "hide" }).overview.games, n);
+  assert.equal((await mark({ player: id, mine: true }, {})).status, 403); assert.equal((await mark({ player: id, mine: true }, { "sec-fetch-site": "cross-site" })).status, 403);
+  assert.equal((await mark({ player: id, mine: true }, undefined, "wrong-password")).status, 401);
+  assert.equal((await mark({ player: "nobody-000001", mine: true })).status, 404); assert.equal((await mark({ player: id, mine: "yes" })).status, 404); assert.equal((await mark(null)).status, 404);
+  assert.equal((await mark({ player: id, mine: true })).status, 200);
+  await send(from(id, [{ type: "event", id: "owner-event-01", name: "app_loaded", data: {}, at: now }])); // playing on keeps the mark
+  const after = await load("live"), hide = figures(after, { own: "hide" }), only = figures(after, { own: "only" });
+  assert.deepEqual([figures(after).overview.games, hide.overview.games, only.overview.games, only.overview.guesses], [n, n - 1, 1, 5]);
+  assert.equal(hide.overview.guesses, figures(after).overview.guesses - 5); assert.equal(row(hide), undefined); assert.equal(only.players.length, 1);
+  assert.equal((await mark({ player: id, mine: false })).status, 200); assert.equal(figures(await load("live"), { own: "hide" }).overview.games, n);
+});
 check("the dashboard lists accounts, without Google's id", async () => {
   const a = await signIn("person-10"), before = await (await admin("/admin/api/accounts")).json();
   await call("nickname", { nickname: "Dash Board" }, a.cookie);

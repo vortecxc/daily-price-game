@@ -53,6 +53,7 @@
     <select id="mode" aria-label="Mode"><option value="">All modes</option><option value="daily">Daily</option><option value="unlimited">Unlimited</option></select>
     <select id="category" aria-label="Category"><option value="">All categories</option></select>
     <select id="device" aria-label="Device"><option value="">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select>
+    <select id="own" aria-label="Your own plays"><option value="hide">Without my plays</option><option value="">With my plays</option><option value="only">Only my plays</option></select>
     <select id="env" aria-label="Data"><option value="live">Live players</option><option value="test">Test plays</option></select>
   </div>
   <p id="status" class="note" role="status"></p>
@@ -68,9 +69,10 @@
     <section class="card"><h2>Items</h2><p class="note">Click a heading to sort. Grey rows have fewer than 10 guesses, so read them loosely. <span class="flag">⚠ check price</span> means 10 or more guesses, at least 90% missing the same way, and a typical guess at least 3 times off.</p><div id="items" class="scroll"></div></section>
     <section class="card"><h2>Daily puzzles</h2><p class="note">Scores are for finished games</p><div id="daily" class="scroll"></div></section>
     <section class="card"><h2>Players with accounts</h2><p id="accountsNote" class="note"></p><div id="accounts" class="scroll"></div></section>
-    <section class="card"><h2>Players</h2><p class="note">The 200 seen most recently. IDs are random and stay with one browser. Pick one to see every guess in the chosen dates.</p><div id="players" class="scroll"></div>
+    <section class="card"><h2>Players</h2><p class="note">The 200 seen most recently. IDs are random and stay with one browser. Pick one to see every guess in the chosen dates. <span class="flag">⚠ rushed</span> means at least half the guesses took under 2 seconds, as when clicking through to test.</p>
+      <div class="bar"><button id="markThis" type="button">Mark this browser as mine</button></div><p id="mineNote" class="note" role="status"></p><div id="players" class="scroll"></div>
       <div id="history" hidden><h2 id="historyTitle"></h2><div id="historyRows" class="scroll"></div></div></section>
-    <section class="card"><h2>Download everything</h2><p class="note">All dates, for a spreadsheet. Follows the Live/Test choice above, but not the other filters.</p><div class="bar" id="downloads"></div></section>
+    <section class="card"><h2>Download everything</h2><p class="note">All dates, for a spreadsheet. Follows the Live/Test choice above, but not the other filters. In players.csv, "mine" is 1 for your own browsers.</p><div class="bar" id="downloads"></div></section>
   </div>
 </main>
 <div id="tip" hidden></div>
@@ -81,6 +83,7 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const CATS = { property: "Properties", food: "Food", selfcare: "Self care", cars: "Cars", auction: "Auction" };
 const DAY = 86_400_000;
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const has = (v) => v !== null && v !== undefined;
 const num = (v, d = 0) => (has(v) ? Number(v).toLocaleString("en-US", { maximumFractionDigits: d }) : "–");
 const pct = (v) => (has(v) ? `${num(v)}%` : "–");
@@ -198,7 +201,9 @@ async function load() {
       loaded = data;
     } catch (e) { if (mine === turn) $("#status").textContent = `Couldn't load: ${e.message}`; return; }
   }
-  const d = figures(loaded, { from, mode: $("#mode").value, category: $("#category").value, device: $("#device").value });
+  const d = figures(loaded, { from, mode: $("#mode").value, category: $("#category").value, device: $("#device").value, own: $("#own").value });
+  const marked = loaded.players.filter((p) => p.mine).length;
+  $("#mineNote").textContent = marked ? `Browsers marked as yours in these dates: ${num(marked)}. Choose "Only my plays" at the top to see or unmark them.` : "";
   const o = d.overview;
   $("#body").hidden = false;
   $("#history").hidden = true;
@@ -237,10 +242,41 @@ async function load() {
   ], d.items, few);
   table("#daily", [col("Date", "date", null, { left: true }), col("Started", "started", num), col("Finished", "completed", num), col("Average score", "avg_score", num), col("Lowest", "low", num), col("Highest", "high", num)], d.daily);
   table("#players", [
-    { name: "Player", left: true, get: (r) => r.id, show: (r) => { const b = el("button", { type: "button", className: "link", textContent: r.id.slice(0, 8) }); b.onclick = () => showPlayer(r.id); return b; } },
+    { name: "Player", left: true, get: (r) => r.id, show: (r) => { const b = el("button", { type: "button", className: "link", textContent: r.id.slice(0, 8) }); b.onclick = () => showPlayer(r.id); return r.rushed ? el("span", {}, b, el("span", { className: "flag", textContent: " ⚠ rushed" })) : b; } },
+    { name: "Yours", left: true, get: (r) => r.mine, show: (r) => {
+      const b = el("button", { type: "button", className: "link", textContent: r.mine ? "Unmark" : "Mark as mine" });
+      b.onclick = async () => { b.disabled = true; if (!(await setMine(r.id, !r.mine))) b.disabled = false; };
+      return b;
+    } },
     col("Last seen", "last_seen", date), col("First seen", "first_seen", date), col("Games", "games", num), col("Finished", "completed", num), col("Average score", "avg_score", num), col("Best", "best", num),
     col("Streak", "streak", num), col("Country", "country"), col("Device", "device"), col("Currency", "currency"),
   ], d.players);
+}
+
+async function setMine(player, mine) {
+  try {
+    const r = await fetch("/admin/api/mine", { method: "POST", body: JSON.stringify({ player, mine }) });
+    if (!r.ok) throw new Error(r.status === 404 ? "this browser hasn't sent any plays yet" : `the server answered ${r.status}`);
+  } catch (e) { $("#mineNote").textContent = `Couldn't save that: ${e.message}.`; return false; }
+  const row = loaded && loaded.players.find((p) => p.id === player);
+  if (row) row.mine = mine ? 1 : 0;
+  await load();
+  return true;
+}
+
+// Only the game's own address can read this browser's player ID, so it is asked for there and comes straight back (see site/index.html).
+$("#markThis").onclick = () => { sessionStorage.setItem("marking", "1"); location.href = `${LOCAL ? location.origin : "https://tagdgame.com"}/#my-browser`; };
+async function finishMarking() {
+  const back = location.hash.match(/^#browser=([\w-]*)$/);
+  if (!back) return;
+  history.replaceState(null, "", location.pathname);
+  // Without this, a link from someone else could mark a player.
+  const asked = sessionStorage.getItem("marking");
+  sessionStorage.removeItem("marking");
+  if (!asked) return;
+  if (!back[1]) $("#mineNote").textContent = "This browser hasn't played yet, so there is nothing to mark.";
+  else if (await setMine(back[1], true)) $("#mineNote").textContent = `This browser is player ${back[1].slice(0, 8)} and is now marked as yours. ${$("#mineNote").textContent}`;
+  $("#mineNote").scrollIntoView({ block: "center" });
 }
 
 function showPlayer(id) {
@@ -280,10 +316,10 @@ for (const name of ["guesses", "games", "players", "events"]) {
   };
   $("#downloads").append(b);
 }
-["range", "mode", "category", "device", "env"].forEach((k) => ($(`#${k}`).onchange = load));
+["range", "mode", "category", "device", "own", "env"].forEach((k) => ($(`#${k}`).onchange = load));
 $("#range").addEventListener("change", loadAccounts);
-if (["localhost", "127.0.0.1"].includes(location.hostname)) $("#env").value = "test";
-load();
+if (LOCAL) $("#env").value = "test";
+load().then(finishMarking);
 loadAccounts();
 </script>
 </body>

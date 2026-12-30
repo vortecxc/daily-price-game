@@ -1,6 +1,6 @@
 import { account } from "./account.js";
 import { collect } from "./collect.js";
-import { accounts, rows } from "./rows.js";
+import { accounts, rows, setMine } from "./rows.js";
 import dashboard from "./dashboard.html";
 import figures from "./figures.client.js"; // as text: it runs in the dashboard page
 
@@ -31,6 +31,12 @@ async function admin(request, env, url) {
   }
   if (!(await samePassword(given, env.ADMIN_PASSWORD))) {
     return new Response("Password needed", { status: 401, headers: { "www-authenticate": 'Basic realm="TAGD data", charset="UTF-8"' } });
+  }
+  if (request.method === "POST" && url.pathname === "/admin/api/mine") {
+    // The browser sends the password by itself, so make sure the request comes from the dashboard and not from another website.
+    if (request.headers.get("sec-fetch-site") !== "same-origin") return json({ error: "not from the dashboard" }, 403);
+    const done = await setMine(env.DB, await request.json().catch(() => null));
+    return done ? json({ ok: true }) : json({ error: "unknown player" }, 404);
   }
   if (request.method !== "GET") return json({ error: "read only" }, 405);
   if (url.pathname === "/admin/api/rows") {
