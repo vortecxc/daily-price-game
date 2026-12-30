@@ -735,23 +735,6 @@
     "verified_at": "2026-12-25",
     "img_v": "8708efbb"
   },
-  "car-39d10f22c7": {
-    "id": "car-39d10f22c7",
-    "price": 55127.0,
-    "currency": "USD",
-    "title": "BMW M5",
-    "tags": [
-      "2018",
-      "39,522 mi",
-      "V8",
-      "AWD"
-    ],
-    "url": "https://classics.autotrader.com/classic-cars/2018/bmw/m5/102819855",
-    "category": "cars",
-    "verified_at": "2026-12-25",
-    "image": "data/img/car-39d10f22c7.jpg",
-    "img_v": "f96ee6be"
-  },
   "car-4": {
     "id": "car-4",
     "price": 32260.0,
@@ -852,6 +835,25 @@
     "verified_at": "2026-12-25",
     "img_v": "96137e31"
   },
+  "car-68638dffa6": {
+    "id": "car-68638dffa6",
+    "price": 47750.0,
+    "currency": "USD",
+    "title": "Land Rover Defender 110",
+    "tags": [
+      "1993",
+      "90,000 mi",
+      "Manual",
+      "4WD"
+    ],
+    "url": "https://bringatrailer.com/listing/1993-land-rover-defender-110-29/",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-68638dffa6.jpg",
+    "img_v": "09fced06",
+    "set": "2027-01-04",
+    "checked": "2026-12-30"
+  },
   "car-6b24c75271": {
     "id": "car-6b24c75271",
     "price": 2440444.0,
@@ -930,6 +932,23 @@
     "image": "data/img/car-907f28d8b0.jpg",
     "img_v": "67842eb5"
   },
+  "car-92554440f1": {
+    "id": "car-92554440f1",
+    "price": 49777.0,
+    "currency": "USD",
+    "title": "Hyundai Ioniq 5 N",
+    "tags": [
+      "2025",
+      "1,200 mi",
+      "AWD"
+    ],
+    "url": "https://bringatrailer.com/listing/2025-hyundai-ioniq-5-n-awd",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-92554440f1.jpg",
+    "img_v": "96073e15",
+    "checked": "2026-12-30"
+  },
   "car-981b208f39": {
     "id": "car-981b208f39",
     "price": 134000.0,
@@ -964,6 +983,23 @@
     "set": "2026-12-29",
     "image": "data/img/car-9986d36eeb.jpg",
     "img_v": "383a2af0"
+  },
+  "car-9ccabcf75d": {
+    "id": "car-9ccabcf75d",
+    "price": 237500.0,
+    "currency": "USD",
+    "title": "Mercedes-AMG G63",
+    "tags": [
+      "2021",
+      "46 mi",
+      "China Blue"
+    ],
+    "url": "https://bringatrailer.com/listing/2021-mercedes-amg-g63-9/",
+    "category": "cars",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-9ccabcf75d.jpg",
+    "img_v": "8527b7be",
+    "checked": "2026-12-30"
   },
   "car-9da29cd114": {
     "id": "car-9da29cd114",
@@ -1032,23 +1068,24 @@
     "image": "data/img/car-af22a4f9c7.jpg",
     "img_v": "622f549f"
   },
-  "car-b437e952fc": {
-    "id": "car-b437e952fc",
-    "price": 79500.0,
+  "car-bebd64b817": {
+    "id": "car-bebd64b817",
+    "price": 715000.0,
     "currency": "USD",
-    "title": "Ford Bronco",
+    "title": "Shelby Cobra 289",
     "tags": [
-      "1973",
-      "5,770 mi",
-      "302 V8",
+      "1963",
+      "64,000 mi",
+      "289 Mark I",
       "Manual"
     ],
-    "url": "https://classics.autotrader.com/classic-cars/1973/ford/bronco/102730916",
+    "url": "https://bringatrailer.com/listing/1963-shelby-cobra-289/",
     "category": "cars",
-    "verified_at": "2026-12-25",
+    "verified_at": "2026-12-30",
+    "image": "data/img/car-bebd64b817.jpg",
+    "img_v": "14307b20",
     "set": "2026-12-28",
-    "image": "data/img/car-b437e952fc.jpg",
-    "img_v": "6ef94bc8"
+    "checked": "2026-12-30"
   },
   "car-beec6bfc5f": {
     "id": "car-beec6bfc5f",
@@ -1087,24 +1124,6 @@
     "img_v": "9926a9ac",
     "checked": "2026-12-28"
   },
-  "car-c09cd0f357": {
-    "id": "car-c09cd0f357",
-    "price": 3800000.0,
-    "currency": "USD",
-    "title": "Bugatti Chiron Pur Sport",
-    "tags": [
-      "2021",
-      "517 mi",
-      "AWD"
-    ],
-    "url": "https://bringatrailer.com/listing/2021-bugatti-chiron/",
-    "category": "cars",
-    "verified_at": "2026-12-30",
-    "set": "2027-01-04",
-    "image": "data/img/car-c09cd0f357.jpg",
-    "img_v": "f2675be7",
-    "checked": "2026-12-30"
-  },
   "car-d660f47023": {
     "id": "car-d660f47023",
     "price": 109500.0,
@@ -1122,22 +1141,6 @@
     "image": "data/img/car-d660f47023.jpg",
     "img_v": "a8f58c53",
     "checked": "2026-12-28"
-  },
-  "car-e3017068f4": {
-    "id": "car-e3017068f4",
-    "price": 53950.0,
-    "currency": "USD",
-    "title": "Lexus RX 350",
-    "tags": [
-      "2024",
-      "Premium Plus",
-      "New"
-    ],
-    "url": "https://www.lexusofportland.com/lexus-rx-trim-levels-prices/",
-    "image": "data/img/car-e3017068f4.jpg",
-    "category": "cars",
-    "verified_at": "2026-12-25",
-    "img_v": "c77d42b4"
   },
   "car-ee212662e6": {
     "id": "car-ee212662e6",

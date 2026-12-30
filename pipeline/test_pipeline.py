@@ -307,6 +307,7 @@ class FinalCheck(unittest.TestCase):
         self.assertEqual(fix("31,000 mi", "The odometer shows 35k miles")[0][1], "35,000 mi")
         self.assertEqual(fix("900 mi", '"mileageFromOdometer": {"@type": "QuantitativeValue", "value": "130", "unitCode": "SMI"}')[0][1], "130 mi")
         self.assertIn("doesn't say", fix("31,000 mi", "Mileage: 35,100 ... Odometer: 52,000")[1])
+        self.assertIn("unknown", fix("7,000 mi", "The odometer indicates 7k miles. Total mileage is unknown.")[1])
         for tag, page in (("35,000 mi", listing),                                        # rounded
                           ("54,000 mi", "54k Miles Shown"),
                           ("7,000 mi", "odometer shows 12k kilometers (~7k miles)"),

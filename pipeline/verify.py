@@ -78,11 +78,15 @@ _MILEAGE = [re.compile(p, re.I) for p in (
 )]
 _UNSURE_MILEAGE = re.compile(r"rolled over|roll(?:ed)?-?over|true mileage|\bTMU\b|not (?:accurate|actual)|replace(?:d|ment) (?:odometer|speedometer|gauge)", re.I)
 
+_UNKNOWN_MILEAGE = re.compile(r"\b(?:total|true|actual) (?:chassis )?mileage (?:is |remains )?(?:unknown|not known)|\bTMU\b", re.I)
+
 
 def mileage_fix(tags: list[str], page: str) -> tuple[list[str], str]:
     """The tags with the mileage its page states, or why the car can't be used. Only the car's stated mileage counts, not
     ones from its service history or other cars on the page. Nothing changes if the page doesn't state it clearly."""
     tag = next((t for t in tags if re.fullmatch(r"[\d,]+ mi", t)), None)
+    if tag and _UNKNOWN_MILEAGE.search(page):
+        return tags, f"its page says the real mileage is unknown, so {tag} would mislead"
     said = [(float(m[1].replace(",", "")) * (1000 if m[2] else 1), bool(m[2])) for r in _MILEAGE for m in r.finditer(page)]
     if not tag or not said or _UNSURE_MILEAGE.search(page):
         return tags, ""
