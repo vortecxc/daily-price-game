@@ -36,6 +36,26 @@
     "img_v": "c2eff14c",
     "checked": "2026-12-30"
   },
+  "auc-0fc45f4e5f": {
+    "id": "auc-0fc45f4e5f",
+    "price": 20900.0,
+    "currency": "USD",
+    "title": "Hublot Big Bang Unico Summer",
+    "tags": [
+      "2021",
+      "Turquoise Aluminum",
+      "Limited Edition",
+      "42mm"
+    ],
+    "url": "https://www.ablogtowatch.com/hublot-big-bang-unico-summer-edition-first-look",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-0fc45f4e5f_0.png",
+    "raw_image": "data/img/auc-0fc45f4e5f.jpg",
+    "cutout": true,
+    "img_v": "6080aeb5",
+    "checked": "2026-12-31"
+  },
   "auc-1": {
     "id": "auc-1",
     "price": 9000.0,
@@ -86,6 +106,24 @@
     "cutout": true,
     "img_v": "c85238a2",
     "checked": "2026-12-30"
+  },
+  "auc-19de4cdd95": {
+    "id": "auc-19de4cdd95",
+    "price": 2795.0,
+    "currency": "USD",
+    "title": "1977 Star Wars Movie Poster",
+    "tags": [
+      "1977",
+      "One Sheet"
+    ],
+    "url": "https://hollywoodposters.com/shop/star-wars-1977-original-trifold-one-sheet-movie-poster",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "full_photo": true,
+    "image": "data/img/auc-19de4cdd95.jpg",
+    "cutout": false,
+    "img_v": "7dabcbdd",
+    "checked": "2026-12-31"
   },
   "auc-1d1bd70333": {
     "id": "auc-1d1bd70333",
@@ -280,6 +318,26 @@
     "verified_at": "2026-12-25",
     "img_v": "af768703"
   },
+  "auc-424c69b622": {
+    "id": "auc-424c69b622",
+    "price": 9210.0,
+    "currency": "USD",
+    "title": "Rolex Datejust 36 126200 Watch",
+    "tags": [
+      "36mm",
+      "Ref. 126200",
+      "Stainless Steel",
+      "Jubilee Bracelet"
+    ],
+    "url": "https://www.swisswatchexpo.com/watches/rolex-datejust-36-white-roman-dial-steel-mens-watch-126200-76428/",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-424c69b622_0.png",
+    "raw_image": "data/img/auc-424c69b622.jpg",
+    "cutout": true,
+    "img_v": "cc5212cb",
+    "checked": "2026-12-31"
+  },
   "auc-42bf1ae031": {
     "id": "auc-42bf1ae031",
     "price": 97630.0,
@@ -457,6 +515,26 @@
     "cutout": true,
     "img_v": "74b400f6"
   },
+  "auc-82cbbc5d11": {
+    "id": "auc-82cbbc5d11",
+    "price": 89800.0,
+    "currency": "USD",
+    "title": "Patek Philippe Nautilus Watch",
+    "tags": [
+      "2022",
+      "41 mm",
+      "18k white gold",
+      "Reference 5811/1G-001"
+    ],
+    "url": "https://swisswatchesforsale.com/product-category/watches/patek-philippe/nautilus",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-82cbbc5d11_0.png",
+    "raw_image": "data/img/auc-82cbbc5d11.jpg",
+    "cutout": true,
+    "img_v": "87932c74",
+    "checked": "2026-12-31"
+  },
   "auc-849b0dc12e": {
     "id": "auc-849b0dc12e",
     "price": 2700.0,
@@ -475,6 +553,25 @@
     "cutout": true,
     "img_v": "2ce2e611",
     "checked": "2026-12-30"
+  },
+  "auc-8c30634e83": {
+    "id": "auc-8c30634e83",
+    "price": 6875.0,
+    "currency": "USD",
+    "title": "Vintage Louis Vuitton Steamer Trunk",
+    "tags": [
+      "1900s",
+      "Brass hardware",
+      "Damier canvas"
+    ],
+    "url": "https://www.antiquetrader.com/featured/vintage-vuitton-steamer-trunk-closes-6875",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-8c30634e83_0.png",
+    "raw_image": "data/img/auc-8c30634e83.jpg",
+    "cutout": true,
+    "img_v": "3d4d0b5b",
+    "checked": "2026-12-31"
   },
   "auc-9": {
     "id": "auc-9",
@@ -657,6 +754,43 @@
     "raw_image": "data/img/auc-ce1426b676.png",
     "cutout": true,
     "img_v": "74c98c24"
+  },
+  "auc-d5bfcf2535": {
+    "id": "auc-d5bfcf2535",
+    "price": 8995.0,
+    "currency": "USD",
+    "title": "Leica M11",
+    "tags": [
+      "Full-frame",
+      "Rangefinder camera",
+      "2022 model"
+    ],
+    "url": "https://www.camcompare.app/cameras/leica-m11",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-d5bfcf2535_0.png",
+    "raw_image": "data/img/auc-d5bfcf2535.jpg",
+    "cutout": true,
+    "img_v": "4a074111",
+    "checked": "2026-12-31"
+  },
+  "auc-e2d9fe7726": {
+    "id": "auc-e2d9fe7726",
+    "price": 12500.0,
+    "currency": "USD",
+    "title": "The Great Gatsby First Edition",
+    "tags": [
+      "1925",
+      "Literature"
+    ],
+    "url": "https://www.whitmorerarebooks.com/pages/books/7837/f-scott-fitzgerald/the-great-gatsby",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/auc-e2d9fe7726_0.png",
+    "raw_image": "data/img/auc-e2d9fe7726.jpg",
+    "cutout": true,
+    "img_v": "cd2e15f5",
+    "checked": "2026-12-31"
   },
   "auc-e42f4d5350": {
     "id": "auc-e42f4d5350",
@@ -895,6 +1029,23 @@
     "image": "data/img/car-1530ffa2ba.jpg",
     "img_v": "3c1be01b"
   },
+  "car-1913432231": {
+    "id": "car-1913432231",
+    "price": 42000.0,
+    "currency": "USD",
+    "title": "BMW M3",
+    "tags": [
+      "2003",
+      "39,000 mi",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/2003-bmw-m3-coupe-215/",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-1913432231.jpg",
+    "img_v": "0d6e65e7",
+    "checked": "2026-12-31"
+  },
   "car-2": {
     "id": "car-2",
     "price": 34777.0,
@@ -912,6 +1063,23 @@
     "category": "cars",
     "verified_at": "2026-12-25",
     "img_v": "65ef1dd2"
+  },
+  "car-22c1b13b75": {
+    "id": "car-22c1b13b75",
+    "price": 13500.0,
+    "currency": "USD",
+    "title": "Toyota Camry",
+    "tags": [
+      "2011",
+      "31,000 mi",
+      "XLE"
+    ],
+    "url": "https://bringatrailer.com/listing/2011-toyota-camry-4/",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-22c1b13b75.jpg",
+    "img_v": "ffb01c35",
+    "checked": "2026-12-31"
   },
   "car-2a2b7c8c30": {
     "id": "car-2a2b7c8c30",
@@ -1060,6 +1228,41 @@
     "verified_at": "2026-12-25",
     "img_v": "96137e31"
   },
+  "car-60a6ad0fb9": {
+    "id": "car-60a6ad0fb9",
+    "price": 7450.0,
+    "currency": "USD",
+    "title": "Subaru Outback",
+    "tags": [
+      "2008",
+      "158,000 mi",
+      "2.5XT Limited",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/2008-subaru-outback-12",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-60a6ad0fb9.jpg",
+    "img_v": "4ab344e2",
+    "checked": "2026-12-31"
+  },
+  "car-626977a1fe": {
+    "id": "car-626977a1fe",
+    "price": 55000.0,
+    "currency": "USD",
+    "title": "Chevrolet Corvette ZR-1",
+    "tags": [
+      "1995",
+      "4,700 mi",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1995-chevrolet-corvette-zr-1-59",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-626977a1fe.jpg",
+    "img_v": "8518ec83",
+    "checked": "2026-12-31"
+  },
   "car-68638dffa6": {
     "id": "car-68638dffa6",
     "price": 47750.0,
@@ -1126,6 +1329,22 @@
     "img_v": "b788b05c",
     "checked": "2026-12-30"
   },
+  "car-7a1ee120ea": {
+    "id": "car-7a1ee120ea",
+    "price": 355000.0,
+    "currency": "USD",
+    "title": "Ferrari 458 Italia",
+    "tags": [
+      "2014",
+      "12,000 mi"
+    ],
+    "url": "https://bringatrailer.com/listing/2014-ferrari-458-italia-16/",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-7a1ee120ea.jpg",
+    "img_v": "a537f2ba",
+    "checked": "2026-12-31"
+  },
   "car-7b04bdc0b9": {
     "id": "car-7b04bdc0b9",
     "price": 11500.0,
@@ -1175,6 +1394,23 @@
     "image": "data/img/car-8.jpg",
     "category": "cars",
     "img_v": "e4514aa3"
+  },
+  "car-8e53b6b0c2": {
+    "id": "car-8e53b6b0c2",
+    "price": 1150000.0,
+    "currency": "USD",
+    "title": "Mercedes-Benz 300SL",
+    "tags": [
+      "1960",
+      "77,000 mi",
+      "Roadster"
+    ],
+    "url": "https://bringatrailer.com/listing/1960-mercedes-benz-300sl-roadster-11",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-8e53b6b0c2.jpg",
+    "img_v": "05be766f",
+    "checked": "2026-12-31"
   },
   "car-907f28d8b0": {
     "id": "car-907f28d8b0",
@@ -1452,6 +1688,24 @@
     "img_v": "e6829248",
     "checked": "2026-12-30"
   },
+  "car-df2f5139cc": {
+    "id": "car-df2f5139cc",
+    "price": 112000.0,
+    "currency": "USD",
+    "title": "Porsche 911 Carrera",
+    "tags": [
+      "1988",
+      "49,000 mi",
+      "Coupe",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/1988-porsche-911-carrera-coupe-46/",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "image": "data/img/car-df2f5139cc.jpg",
+    "img_v": "c35a21f8",
+    "checked": "2026-12-31"
+  },
   "car-ee212662e6": {
     "id": "car-ee212662e6",
     "price": 5600.0,
@@ -1525,6 +1779,25 @@
     "cutout": true,
     "img_v": "442b8e46"
   },
+  "food-0d5146e837": {
+    "id": "food-0d5146e837",
+    "price": 5.99,
+    "currency": "USD",
+    "title": "Primal Kitchen Classic BBQ Sauce",
+    "tags": [
+      "241 g",
+      "Organic",
+      "Keto"
+    ],
+    "url": "https://shop.sprouts.com/store/sprouts/products/19413865-primal-kitchen-bbq-sauce-classic-organic-unsweetened-8-5-oz",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-0d5146e837_0.png",
+    "raw_image": "data/img/food-0d5146e837.jpg",
+    "cutout": true,
+    "img_v": "189ddeb4",
+    "checked": "2026-12-31"
+  },
   "food-0d7a4e82eb": {
     "id": "food-0d7a4e82eb",
     "price": 3.98,
@@ -1578,6 +1851,23 @@
     "cutout": true,
     "img_v": "2149ef1b",
     "checked": "2026-12-29"
+  },
+  "food-2f7a84993a": {
+    "id": "food-2f7a84993a",
+    "price": 3.49,
+    "currency": "USD",
+    "title": "Kikkoman Soy Sauce",
+    "tags": [
+      "148 mL"
+    ],
+    "url": "https://checkout.shopwilsonfoods.com/products/kikkoman-soy-sauce",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-2f7a84993a_0.png",
+    "raw_image": "data/img/food-2f7a84993a.jpg",
+    "cutout": true,
+    "img_v": "f6f9353d",
+    "checked": "2026-12-31"
   },
   "food-32e09e0ba4": {
     "id": "food-32e09e0ba4",
@@ -1816,6 +2106,24 @@
     "cutout": true,
     "img_v": "3f2bb8d2"
   },
+  "food-99a9e8b9a6": {
+    "id": "food-99a9e8b9a6",
+    "price": 11.99,
+    "currency": "USD",
+    "title": "The Republic of Tea Vanilla Almond Tea",
+    "tags": [
+      "80 g",
+      "Black Tea"
+    ],
+    "url": "https://readingchina.com/products/the-republic-of-tea-vanilla-almond-black-tea-50-count",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-99a9e8b9a6_0.png",
+    "raw_image": "data/img/food-99a9e8b9a6.jpg",
+    "cutout": true,
+    "img_v": "48743c16",
+    "checked": "2026-12-31"
+  },
   "food-9e79253e71": {
     "id": "food-9e79253e71",
     "price": 14.99,
@@ -1882,6 +2190,23 @@
     "verified_at": "2026-12-25",
     "img_v": "a6d42993"
   },
+  "food-db82be9fba": {
+    "id": "food-db82be9fba",
+    "price": 6.88,
+    "currency": "USD",
+    "title": "Ghirardelli Chocolate Squares",
+    "tags": [
+      "151 g"
+    ],
+    "url": "https://www.walmart.com/c/kp/dark-chocolate-sea-salt-caramel",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-db82be9fba_0.png",
+    "raw_image": "data/img/food-db82be9fba.jpg",
+    "cutout": true,
+    "img_v": "58a44291",
+    "checked": "2026-12-31"
+  },
   "food-e1926e0be6": {
     "id": "food-e1926e0be6",
     "price": 5.19,
@@ -1899,6 +2224,24 @@
     "img_v": "270bd94d",
     "checked": "2026-12-30"
   },
+  "food-e1fea14c86": {
+    "id": "food-e1fea14c86",
+    "price": 4.68,
+    "currency": "USD",
+    "title": "Simple Mills Almond Flour Crackers",
+    "tags": [
+      "120 g",
+      "Gluten-free"
+    ],
+    "url": "https://www.walmart.com/ip/Simple-Mills-Crackers-Fine-Ground-Sea-Salt-Almond-Flour-4-25-Oz-Pack-Of-6/192935499",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-e1fea14c86_0.png",
+    "raw_image": "data/img/food-e1fea14c86.jpg",
+    "cutout": true,
+    "img_v": "0b6177ee",
+    "checked": "2026-12-31"
+  },
   "food-e4db1d4840": {
     "id": "food-e4db1d4840",
     "price": 1.88,
@@ -1915,6 +2258,24 @@
     "raw_image": "data/img/food-e4db1d4840.jpg",
     "cutout": true,
     "img_v": "2a9a4bad"
+  },
+  "food-e4ff646555": {
+    "id": "food-e4ff646555",
+    "price": 5.78,
+    "currency": "USD",
+    "title": "Lindt Excellence Dark Chocolate Bar",
+    "tags": [
+      "100 g",
+      "70% Cocoa"
+    ],
+    "url": "https://www.walmart.com/c/kp/lindt-excellence-dark-chocolate-bars",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-e4ff646555_0.png",
+    "raw_image": "data/img/food-e4ff646555.jpg",
+    "cutout": true,
+    "img_v": "de376851",
+    "checked": "2026-12-31"
   },
   "food-ee59a387cc": {
     "id": "food-ee59a387cc",
@@ -1969,6 +2330,24 @@
     "cutout": true,
     "img_v": "9de9e3f7",
     "checked": "2026-12-28"
+  },
+  "food-f26fa34e1e": {
+    "id": "food-f26fa34e1e",
+    "price": 5.36,
+    "currency": "USD",
+    "title": "Bob's Red Mill Organic Steel Cut Oats",
+    "tags": [
+      "680 g",
+      "Whole Grain"
+    ],
+    "url": "https://www.walmart.com/ip/Bob-s-Red-Mill-Organic-Steel-Cut-Oats-24-oz-Shelf-Stable-Bag/127255159",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/food-f26fa34e1e_0.png",
+    "raw_image": "data/img/food-f26fa34e1e.jpg",
+    "cutout": true,
+    "img_v": "b1767709",
+    "checked": "2026-12-31"
   },
   "op-349537": {
     "id": "op-349537",
@@ -2246,6 +2625,24 @@
     "verified_at": "2026-12-25",
     "img_v": "31192986"
   },
+  "prop-00465eb642": {
+    "id": "prop-00465eb642",
+    "price": 480000.0,
+    "currency": "USD",
+    "title": "Historic Condo - Newport, RI",
+    "tags": [
+      "1 Bed",
+      "1 Bath",
+      "665 sq ft",
+      "1880 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/46-Chastellux-Ave-M6-Newport-RI-02840/65846220_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-00465eb642.jpg",
+    "img_v": "11fcfcad",
+    "checked": "2026-12-31"
+  },
   "prop-10968706ad": {
     "id": "prop-10968706ad",
     "price": 2090000.0,
@@ -2319,6 +2716,24 @@
     "img_v": "6f5e5a89",
     "checked": "2026-12-30"
   },
+  "prop-24c7975fd7": {
+    "id": "prop-24c7975fd7",
+    "price": 14690000.0,
+    "currency": "USD",
+    "title": "Mediterranean Estate - Santa Barbara, CA",
+    "tags": [
+      "5 Bed",
+      "6.5 Bath",
+      "6,416 sq ft",
+      "Built in 2001"
+    ],
+    "url": "https://www.zillow.com/homedetails/620-Stonehouse-Ln-Santa-Barbara-CA-93108/15960402_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-24c7975fd7.jpg",
+    "img_v": "73ca13be",
+    "checked": "2026-12-31"
+  },
   "prop-2cec0c66e8": {
     "id": "prop-2cec0c66e8",
     "price": 929000.0,
@@ -2387,6 +2802,42 @@
     "verified_at": "2026-12-25",
     "img_v": "1233e541"
   },
+  "prop-3a53ec5ffc": {
+    "id": "prop-3a53ec5ffc",
+    "price": 325000.0,
+    "currency": "USD",
+    "title": "Pueblo Revival Home - Albuquerque, NM",
+    "tags": [
+      "3 Bed",
+      "2 Bath",
+      "1,297 sq ft",
+      "1995 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/6128-Nassif-Ct-NW-Albuquerque-NM-87120/6691089_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-3a53ec5ffc.jpg",
+    "img_v": "97599f95",
+    "checked": "2026-12-31"
+  },
+  "prop-3ea94ca521": {
+    "id": "prop-3ea94ca521",
+    "price": 1000000.0,
+    "currency": "USD",
+    "title": "Colonial Farmhouse - Middlebury, VT",
+    "tags": [
+      "4 Bed",
+      "3.5 Bath",
+      "2,804 sq ft",
+      "Built 1867"
+    ],
+    "url": "https://www.zillow.com/homedetails/1844-Halladay-Rd-Middlebury-VT-05753/75410220_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-3ea94ca521.jpg",
+    "img_v": "d8d540ff",
+    "checked": "2026-12-31"
+  },
   "prop-4e66c45aa9": {
     "id": "prop-4e66c45aa9",
     "price": 895000.0,
@@ -2395,10 +2846,9 @@
     "tags": [
       "3 Bed",
       "3 Bath",
-      "2,587 sq ft",
-      "Built 1962"
+      "2,587 sq ft"
     ],
-    "url": "https://www.zillow.com/homedetails/224-Nm-Santa-Fe-NM-87501/6842851_zpid",
+    "url": "https://www.redfin.com/NM/Santa-Fe/104-Paseo-del-Conejo-87506/home/138177551",
     "category": "property",
     "verified_at": "2026-12-31",
     "set": "2027-01-05",
@@ -2516,6 +2966,24 @@
     "set": "2027-01-04",
     "checked": "2026-12-30"
   },
+  "prop-5df236d50e": {
+    "id": "prop-5df236d50e",
+    "price": 425000.0,
+    "currency": "USD",
+    "title": "Suburban Split-Level - Overland Park, KS",
+    "tags": [
+      "4 Bed",
+      "3 Bath",
+      "2,333 sq ft",
+      "Built 1967"
+    ],
+    "url": "https://www.zillow.com/homedetails/9503-Farley-Cir-Overland-Park-KS-66212/75630454_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-5df236d50e.jpg",
+    "img_v": "0176668f",
+    "checked": "2026-12-31"
+  },
   "prop-6334e2c2bc": {
     "id": "prop-6334e2c2bc",
     "price": 3750000.0,
@@ -2584,6 +3052,24 @@
     "image": "data/img/prop-66de31f0fd.jpg",
     "img_v": "24a6ece9",
     "checked": "2026-12-30"
+  },
+  "prop-69b310ff02": {
+    "id": "prop-69b310ff02",
+    "price": 7450000.0,
+    "currency": "USD",
+    "title": "Colonial Estate - Greenwich, CT",
+    "tags": [
+      "6 Bed",
+      "7 Bath",
+      "6,972 sq ft",
+      "Built in 1925"
+    ],
+    "url": "https://www.zillow.com/homedetails/736-Lake-Ave-Greenwich-CT-06830/57311719_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-69b310ff02.jpg",
+    "img_v": "d0cf9ecc",
+    "checked": "2026-12-31"
   },
   "prop-72e3495e43": {
     "id": "prop-72e3495e43",
@@ -2970,6 +3456,23 @@
     "image": "data/img/prop-f01d64bfeb.jpg",
     "img_v": "92aaa00f"
   },
+  "prop-f3d1a11fe8": {
+    "id": "prop-f3d1a11fe8",
+    "price": 1275000.0,
+    "currency": "USD",
+    "title": "Bay View Home - Traverse City, MI",
+    "tags": [
+      "4 Bed",
+      "3.5 Bath",
+      "3,048 sq ft"
+    ],
+    "url": "https://www.zillow.com/homedetails/7852-Underwood-Rdg-Traverse-City-MI-49686/77785003_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "image": "data/img/prop-f3d1a11fe8.jpg",
+    "img_v": "a08fe932",
+    "checked": "2026-12-31"
+  },
   "prop-f4b6c472b0": {
     "id": "prop-f4b6c472b0",
     "price": 485000.0,
@@ -3125,6 +3628,23 @@
     "raw_image": "data/img/sc-2.jpg",
     "cutout": true,
     "img_v": "14a4a5b4"
+  },
+  "sc-2f9565b873": {
+    "id": "sc-2f9565b873",
+    "price": 56.0,
+    "currency": "USD",
+    "title": "Oribe Gold Lust Shampoo",
+    "tags": [
+      "250 mL"
+    ],
+    "url": "https://www.oribe.com/products/gold-lust-repair-restore-shampoo",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-2f9565b873_0.png",
+    "raw_image": "data/img/sc-2f9565b873.jpg",
+    "cutout": true,
+    "img_v": "0d17422c",
+    "checked": "2026-12-31"
   },
   "sc-31859dab7b": {
     "id": "sc-31859dab7b",
@@ -3317,6 +3837,25 @@
     "img_v": "cb4f02c8",
     "checked": "2026-12-29"
   },
+  "sc-5a884ebf4d": {
+    "id": "sc-5a884ebf4d",
+    "price": 610.0,
+    "currency": "USD",
+    "title": "La Prairie Skin Caviar Luxe Cream",
+    "tags": [
+      "50 mL",
+      "Firming",
+      "Face Cream"
+    ],
+    "url": "https://www.dermstore.com/p/la-prairie-skin-caviar-luxe-cream-50ml/17977200",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-5a884ebf4d_0.png",
+    "raw_image": "data/img/sc-5a884ebf4d.jpg",
+    "cutout": true,
+    "img_v": "927fe9db",
+    "checked": "2026-12-31"
+  },
   "sc-6": {
     "id": "sc-6",
     "price": 30.0,
@@ -3386,7 +3925,7 @@
     "image": "images/cutouts/sc-744a5777c5_0.png",
     "raw_image": "data/img/sc-744a5777c5.jpg",
     "cutout": true,
-    "img_v": "1ea62fcf",
+    "img_v": "0ea627d3",
     "checked": "2026-12-31"
   },
   "sc-77700615b7": {
@@ -3474,6 +4013,44 @@
     "verified_at": "2026-12-25",
     "img_v": "e467e573"
   },
+  "sc-96dfcf91f8": {
+    "id": "sc-96dfcf91f8",
+    "price": 110.0,
+    "currency": "USD",
+    "title": "Yves Saint Laurent Libre",
+    "tags": [
+      "30 mL",
+      "Women's fragrance",
+      "Eau de Parfum"
+    ],
+    "url": "https://business.walmart.com/ip/Yves-Saint-Laurent-Libre-Eau-De-Parfum-Vaporisateur-Spray-1-oz/376956314",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-96dfcf91f8_0.png",
+    "raw_image": "data/img/sc-96dfcf91f8.jpg",
+    "cutout": true,
+    "img_v": "e6fa478b",
+    "checked": "2026-12-31"
+  },
+  "sc-99664ef565": {
+    "id": "sc-99664ef565",
+    "price": 85.0,
+    "currency": "USD",
+    "title": "Maison Margiela Replica By the Fireplace",
+    "tags": [
+      "30 mL",
+      "Eau de Toilette",
+      "Unisex"
+    ],
+    "url": "https://www.walmart.com/ip/Replica-By-the-Fireplace-by-Maison-Margiela-Paris-1-0-oz-Eau-de-Toilette-Spray/104367734",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-99664ef565_0.png",
+    "raw_image": "data/img/sc-99664ef565.jpg",
+    "cutout": true,
+    "img_v": "d3311c19",
+    "checked": "2026-12-31"
+  },
   "sc-9ac550b8f7": {
     "id": "sc-9ac550b8f7",
     "price": 44.0,
@@ -3550,6 +4127,25 @@
     "img_v": "6d4ad8f1",
     "checked": "2026-12-28"
   },
+  "sc-abbb862049": {
+    "id": "sc-abbb862049",
+    "price": 90.0,
+    "currency": "USD",
+    "title": "Diptyque Baies Scented Candle",
+    "tags": [
+      "190 g",
+      "60 hours",
+      "Berries"
+    ],
+    "url": "https://us.diptyqueparis.com/en-us/products/classic-candle-baies-berries-b2",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-abbb862049_0.png",
+    "raw_image": "data/img/sc-abbb862049.jpg",
+    "cutout": true,
+    "img_v": "cbfcfab6",
+    "checked": "2026-12-31"
+  },
   "sc-afdae3656f": {
     "id": "sc-afdae3656f",
     "price": 405.0,
@@ -3567,6 +4163,25 @@
     "raw_image": "data/img/sc-afdae3656f.png",
     "cutout": true,
     "img_v": "7a390bb1"
+  },
+  "sc-b604333cee": {
+    "id": "sc-b604333cee",
+    "price": 14.99,
+    "currency": "USD",
+    "title": "Bioderma Sensibio H2O Micellar Water",
+    "tags": [
+      "250 mL",
+      "Sensitive Skin",
+      "Face Cleanser"
+    ],
+    "url": "https://www.walmart.com/ip/17396211066",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-b604333cee_0.png",
+    "raw_image": "data/img/sc-b604333cee.jpg",
+    "cutout": true,
+    "img_v": "8eeddce7",
+    "checked": "2026-12-31"
   },
   "sc-b9a0c3fe97": {
     "id": "sc-b9a0c3fe97",
@@ -3687,6 +4302,25 @@
     "cutout": true,
     "img_v": "9edf4f04",
     "checked": "2026-12-30"
+  },
+  "sc-de51ffbc9b": {
+    "id": "sc-de51ffbc9b",
+    "price": 16.99,
+    "currency": "USD",
+    "title": "CeraVe Daily Moisturizing Lotion",
+    "tags": [
+      "355 mL",
+      "Fragrance Free",
+      "Hyaluronic Acid"
+    ],
+    "url": "https://www.walgreens.com/q/cerave+lotion",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "image": "images/cutouts/sc-de51ffbc9b_0.png",
+    "raw_image": "data/img/sc-de51ffbc9b.jpg",
+    "cutout": true,
+    "img_v": "48c983f5",
+    "checked": "2026-12-31"
   },
   "sc-e1ab441584": {
     "id": "sc-e1ab441584",
