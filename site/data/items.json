@@ -600,6 +600,24 @@
     "img_v": "cae3afdc",
     "checked": "2026-12-30"
   },
+  "auc-c1f0fb7017": {
+    "id": "auc-c1f0fb7017",
+    "price": 219.0,
+    "currency": "USD",
+    "title": "Megalodon Shark Tooth Fossil",
+    "tags": [
+      "4.13 inch",
+      "North Carolina"
+    ],
+    "url": "http://www.megalodonteeth.com",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "set": "waiting",
+    "image": "images/cutouts/auc-c1f0fb7017_0.png",
+    "raw_image": "data/img/auc-c1f0fb7017.jpg",
+    "cutout": true,
+    "img_v": "cf406032"
+  },
   "auc-cabe4522eb": {
     "id": "auc-cabe4522eb",
     "price": 550.0,
@@ -839,6 +857,24 @@
     "category": "cars",
     "verified_at": "2026-12-25",
     "img_v": "89022aa4"
+  },
+  "car-13b9eb29e4": {
+    "id": "car-13b9eb29e4",
+    "price": 12250.0,
+    "currency": "USD",
+    "title": "Honda Civic",
+    "tags": [
+      "2012",
+      "160 mi",
+      "Natural Gas",
+      "Sedan"
+    ],
+    "url": "https://bringatrailer.com/listing/2012-honda-civic-4",
+    "category": "cars",
+    "verified_at": "2026-12-31",
+    "set": "waiting",
+    "image": "data/img/car-13b9eb29e4.jpg",
+    "img_v": "d65f15ca"
   },
   "car-1530ffa2ba": {
     "id": "car-1530ffa2ba",
@@ -1650,6 +1686,24 @@
     "cutout": true,
     "img_v": "ec1a9cb3",
     "checked": "2026-12-30"
+  },
+  "food-60caf2007f": {
+    "id": "food-60caf2007f",
+    "price": 1.89,
+    "currency": "USD",
+    "title": "KIND Dark Chocolate Nuts & Sea Salt Bar",
+    "tags": [
+      "40 g",
+      "Gluten Free"
+    ],
+    "url": "https://shop.lowesfoods.com/products/kind-protein-dark-chocolate-nut-bar-5-count-8-8-oz/3633982",
+    "category": "food",
+    "verified_at": "2026-12-31",
+    "set": "waiting",
+    "image": "images/cutouts/food-60caf2007f_0.png",
+    "raw_image": "data/img/food-60caf2007f.jpg",
+    "cutout": true,
+    "img_v": "e79264a4"
   },
   "food-63340bb4df": {
     "id": "food-63340bb4df",
@@ -3292,6 +3346,25 @@
     "cutout": true,
     "img_v": "e80f624a",
     "checked": "2026-12-28"
+  },
+  "sc-744a5777c5": {
+    "id": "sc-744a5777c5",
+    "price": 220.0,
+    "currency": "USD",
+    "title": "Lancome Advanced Genifique Serum",
+    "tags": [
+      "100 mL",
+      "Anti-Aging",
+      "Radiance-Boosting"
+    ],
+    "url": "https://www.lancome-usa.com/skincare/by-skin-type/dry-skin",
+    "category": "selfcare",
+    "verified_at": "2026-12-31",
+    "set": "waiting",
+    "image": "images/cutouts/sc-744a5777c5_0.png",
+    "raw_image": "data/img/sc-744a5777c5.jpg",
+    "cutout": true,
+    "img_v": "1ea62fcf"
   },
   "sc-77700615b7": {
     "id": "sc-77700615b7",
