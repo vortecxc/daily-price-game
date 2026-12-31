@@ -336,6 +336,26 @@
     "cutout": true,
     "img_v": "65d1011e"
   },
+  "auc-5df08eb553": {
+    "id": "auc-5df08eb553",
+    "price": 1999.99,
+    "currency": "USD",
+    "title": "Leica M3 Camera",
+    "tags": [
+      "1957",
+      "35mm",
+      "Rangefinder"
+    ],
+    "url": "https://www.mfcamera.com/products/leica-m3-single-stroke-rangefinder-35mm-film-camera",
+    "category": "auction",
+    "verified_at": "2026-12-31",
+    "set": "2027-01-05",
+    "image": "images/cutouts/auc-5df08eb553_0.png",
+    "raw_image": "data/img/auc-5df08eb553.jpg",
+    "cutout": true,
+    "img_v": "4c469fa7",
+    "checked": "2026-12-31"
+  },
   "auc-6": {
     "id": "auc-6",
     "price": 899.99,
@@ -600,24 +620,6 @@
     "img_v": "cae3afdc",
     "checked": "2026-12-30"
   },
-  "auc-c1f0fb7017": {
-    "id": "auc-c1f0fb7017",
-    "price": 219.0,
-    "currency": "USD",
-    "title": "Megalodon Shark Tooth Fossil",
-    "tags": [
-      "4.13 inch",
-      "North Carolina"
-    ],
-    "url": "http://www.megalodonteeth.com",
-    "category": "auction",
-    "verified_at": "2026-12-31",
-    "set": "waiting",
-    "image": "images/cutouts/auc-c1f0fb7017_0.png",
-    "raw_image": "data/img/auc-c1f0fb7017.jpg",
-    "cutout": true,
-    "img_v": "cf406032"
-  },
   "auc-cabe4522eb": {
     "id": "auc-cabe4522eb",
     "price": 550.0,
@@ -872,9 +874,10 @@
     "url": "https://bringatrailer.com/listing/2012-honda-civic-4",
     "category": "cars",
     "verified_at": "2026-12-31",
-    "set": "waiting",
+    "set": "2027-01-05",
     "image": "data/img/car-13b9eb29e4.jpg",
-    "img_v": "d65f15ca"
+    "img_v": "d65f15ca",
+    "checked": "2026-12-31"
   },
   "car-1530ffa2ba": {
     "id": "car-1530ffa2ba",
@@ -1693,17 +1696,17 @@
     "currency": "USD",
     "title": "KIND Dark Chocolate Nuts & Sea Salt Bar",
     "tags": [
-      "40 g",
-      "Gluten Free"
+      "40 g"
     ],
     "url": "https://shop.lowesfoods.com/products/kind-protein-dark-chocolate-nut-bar-5-count-8-8-oz/3633982",
     "category": "food",
     "verified_at": "2026-12-31",
-    "set": "waiting",
+    "set": "2027-01-05",
     "image": "images/cutouts/food-60caf2007f_0.png",
     "raw_image": "data/img/food-60caf2007f.jpg",
     "cutout": true,
-    "img_v": "e79264a4"
+    "img_v": "e79264a4",
+    "checked": "2026-12-31"
   },
   "food-63340bb4df": {
     "id": "food-63340bb4df",
@@ -2383,6 +2386,25 @@
     "category": "property",
     "verified_at": "2026-12-25",
     "img_v": "1233e541"
+  },
+  "prop-4e66c45aa9": {
+    "id": "prop-4e66c45aa9",
+    "price": 895000.0,
+    "currency": "USD",
+    "title": "Adobe Pueblo Home - Santa Fe, NM",
+    "tags": [
+      "3 Bed",
+      "3 Bath",
+      "2,587 sq ft",
+      "Built 1962"
+    ],
+    "url": "https://www.zillow.com/homedetails/224-Nm-Santa-Fe-NM-87501/6842851_zpid",
+    "category": "property",
+    "verified_at": "2026-12-31",
+    "set": "2027-01-05",
+    "image": "data/img/prop-4e66c45aa9.jpg",
+    "img_v": "aaf89c12",
+    "checked": "2026-12-31"
   },
   "prop-4e9c4cc4b7": {
     "id": "prop-4e9c4cc4b7",
@@ -3360,11 +3382,12 @@
     "url": "https://www.lancome-usa.com/skincare/by-skin-type/dry-skin",
     "category": "selfcare",
     "verified_at": "2026-12-31",
-    "set": "waiting",
+    "set": "2027-01-05",
     "image": "images/cutouts/sc-744a5777c5_0.png",
     "raw_image": "data/img/sc-744a5777c5.jpg",
     "cutout": true,
-    "img_v": "1ea62fcf"
+    "img_v": "1ea62fcf",
+    "checked": "2026-12-31"
   },
   "sc-77700615b7": {
     "id": "sc-77700615b7",
