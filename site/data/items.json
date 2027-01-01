@@ -291,6 +291,26 @@
     "cutout": true,
     "img_v": "38d4c60d"
   },
+  "auc-3d2ea79c7a": {
+    "id": "auc-3d2ea79c7a",
+    "price": 36000.0,
+    "currency": "USD",
+    "title": "Louis Vuitton Steamer Trunk",
+    "tags": [
+      "1910s",
+      "Monogram Canvas",
+      "Brass Hardware"
+    ],
+    "url": "https://churchboutique.com/products/louis-vuitton-monogram-steamer-trunk-c-1910-1920",
+    "category": "auction",
+    "verified_at": "2027-01-01",
+    "set": "2027-01-06",
+    "image": "images/cutouts/auc-3d2ea79c7a_0.png",
+    "raw_image": "data/img/auc-3d2ea79c7a.jpg",
+    "cutout": true,
+    "img_v": "75a9bea8",
+    "checked": "2027-01-01"
+  },
   "auc-4": {
     "id": "auc-4",
     "price": 1699.0,
@@ -1144,6 +1164,25 @@
     "verified_at": "2026-12-25",
     "img_v": "c912a262"
   },
+  "car-402490f27c": {
+    "id": "car-402490f27c",
+    "price": 71500.0,
+    "currency": "USD",
+    "title": "Ford Bronco",
+    "tags": [
+      "1973",
+      "8,000 mi",
+      "V8",
+      "Automatic"
+    ],
+    "url": "https://bringatrailer.com/listing/1973-ford-bronco-252/",
+    "category": "cars",
+    "verified_at": "2027-01-01",
+    "set": "2027-01-06",
+    "image": "data/img/car-402490f27c.jpg",
+    "img_v": "7e00d794",
+    "checked": "2027-01-01"
+  },
   "car-5": {
     "id": "car-5",
     "price": 108500.0,
@@ -1815,6 +1854,25 @@
     "cutout": true,
     "img_v": "b073bbd5",
     "checked": "2026-12-30"
+  },
+  "food-15ccb7eee8": {
+    "id": "food-15ccb7eee8",
+    "price": 3.49,
+    "currency": "USD",
+    "title": "Banza Chickpea Penne Pasta",
+    "tags": [
+      "227 g",
+      "Gluten-Free"
+    ],
+    "url": "https://shop.sprouts.com/store/sprouts/products/2587610-banza-penne-made-from-chickpeas-8-oz",
+    "category": "food",
+    "verified_at": "2027-01-01",
+    "set": "2027-01-06",
+    "image": "images/cutouts/food-15ccb7eee8_0.png",
+    "raw_image": "data/img/food-15ccb7eee8.jpg",
+    "cutout": true,
+    "img_v": "cf6bd21e",
+    "checked": "2027-01-01"
   },
   "food-262d82352b": {
     "id": "food-262d82352b",
@@ -3301,6 +3359,25 @@
     "img_v": "8e6d12df",
     "checked": "2026-12-30"
   },
+  "prop-b45478b77b": {
+    "id": "prop-b45478b77b",
+    "price": 2400000.0,
+    "currency": "USD",
+    "title": "Victorian Beach House - Cape May, NJ",
+    "tags": [
+      "9 Bed",
+      "5.5 Bath",
+      "3,085 sq ft",
+      "1870 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/225-Grant-St-Cape-May-NJ-08204/2105298225_zpid",
+    "category": "property",
+    "verified_at": "2027-01-01",
+    "set": "2027-01-06",
+    "image": "data/img/prop-b45478b77b.jpg",
+    "img_v": "45f93e37",
+    "checked": "2027-01-01"
+  },
   "prop-c4646151f3": {
     "id": "prop-c4646151f3",
     "price": 285000.0,
@@ -4182,6 +4259,25 @@
     "cutout": true,
     "img_v": "8eeddce7",
     "checked": "2026-12-31"
+  },
+  "sc-b6567cee8b": {
+    "id": "sc-b6567cee8b",
+    "price": 52.0,
+    "currency": "USD",
+    "title": "Oribe Dry Texturizing Spray",
+    "tags": [
+      "Volume",
+      "Hair Spray"
+    ],
+    "url": "https://www.dermstore.com/p/oribe-dry-texturizing-spray-8.5-oz/13908244",
+    "category": "selfcare",
+    "verified_at": "2027-01-01",
+    "set": "2027-01-06",
+    "image": "images/cutouts/sc-b6567cee8b_0.png",
+    "raw_image": "data/img/sc-b6567cee8b.jpg",
+    "cutout": true,
+    "img_v": "ad4ad7e9",
+    "checked": "2027-01-01"
   },
   "sc-b9a0c3fe97": {
     "id": "sc-b9a0c3fe97",
