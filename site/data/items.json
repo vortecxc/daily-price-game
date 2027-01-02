@@ -574,6 +574,27 @@
     "img_v": "2ce2e611",
     "checked": "2026-12-30"
   },
+  "auc-8527697e7c": {
+    "id": "auc-8527697e7c",
+    "price": 363.0,
+    "currency": "USD",
+    "title": "Seiko Watch",
+    "tags": [
+      "1996",
+      "42mm",
+      "Automatic",
+      "Steel"
+    ],
+    "url": "https://www.chrono24.com/seiko/skx007k2--id44977006.htm",
+    "category": "auction",
+    "verified_at": "2027-01-02",
+    "set": "2027-01-07",
+    "image": "images/cutouts/auc-8527697e7c_0.png",
+    "raw_image": "data/img/auc-8527697e7c.jpg",
+    "cutout": true,
+    "img_v": "9acc698e",
+    "checked": "2027-01-02"
+  },
   "auc-8c30634e83": {
     "id": "auc-8c30634e83",
     "price": 6875.0,
@@ -1602,6 +1623,25 @@
     "image": "data/img/car-af22a4f9c7.jpg",
     "img_v": "622f549f"
   },
+  "car-b9f03cf565": {
+    "id": "car-b9f03cf565",
+    "price": 41501.0,
+    "currency": "USD",
+    "title": "Jeep Wrangler",
+    "tags": [
+      "2015",
+      "32,000 mi",
+      "Sport",
+      "Manual"
+    ],
+    "url": "https://bringatrailer.com/listing/2015-jeep-wrangler-66",
+    "category": "cars",
+    "verified_at": "2027-01-02",
+    "set": "2027-01-07",
+    "image": "data/img/car-b9f03cf565.jpg",
+    "img_v": "df5c91ad",
+    "checked": "2027-01-02"
+  },
   "car-ba2c202954": {
     "id": "car-ba2c202954",
     "price": 106000.0,
@@ -2182,6 +2222,24 @@
     "img_v": "48743c16",
     "checked": "2026-12-31"
   },
+  "food-9b0ec5adb8": {
+    "id": "food-9b0ec5adb8",
+    "price": 5.97,
+    "currency": "USD",
+    "title": "Chobani Vanilla Greek Yogurt",
+    "tags": [
+      "907 g"
+    ],
+    "url": "https://business.walmart.com/ip/Chobani-Non-Fat-Greek-Yogurt-Vanilla-32-Oz-Tub/21291512",
+    "category": "food",
+    "verified_at": "2027-01-02",
+    "set": "2027-01-07",
+    "image": "images/cutouts/food-9b0ec5adb8_0.png",
+    "raw_image": "data/img/food-9b0ec5adb8.jpg",
+    "cutout": true,
+    "img_v": "55a28ccf",
+    "checked": "2027-01-02"
+  },
   "food-9e79253e71": {
     "id": "food-9e79253e71",
     "price": 14.99,
@@ -2700,6 +2758,25 @@
     "image": "data/img/prop-00465eb642.jpg",
     "img_v": "11fcfcad",
     "checked": "2026-12-31"
+  },
+  "prop-1080dd2333": {
+    "id": "prop-1080dd2333",
+    "price": 2399000.0,
+    "currency": "USD",
+    "title": "Contemporary Home - Austin, TX",
+    "tags": [
+      "7 Bed",
+      "6.5 Bath",
+      "3,712 sq ft",
+      "2017 Built"
+    ],
+    "url": "https://www.zillow.com/homedetails/2414-Kinney-Rd-Austin-TX-78704/29472760_zpid",
+    "category": "property",
+    "verified_at": "2027-01-02",
+    "set": "2027-01-07",
+    "image": "data/img/prop-1080dd2333.jpg",
+    "img_v": "7d617247",
+    "checked": "2027-01-02"
   },
   "prop-10968706ad": {
     "id": "prop-10968706ad",
@@ -4073,6 +4150,26 @@
     "raw_image": "data/img/sc-88680a4874.jpg",
     "cutout": true,
     "img_v": "a9df017c"
+  },
+  "sc-89af46ed15": {
+    "id": "sc-89af46ed15",
+    "price": 8.99,
+    "currency": "USD",
+    "title": "OGX Argan Oil Shampoo",
+    "tags": [
+      "385 mL",
+      "Sulfate-Free",
+      "Paraben-Free"
+    ],
+    "url": "https://www.ulta.com/p/renewing-argan-oil-of-morocco-shampoo-xlsImpprod2690023?sku=2223649",
+    "category": "selfcare",
+    "verified_at": "2027-01-02",
+    "set": "2027-01-07",
+    "image": "images/cutouts/sc-89af46ed15_0.png",
+    "raw_image": "data/img/sc-89af46ed15.png",
+    "cutout": true,
+    "img_v": "b5688745",
+    "checked": "2027-01-02"
   },
   "sc-9": {
     "id": "sc-9",
